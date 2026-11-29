@@ -14,12 +14,16 @@ const $=id=>document.getElementById(id),area=$('area');let students=[],photos=[]
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 const make=(tag,text,parent=area,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;parent.append(e);return e};
 const info=(s,bad=false)=>{$('status').textContent=s;$('status').className=bad?'error':'muted'};
-const date=x=>x?new Date(x).toLocaleDateString('pt-BR'):'Sem data';
+const fusoFotos={timeZone:'America/Sao_Paulo'};
+const diaEnvio=new Intl.DateTimeFormat('en-CA',fusoFotos);
+const date=x=>!x?'Sem data':/^\d{4}-\d{2}-\d{2}$/.test(x)
+ ?x.split('-').reverse().join('/'):new Date(x).toLocaleDateString('pt-BR',fusoFotos);
+const dataEnvio=p=>p.criado_em?diaEnvio.format(new Date(p.criado_em)):'';
 const active=s=>!['inativo','excluido','excluído'].includes(norm(s.Status));
-const photoKey=p=>String(p.aluno_id)+'|'+String(p.criado_em||'').slice(0,10);
+const photoKey=p=>String(p.aluno_id)+'|'+dataEnvio(p);
 const groups=id=>new Set(photos.filter(p=>String(p.aluno_id)===String(id)).map(photoKey)).size;
 const published=id=>posturals.filter(p=>String(p.aluno_id)===String(id)&&p.status==='publicado');
-const pending=id=>{const fotos=photos.filter(p=>String(p.aluno_id)===String(id));if(!fotos.length)return false;const ultimaFoto=fotos.map(p=>String(p.criado_em||'').slice(0,10)).sort().at(-1);const ultimaPublicada=published(id).map(p=>String(p.avaliado_em||'').slice(0,10)).sort().at(-1);return !ultimaPublicada||ultimaFoto>ultimaPublicada};
+const pending=id=>{const fotos=photos.filter(p=>String(p.aluno_id)===String(id));if(!fotos.length)return false;const ultimaFoto=fotos.map(p=>dataEnvio(p)).sort().at(-1);const ultimaPublicada=published(id).map(p=>String(p.avaliado_em||'').slice(0,10)).sort().at(-1);return !ultimaPublicada||ultimaFoto>ultimaPublicada};
 const consented=id=>consents.some(c=>String(c.aluno_id)===String(id)&&c.status_avaliacao==='autorizada');
 const href=(page,id,extra='')=>page+'?id='+encodeURIComponent(id)+extra+'&origem='+encodeURIComponent(location.href);
 const link=(name,desc,url,parent=area)=>{const a=make('a',name,parent,'person');a.href=url;make('small',desc,a);return a};

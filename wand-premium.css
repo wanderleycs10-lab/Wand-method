@@ -591,3 +591,23 @@ body .wand-completion button.primary {
     color: #e8c674 !important;
   }
 }
+
+/* Superfícies internas compartilhadas com os módulos de homologação. */
+@media screen {
+  html[data-wand-light] body[data-wand-level] main :is(.wes-avaliacoes, .wand-aluno-notificacao-item, .wf-box, .record, .picker) {
+    background: var(--wand-light-surface) !important;
+    border-color: var(--wand-light-silver) !important;
+    box-shadow: var(--wand-light-shadow) !important;
+    color: var(--wand-light-text) !important;
+  }
+  html[data-wand-light] body[data-wand-level] main :is(.wes-avaliacoes, .wf-box, .record, .picker) :is(p, small, strong):not(.error) {
+    color: var(--wand-light-text) !important;
+  }
+  html[data-wand-light] body[data-wand-level] main :is(.wf-box, .picker) [role="status"],
+  html[data-wand-light] body[data-wand-level] main #saveFeedback {
+    color: var(--wand-light-text) !important;
+  }
+  html[data-wand-light] body[data-wand-level] main #saveFeedback.error {
+    color: #8c2424 !important;
+  }
+}

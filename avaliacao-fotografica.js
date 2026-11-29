@@ -744,19 +744,20 @@ as condições legais aplicáveis.
       camada.setAttribute('aria-label','Ajustar fotografia de '+posicao);
       const painel=document.createElement('div');painel.className='wf-editor-panel';camada.append(painel);
       adicionar(painel,'h3',null,'Ajustar fotografia · '+posicao);
-      adicionar(painel,'p','wf-muted','Arraste para enquadrar e use o zoom. Confira antes de confirmar.');
+      adicionar(painel,'p','wf-muted','Ajuste o zoom e arraste para enquadrar o corpo inteiro, da cabeça aos pés.');
       const tela=document.createElement('canvas');tela.width=600;tela.height=800;tela.className='wf-editor-canvas';painel.append(tela);
       const ctx=tela.getContext('2d');
       const zoom=document.createElement('input');zoom.type='range';zoom.min='1';zoom.max='3';zoom.step='0.05';zoom.value='1';zoom.setAttribute('aria-label','Zoom da fotografia');painel.append(zoom);
       let deslocX=0,deslocY=0,inicio=null;
       const desenhar=()=>{
-        const base=Math.max(tela.width/imagem.width,tela.height/imagem.height);
+        const base=Math.min(tela.width/imagem.naturalWidth,tela.height/imagem.naturalHeight);
         const escala=base*Number(zoom.value);
-        const largura=imagem.width*escala,altura=imagem.height*escala;
+        const largura=imagem.naturalWidth*escala,altura=imagem.naturalHeight*escala;
         const limiteX=Math.max(0,(largura-tela.width)/2),limiteY=Math.max(0,(altura-tela.height)/2);
         deslocX=Math.max(-limiteX,Math.min(limiteX,deslocX));
         deslocY=Math.max(-limiteY,Math.min(limiteY,deslocY));
-        ctx.clearRect(0,0,tela.width,tela.height);
+        ctx.fillStyle='#191919';
+        ctx.fillRect(0,0,tela.width,tela.height);
         ctx.drawImage(imagem,(tela.width-largura)/2+deslocX,(tela.height-altura)/2+deslocY,largura,altura);
       };
       zoom.addEventListener('input',desenhar);
@@ -774,7 +775,7 @@ as condições legais aplicáveis.
       acoes.append(botao('Cancelar',fechar,true));
       acoes.append(botao('Usar esta foto',()=>{
         tela.toBlob(blob=>{
-          if(!blob){mostrarMensagem('Não foi possível recortar a imagem.',true);return;}
+          if(!blob){mostrarMensagem('Não foi possível preparar a imagem.',true);return;}
           const anterior=rascunhos.get(posicao);
           if(anterior)URL.revokeObjectURL(anterior.url);
           const foto=new File([blob],posicao+'.jpg',{type:'image/jpeg'});
@@ -824,7 +825,9 @@ as condições legais aplicáveis.
       rascunhos.clear();
       try{await buscar();renderizar();document.dispatchEvent(new Event('wand:fotografias-atualizadas'))}
       catch(e){console.warn('[WAND FOTOS] Fotos salvas, mas atualização falhou:',e)}
-      mostrarMensagem(''); await wandConclusaoLocal('As três fotografias foram enviadas com sucesso.');
+      mostrarMensagem('');
+      await wandConclusaoLocal('As três fotografias foram enviadas com sucesso.');
+      window.wandMostrarVista?.(null);
     }catch(e){
       // Se houve falha antes da terceira foto, remover os registros parciais.
       // A conclusão só é disparada com as três posições confirmadas.
@@ -835,7 +838,8 @@ as condições legais aplicáveis.
         const arquivo=await db.storage.from(BUCKET).remove([item.caminho]);
         if(arquivo.error){limpezaOk=false;console.warn('[WAND FOTOS] Falha ao limpar arquivo parcial:',arquivo.error);}
       }
-      mostrarMensagem('Não foi possível enviar as fotografias: '+e.message+(limpezaOk?' Nenhuma fotografia parcial foi mantida. Você pode tentar novamente.':' Alguns registros podem ter sido salvos; entre em contato com o treinador antes de reenviar.'),true);
+      console.warn('[WAND FOTOS] Falha no envio:',e);
+      mostrarMensagem('Não foi possível enviar as fotografias.'+(limpezaOk?' Nenhuma fotografia parcial foi mantida. Você pode tentar novamente.':' Alguns registros podem ter sido salvos; entre em contato com o treinador antes de reenviar.'),true);
     }finally{processando=false;}
   }
 

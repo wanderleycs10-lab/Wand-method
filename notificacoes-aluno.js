@@ -74,6 +74,9 @@
       if(!internas.error)for(const p of internas.data||[]){
         if(p.lida_em)continue;
         const destino={
+          parecer_postural_publicado:['Parecer postural publicado','Abra o relatório em Minha Evolução Física.',()=>{
+            if(p.referencia_id)location.hash='evolucao/postural/'+encodeURIComponent(p.referencia_id);
+          }],
           solicitacao_ciclo:['Solicitação de registro menstrual','O preenchimento é voluntário.',()=>window.wandAbrirRegistroMenstrual?.()],
           adaptacao_aprovada:['Adaptação de treino aprovada','Ver treinos.',()=>window.wandMostrarVista?.('treinos')],
           adaptacao_programada:['Adaptação de treino programada','Ver treinos.',()=>window.wandMostrarVista?.('treinos')]

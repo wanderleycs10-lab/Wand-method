@@ -191,3 +191,7 @@ O [inventário por funcionalidade](inventario-homologacao.md#homologação-com-s
 ### Autorização do parecer postural corrigida
 
 O aluno titular acessa os pareceres publicados na Evolução corporal. A política reserva os rascunhos ao WandCoach autor vinculado, dá acesso ao histórico publicado ao WandCoach vinculado e mantém o isolamento entre alunos. A migração foi aplicada somente no Supabase de homologação. O [reteste com as três sessões fictícias](inventario-homologacao.md#reteste-da-autorização-postural) confirmou as permissões e a preservação do histórico. A suíte passou 41 de 41. A prévia privada segue o [roteiro de interface](roteiro-homologacao-interface.md).
+
+### Retorno consolidado da homologação manual
+
+O [relatório da rodada](retorno-homologacao-global.md) registra os defeitos confirmados, as correções do editor e dos avisos internos, os testes reais e a matriz pendente. A aprovação manual global continua aberta.
