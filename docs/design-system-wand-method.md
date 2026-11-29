@@ -34,7 +34,7 @@ O nível 0 é o painel do perfil. O nível 1 é a central principal da funcional
 | `anamnese.html` | Nível 1 | Integrada ao tema e à ilha |
 | `avaliacao-fisica-painel.html` | Nível 2 | Integrada ao tema e à ilha |
 | `avaliacao-fisica.html` | Nível 2 | Integrada ao tema e à ilha |
-| `avaliacao-fotografica-central.html` | Nível 2 | Integrada ao tema e à ilha |
+| `avaliacao-fotografica-central.html` | Nível 1 | Central integrada ao tema e à ilha. Listas internas em nível 2. |
 | `avaliacao-fotografica-painel.html` | Nível 2 | Integrada ao tema e à ilha |
 | `avaliacao-postural.html` | Nível 3 | Integrada ao tema e à ilha |
 | `bem-estar-coach.html` | Nível 2 | Integrada ao tema e à ilha |

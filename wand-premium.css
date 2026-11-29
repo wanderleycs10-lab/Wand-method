@@ -611,3 +611,37 @@ body .wand-completion button.primary {
     color: #8c2424 !important;
   }
 }
+
+/* Avaliações fotográficas e posturais usam os mesmos tokens da navegação. */
+@media screen {
+  html[data-wand-light] body.wand-avaliacao main :is(
+    .student-person, .person, .filter-action, .wf-card, .record, .status,
+    #editor details:not(.report-preview), #photos button, #students button,
+    .picker button, .finding button, button.action:not([data-wand-route-card])
+  ) {
+    background: var(--wand-light-surface) !important;
+    color: var(--wand-light-text) !important;
+    border-color: var(--wand-light-silver) !important;
+    box-shadow: var(--wand-light-shadow) !important;
+  }
+
+  html[data-wand-light] body.wand-avaliacao main :is(
+    p:not(.error), small, .pill, .success, .action .copy, .person
+  ) {
+    color: var(--wand-light-muted) !important;
+  }
+
+  html[data-wand-light] body.wand-avaliacao main :is(.action .copy strong, .student-person) {
+    color: var(--wand-light-text) !important;
+  }
+
+  html[data-wand-light] body.wand-avaliacao main .count {
+    background: #fff9eb;
+    color: var(--wand-light-gold);
+  }
+
+  body.wand-avaliacao main .action .symbol {
+    background: #382910;
+    color: #f0c76c;
+  }
+}
