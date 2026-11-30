@@ -961,3 +961,107 @@ html[data-wand-light] .wand-sessao-indicadores dd { color: var(--wand-light-gold
 
 .wand-ajuste-notificado #painel-acompanhamento > details:not(:first-of-type),
 .wand-ajuste-notificado #waNotificacoes { display: none; }
+
+/* Painel, menu e central da visão do aluno. */
+body.wand-painel-aluno main :is([data-wand-back], [data-wand-theme-toggle]):not([hidden], .hidden) {
+  min-height: 44px;
+  border: 1px solid #a8abb2 !important;
+  border-radius: 12px !important;
+  background: linear-gradient(145deg,#37383b,#222326 48%,#151618) !important;
+  box-shadow: inset 0 1px #ffffff70,0 4px 10px #0007 !important;
+  color: #f6f3ed !important;
+}
+body.wand-painel-aluno #homeView :is(#wandJornada, #wtProximoCard, .wand-progress-card) {
+  background: var(--wand-route-surface) !important;
+  border-color: var(--wand-route-edge) !important;
+  box-shadow: var(--wand-route-shadow) !important;
+  border-radius: 22px;
+}
+body.wand-painel-aluno #wandDockDrawer:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  max-height: min(calc(100dvh - 108px - env(safe-area-inset-bottom)), 670px);
+}
+body.wand-painel-aluno #wandDockDrawer .wand-drawer-head { flex: none; }
+body.wand-painel-aluno #wandDockDrawer .wand-navigation-grid {
+  grid-auto-rows: 1fr;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #a17c36 transparent;
+  scrollbar-width: thin;
+}
+body.wand-painel-aluno #wandDockDrawer .wand-navigation-grid > .nav-tile {
+  position: relative;
+  padding-inline-end: 26px !important;
+}
+body.wand-painel-aluno #wandDockDrawer .wand-navigation-grid > .nav-tile::after {
+  content: '›';
+  position: absolute;
+  inset-inline-end: 10px;
+  top: 12px;
+  color: #f6c45c;
+  font-size: 1.1rem;
+}
+body.wand-painel-aluno.wand-menu-aluno-aberto { overflow: hidden; }
+body.wand-painel-aluno #view-notificacoes .wand-aluno-notificacoes-lista { gap: .5rem; }
+body.wand-painel-aluno .wand-notificacao-compacta .wand-navigation-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  color: #edc66b;
+  background: #382910;
+  border-radius: 9px;
+}
+body.wand-painel-aluno .wand-notificacao-compacta .wand-navigation-icon svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+body.wand-painel-aluno .wand-notificacao-ler .wand-navigation-icon { background: transparent; }
+@media screen {
+  html[data-wand-light] body.wand-painel-aluno main :is([data-wand-back], [data-wand-theme-toggle]):not([hidden], .hidden) {
+    background: var(--wand-light-surface) !important;
+    color: var(--wand-light-gold) !important;
+    border-color: var(--wand-light-silver) !important;
+    box-shadow: var(--wand-light-shadow) !important;
+  }
+  html[data-wand-light] body.wand-painel-aluno :is(#wandAlunoIntro .tag, #homeView #wandJornada h2, #homeView .wt-smart-next strong) {
+    color: var(--wand-light-gold) !important;
+  }
+  html[data-wand-light] body.wand-painel-aluno #homeView :is(.wand-metric-track, .wand-progress-track) {
+    background: #b9a67d;
+  }
+  html[data-wand-light] body.wand-painel-aluno #homeView :is(.wand-metric-track, .wand-progress-track) > span {
+    background: linear-gradient(90deg,#75500d,#9c6611);
+  }
+  html[data-wand-light] body.wand-painel-aluno #homeView .wt-smart-next {
+    background: var(--wand-light-surface) !important;
+    color: var(--wand-light-text) !important;
+  }
+  html[data-wand-light] body.wand-painel-aluno #homeView .wt-smart-next-detail { color: var(--wand-light-muted) !important; }
+  html[data-wand-light] body.wand-painel-aluno #wandDockDrawer {
+    background: var(--wand-light-surface) !important;
+    border-color: var(--wand-route-edge) !important;
+    box-shadow: var(--wand-light-shadow) !important;
+  }
+  html[data-wand-light] body.wand-painel-aluno #wandDockDrawer .wand-drawer-head { color: var(--wand-light-text); }
+  html[data-wand-light] body.wand-painel-aluno #wandDockDrawer .wand-navigation-grid > .nav-tile {
+    background: linear-gradient(145deg,#fff9e8,#f2e4c2 70%,#e4cd9c) !important;
+    border-color: #99722e !important;
+    box-shadow: var(--wand-light-shadow) !important;
+  }
+  html[data-wand-light] body.wand-painel-aluno #wandDockDrawer .nav-name { color: var(--wand-light-text) !important; }
+  html[data-wand-light] body.wand-painel-aluno #wandDockDrawer .nav-desc { color: var(--wand-light-muted) !important; }
+  html[data-wand-light] body.wand-painel-aluno #wandDockDrawer .nav-tile::after { color: var(--wand-light-gold); }
+  html[data-wand-light] body.wand-painel-aluno #wandDockClose {
+    background: var(--wand-light-surface) !important;
+    color: var(--wand-light-gold) !important;
+    border-color: var(--wand-light-silver) !important;
+  }
+}

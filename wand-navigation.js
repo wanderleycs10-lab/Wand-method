@@ -80,6 +80,7 @@
     heart: '<path d="M12 21 3 12a5 5 0 0 1 9-5 5 5 0 0 1 9 5z"/>',
     legacy: '<path d="M12 2 21 6 19 15 12 22 5 15 3 6Z"/><path d="m13 5-5 8h4l-1 6 5-9h-4z"/>',
     bell: '<path d="M4 17h16l-2-3V9a6 6 0 0 0-12 0v5zm6 3h4"/>',
+    check: '<path d="m4 12 5 5L20 6"/>',
     message: '<path d="M3 4h18v13H9l-6 4zM7 9h10m-10 4h6"/>',
   };
 
@@ -120,15 +121,22 @@
     return element;
   }
 
-  function tile([name, glyph, href, description]) {
+  if (!coach && document.currentScript.dataset.root === 'true') {
+    window.wandIconeNavegacao = name => icon(Object.hasOwn(icons,name) ? name : 'bell');
+  }
+  function tile([name, glyph, href, description], rootAluno = false) {
     const link = document.createElement('a');
-    link.className = 'wand-navigation-tile';
+    link.className = rootAluno ? 'nav-tile wand-primary-row' : 'wand-navigation-tile';
     link.href = href;
-    const title = document.createElement('strong');
+    const title = document.createElement(rootAluno ? 'span' : 'strong');
+    if (rootAluno) title.className='nav-name';
     title.textContent = name;
-    const detail = document.createElement('small');
+    const detail = document.createElement(rootAluno ? 'span' : 'small');
+    if (rootAluno) detail.className='nav-desc';
     detail.textContent = description;
-    link.append(icon(glyph), title, detail);
+    const figura = icon(glyph);
+    if (rootAluno) figura.classList.add('nav-icon');
+    link.append(figura, title, detail);
     return link;
   }
 
@@ -147,7 +155,7 @@
     document.addEventListener('DOMContentLoaded', () => {
       const extras = coach ? [] : [...areas.slice(6), notices];
       for (const item of extras) {
-        const link = tile(item);
+        const link = tile(item, !coach);
         link.addEventListener('click', () => drawer.querySelector('.wand-drawer-head button').click());
         grid.append(link);
       }
@@ -218,7 +226,8 @@
       const title = document.createElement('span');
       title.className = 'nav-name';
       title.append(...button.childNodes);
-      const detail = document.createElement('small');
+      const detail = document.createElement(rootAluno ? 'span' : 'small');
+    if (rootAluno) detail.className='nav-desc';
       detail.className = 'nav-desc';
       detail.textContent = description;
       button.classList.add('wand-primary-row');

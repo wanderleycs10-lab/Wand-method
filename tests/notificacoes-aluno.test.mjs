@@ -1,0 +1,29 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const js = readFileSync('notificacoes-aluno.js', 'utf8');
+const aluno = readFileSync('aluno.html', 'utf8');
+const menu = readFileSync('wand-navigation.js', 'utf8');
+
+test('Central do aluno filtra o destinatário e separa leitura da ação', () => {
+  assert.match(js, /\.eq\('destinatario_id', usuarioId\)/);
+  assert.match(js, /lida: !!p\.lida_em/);
+  assert.match(js, /pendente: tipo\.pendente && !p\.atendida_em/);
+  assert.match(js, /db\.rpc\('wand_ler_notificacao', \{ p_id: item\.id \}\)/);
+  assert.match(js, /atual === 'historico' \? item\.lida/);
+  assert.doesNotMatch(js, /wand_legacy_ler_aviso/);
+});
+
+test('Parecer direto e retorno usam o contexto autenticado e o identificador original', () => {
+  assert.match(js, /encodeURIComponent\(p\.referencia_id\) \+ '\/notificacoes'/);
+  assert.match(js, /salvo\?\.usuarioId === usuarioId/);
+  assert.match(aluno, /titulo\.before\(voltar\)/);
+  assert.match(aluno, /wandOrigemNotificacaoAluno\?\.\('evolucao'\)/);
+});
+
+test('Apresentação pessoal fica no painel e os itens adicionais do menu usam nav-tile', () => {
+  assert.match(aluno, /wandAlunoIntro"\)\.hidden=Boolean\(valido\)\|\|!alunoAtual/);
+  assert.match(aluno, /wandAlunoIntro"\)\.hidden=\$\("homeView"\)\.hidden/);
+  assert.match(menu, /rootAluno \? 'nav-tile wand-primary-row' : 'wand-navigation-tile'/);
+});

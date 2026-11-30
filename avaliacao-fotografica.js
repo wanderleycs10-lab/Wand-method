@@ -827,7 +827,8 @@ as condições legais aplicáveis.
       catch(e){console.warn('[WAND FOTOS] Fotos salvas, mas atualização falhou:',e)}
       mostrarMensagem('');
       await wandConclusaoLocal('As três fotografias foram enviadas com sucesso.');
-      window.wandMostrarVista?.(null);
+      const origem=window.wandOrigemNotificacaoAluno?.('fotografica');
+      if(origem)location.hash=origem;else window.wandMostrarVista?.(null);
     }catch(e){
       // Se houve falha antes da terceira foto, remover os registros parciais.
       // A conclusão só é disparada com as três posições confirmadas.

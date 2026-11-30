@@ -118,3 +118,25 @@ A central usa a câmera nas notificações fotográficas e o escudo WAND LEGACY 
 A sessão dedicada apresenta duração, exercícios realizados e séries concluídas em indicadores prateados. O cabeçalho do cartão acompanha o tema e as cargas usam a formatação brasileira, sem alterar os dados. Os controles de tema e Voltar usam o acabamento prateado nas telas do reteste. Painel, quatro cartões, prévia de notificações, perfil do público, menu Áreas e ilha mantêm a estrutura aprovada.
 
 O Chromium, com as três contas fictícias e sem gravar registros, conferiu a sessão de 18,5 kg, os singulares, os filtros, o retorno a Comunicação, a preservação da origem do aviso e a área final da sessão acima da ilha. A matriz usou 1280 e 390 px, em claro e escuro. A consulta exclusiva do treinador permaneceu vazia para as duas contas de aluno. Em desktop claro, foram conferidos também os ícones e os destinos de fotografia e resgate. A suíte passou 47 de 47 testes, incluindo duas verificações desta rodada. Os destinos sem uma referência histórica e a nova aprovação visual manual permanecem pendentes. Nenhuma migração foi aplicada.
+
+## Painel, menu e notificações do aluno
+
+O painel autenticado mostra o nome cadastrado. Saudação, avatar e saída ficam no painel. Os cartões de nível 0 usam as superfícies douradas e as barras de progresso foram ajustadas no tema claro. O texto do Treino de hoje distingue treino indisponível, descanso e falha de consulta. A lógica de treino permanece existente. Os cartões que o menu acrescenta depois dos seis iniciais usam as mesmas classes de linha, ícone, título e descrição. O menu adapta os temas e rola separadamente da página. A ilha e o painel do WandCoach mantêm as estruturas aprovadas.
+
+A central tem os filtros **Não lidas**, **Pendências de ação** e **Histórico**. Os avisos internos são consultados pela Data API com filtro de destinatário e RLS do Supabase. A leitura usa a RPC existente, sem alterar o estado de atendimento. A central mostra a data real quando a fonte fornece uma. O parecer postural mantém o link para o relatório individual, com Voltar no topo e retorno ao filtro anterior. A posição da lista é guardada na sessão do navegador para a volta. Quando aberta por notificação, a avaliação física usa o ID retornado pela consulta do aluno e volta ao filtro após o envio.
+
+### Migração necessária para completar as fontes de avisos
+
+A RPC atual do WAND LEGACY retorna somente avisos não lidos e omite a data. As consultas dos pedidos de fotografia, consentimento e avaliação física retornam pendências operacionais, sem um estado separado de leitura. As fontes permanecem visíveis e com destinos ativos. A interface deixa a marcação de leitura disponível onde o servidor já garante histórico. A solicitação de ciclo usa `atendida_em` quando preenchido e não presume resolução ao abrir ou ler.
+
+A proposta para aprovação é adicionar uma consulta paginada exclusiva do aluno titular para avisos do Legacy, incluindo os já lidos, e um registro idempotente de leitura para pedidos derivados, com chave por destinatário, fonte e ID e políticas RLS por titularidade. A consulta de histórico poderá recuperar também pedidos concluídos ou respondidos sem alterar os fluxos ou estados do negócio. Datas históricas ausentes continuarão ausentes. Também será necessário definir como a gravação de registro de ciclo comprova que a solicitação foi atendida. Nenhuma migração foi preparada para aplicação nesta rodada e nenhum esquema foi alterado.
+
+A homologação manual permanece aberta. Produção, main, Cloudflare e DNS ficaram fora da rodada.
+
+### Evidências e reteste da visão do aluno
+
+Com sessões reais do projeto de homologação, o Chromium confirmou a atualização do contador, a leitura persistida em um novo login, a abertura de um único parecer postural, a recarga e o retorno ao Histórico. A outra conta de aluno não abriu o mesmo parecer. Em um cenário simulado de solicitação de ciclo, marcar como lida manteve a pendência e colocou o aviso no Histórico. Esse ensaio verificou a interface e não comprova resolução do ciclo no servidor.
+
+Para atualizar o Windows, encerre o servidor anterior e, na pasta de homologação, execute `git fetch origin dev/design-system-global` e `git switch --detach FETCH_HEAD`. Com `WAND_STAGING_REF=kcusxtfvcwqdflszqjes` e a chave publicável de homologação configurados no ambiente, reinicie `py -3 scripts/homologacao-local.py`. Aplique a migração em uma etapa separada, após aprovação expressa.
+
+A inspeção do painel, do menu e dos três filtros passou em claro e escuro a 1280 e 390 px. O reteste de 390 px confirmou a mesma altura e o mesmo formato para os cartões adicionais do menu. A suíte passou 50 de 50 testes, incluindo três regressões da visão do aluno.
