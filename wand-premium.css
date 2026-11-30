@@ -645,3 +645,97 @@ body .wand-completion button.primary {
     color: #f0c76c;
   }
 }
+
+/* Indicadores dos dois painéis e telas de Evolução Corporal. */
+body[data-wand-level] main :is(#wcHome .wc-overview .wc-overview-item, #homeView .wand-overview > button.wand-overview-item) {
+  background: var(--wand-route-surface) !important;
+  border-color: var(--wand-route-edge) !important;
+  border-radius: 22px !important;
+  box-shadow: var(--wand-route-shadow) !important;
+  cursor: pointer !important;
+}
+
+body[data-wand-level] :is(.wand-corporal-menu, #wandParecerPosturalResultados)[hidden] { display: none !important; }
+.wand-corporal-menu, #wandParecerPosturalResultados { display: grid; gap: .9rem; }
+.wand-corporal-menu { margin-block: 1rem; }
+.wand-corporal-menu .nav-icon svg { width: 24px; height: 24px; }
+.wand-parecer-link, .wand-parecer-documento {
+  display: block;
+  border: 1px solid var(--wand-route-edge);
+  border-radius: 18px;
+  background: var(--wand-route-surface);
+  box-shadow: var(--wand-route-shadow);
+  padding: clamp(1rem, 3vw, 1.5rem);
+  color: #f4efea;
+}
+.wand-parecer-link { font-weight: 700; }
+.wand-parecer-documento h3 { margin-top: 0; }
+.wand-parecer-secao { border-top: 1px solid var(--wand-route-edge); margin-top: 1.1rem; padding-top: .8rem; }
+.wand-parecer-secao h4 { margin: 0 0 .5rem; font-size: 1rem; }
+.wand-parecer-secao p { margin: 0; line-height: 1.65; overflow-wrap: anywhere; white-space: pre-wrap; }
+body.wand-painel main { padding-bottom: calc(126px + env(safe-area-inset-bottom)) !important; }
+html:has(body.wand-painel) { scroll-padding-bottom: calc(126px + env(safe-area-inset-bottom)); }
+.wc-sino { width: 1em; height: 1em; vertical-align: -.1em; color: currentColor; }
+
+@media screen {
+  html[data-wand-light] body.wand-painel [data-wand-back]:not([hidden]) {
+    background: var(--wand-light-surface) !important;
+    box-shadow: var(--wand-light-shadow) !important;
+    color: var(--wand-light-gold) !important;
+    border-color: var(--wand-light-silver) !important;
+  }
+
+  html[data-wand-light] body.wand-painel main :is(
+    .wc-feature-card, .wc-notificacao-resumo, .wand-progress-card,
+    .wt-smart-card, .wt-progress-card, .wt-exercise-card, .wt-interrupt-box
+  ) {
+    background: var(--wand-light-surface) !important;
+    color: var(--wand-light-text) !important;
+    border-color: var(--wand-light-silver) !important;
+    box-shadow: var(--wand-light-shadow) !important;
+  }
+
+  html[data-wand-light] body.wand-painel main :is(#wcHome, #homeView) :is(
+    .wc-overview-item > span:not(.wc-kpi-icon), .wc-overview-item > strong,
+    .wand-metric-heading, .wand-overview-value, .wc-panel-title, #wcNomeTreinador, #wcDemoTotal, .wand-section-heading h2,
+    .wand-progress-row strong
+  ) { color: var(--wand-light-gold) !important; }
+
+  html[data-wand-light] body.wand-painel main :is(#wcHome, #homeView) :is(
+    .wc-overview-item > small, .wand-overview-note, .wc-subtitle,
+    .wc-demo-note, .wc-demo-label, .wc-notificacao-resumo small, #wandProgressoNota
+  ) { color: var(--wand-light-muted) !important; }
+
+  html[data-wand-light] body.wand-painel main #homeView #wandAlunoNotificacoesAbrir {
+    background: var(--wand-route-surface) !important;
+    border-color: var(--wand-route-edge) !important;
+    box-shadow: var(--wand-route-shadow) !important;
+  }
+  html[data-wand-light] body.wand-painel main :is(
+    #homeView .wand-aluno-notificacoes-texto strong, #wcHome .wc-demo-label strong,
+    #wcHome .wc-notificacao-resumo strong, #wcHome .wc-demographics h4
+  ) { color: var(--wand-light-gold) !important; }
+  html[data-wand-light] body.wand-painel main #homeView .wand-aluno-notificacoes-texto small {
+    color: var(--wand-light-muted) !important;
+  }
+
+  html[data-wand-light] body.wand-painel main #wcHome .wc-overview-item .wc-kpi-icon,
+  html[data-wand-light] body.wand-painel main #wcHome .wc-overview-item .wc-kpi-icon svg {
+    color: var(--wand-light-gold) !important;
+    stroke: currentColor !important;
+    filter: none;
+  }
+
+  html[data-wand-light] body.wand-painel main :is(.wand-metric-heading svg, .wand-section-heading svg) {
+    color: var(--wand-light-gold) !important;
+    filter: none;
+  }
+  html[data-wand-light] body.wand-painel main :is(.wand-parecer-link, .wand-parecer-documento, .wt-interrupt-box label) {
+    color: var(--wand-light-text) !important;
+  }
+  html[data-wand-light] body.wand-painel main .wt-msg { color: #235c33 !important; }
+  html[data-wand-light] body.wand-painel main .wt-msg.error { color: #8c2424 !important; }
+  html[data-wand-light] body.wand-painel main .wt-hist-interrupted { color: #854013 !important; }
+  html[data-wand-light] body.wand-painel main .wt-alarm { background: #fff3d5 !important; }
+  html[data-wand-light] body.wand-painel main .wt-alarm-message { color: var(--wand-light-gold) !important; }
+}

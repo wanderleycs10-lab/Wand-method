@@ -49,3 +49,13 @@ A migração `20261129093550_wand_vinculo_postural_fotografico.sql` foi aplicada
 - A suíte passou 41 de 41 testes no Node.js 22 com PGlite. A aprovação manual no Windows e as demais pendências da rodada consolidada permanecem abertas. Para o reteste manual, atualize a mesma cópia de homologação pelo procedimento acima e use o parecer recém-publicado no histórico de B. Um novo fluxo de Pendências requer um novo envio fictício de fotos.
 
 A revisão adicional de navegador abriu editor, consulta por data, autorizações e a tela de comparação em claro e escuro nas duas larguras. Com uma única data em B, a tela exibiu o aviso esperado e a comparação de duas datas segue pendente. A consulta usada no teste abriu as imagens já existentes. A leitura de confirmação após o rollback mostrou B com autorização ativa, três fotos e zero treinos, e A novamente com papel de aluno.
+
+## Painéis e navegação de Evolução Corporal
+
+Os painéis do aluno e do WandCoach adotam os mesmos tokens de superfície, borda e sombra para seus indicadores. O tema claro recebeu contraste explícito para valores, títulos, ícones, subtítulos e mensagens das áreas afetadas. Os botões Voltar usam a variante do tema e as telas ganharam espaço de rolagem abaixo do conteúdo. A ilha mantém seus componentes, atalhos e estilos.
+
+Evolução corporal agora abre uma tela própria com dois cartões. **Gráficos de avaliação física** e **Pareceres posturais** usam rotas próprias. Selecionar um parecer, inclusive por notificação, carrega apenas o UUID solicitado em uma tela individual, com objeto de consulta restrito ao titular e à publicação. O Voltar vai para a lista de pareceres ou notificações conforme a origem. As rotas continuam no painel autenticado do aluno e sobrevivem à recarga.
+
+A notificação confirma a leitura no Supabase antes de abrir o destino. O reteste com as três contas fictícias verificou o relatório único, a recarga, a persistência da leitura, o retorno às notificações, a redução do contador e a retirada do item lido. A suíte Node.js 22 com PGlite passou 41 de 41. Nenhuma migração foi necessária. As pendências da homologação anterior continuam registradas acima.
+
+No Chromium com sessões reais, os dois painéis e a navegação de Evolução Corporal passaram a 1280 e 390 px, em claro e escuro. Em cada combinação, os gráficos abriram separados dos pareceres e o fim do relatório ficou acima da ilha após rolar até o final. Pela URL direta, o aluno A recebeu a mensagem de indisponibilidade para um parecer do aluno B. A verificação de 390 px usou emulação, e o reteste visual manual no aparelho e no Windows continua pendente.

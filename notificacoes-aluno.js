@@ -9,7 +9,7 @@
   const lista=document.getElementById('wandAlunoNotificacoesLista');
   const alternar=document.getElementById('wandAlunoNotificacoesAbrir');
   if(!contador||!lista||!alternar)return;
-  let db=null,alunoId=null,ocupado=false;
+  let db=null,alunoId=null,ocupado=false,atualizacaoPendente=false;
   const adicionar=(tag,texto,pai)=>{const el=document.createElement(tag);if(texto!==undefined)el.textContent=texto;pai.append(el);return el};
   function abrirFotografias(){
     window.wandMostrarVista?.('fotografica');
@@ -39,7 +39,8 @@
     }
   }
   async function atualizar(){
-    if(ocupado||!db||!alunoId)return;
+    if(!db||!alunoId)return;
+    if(ocupado){atualizacaoPendente=true;return;}
     ocupado=true;
     try{
       const {data,error}=await db.from('wand_solicitacoes_fotograficas')
@@ -75,15 +76,16 @@
         if(p.lida_em)continue;
         const destino={
           parecer_postural_publicado:['Parecer postural publicado','Abra o relatório em Minha Evolução Física.',()=>{
-            if(p.referencia_id)location.hash='evolucao/postural/'+encodeURIComponent(p.referencia_id);
+            if(p.referencia_id)location.hash='evolucao/postural/'+encodeURIComponent(p.referencia_id)+'/notificacoes';
           }],
           solicitacao_ciclo:['Solicitação de registro menstrual','O preenchimento é voluntário.',()=>window.wandAbrirRegistroMenstrual?.()],
           adaptacao_aprovada:['Adaptação de treino aprovada','Ver treinos.',()=>window.wandMostrarVista?.('treinos')],
           adaptacao_programada:['Adaptação de treino programada','Ver treinos.',()=>window.wandMostrarVista?.('treinos')]
         }[p.tipo];
         if(destino)itens.push({titulo:destino[0],detalhe:destino[1],abrir:async()=>{
+          const {error}=await db.rpc('wand_ler_notificacao',{p_id:p.id});
+          if(error)console.warn('[WAND] Não foi possível registrar a leitura.',error);
           destino[2]();
-          await db.rpc('wand_ler_notificacao',{p_id:p.id});
           atualizar();
         }});
       }
@@ -101,7 +103,10 @@
       console.warn('[WAND] Falha ao consultar notificações do aluno:',e);
       lista.replaceChildren();
       adicionar('p','Não foi possível atualizar as notificações. Tente novamente.',lista);
-    }finally{ocupado=false;}
+    }finally{
+      ocupado=false;
+      if(atualizacaoPendente){atualizacaoPendente=false;atualizar();}
+    }
   }
   // O modulo de fotografias ja consulta o pedido real. Reutilizamos esse
   // resultado para impedir divergencia entre o aviso do menu e a central.
