@@ -93,7 +93,7 @@
         try {
           await registrarLeitura(item);
           item.lida = true;
-          contador.textContent = String(avisos.filter(naoLida).length);
+          atualizarContador();
         } catch (error) { console.warn('[WAND] Falha ao registrar visualização.', error); }
         if (item.abrir) item.abrir();
         else location.assign(link.href);
@@ -145,9 +145,13 @@
     }
   }
   const naoLida = item => !item.lida && !item.resolvida;
+  function atualizarContador() {
+    const total = avisos.filter(naoLida).length;
+    contador.textContent = String(total);
+    contador.hidden = !pronto || total === 0;
+  }
   function render() {
-    contador.textContent = String(avisos.filter(naoLida).length);
-    contador.hidden = !pronto;
+    atualizarContador();
     const atual = filtroAtual();
     nav.replaceChildren();
     for (const [filtro, rotulo] of Object.entries(filtros)) {

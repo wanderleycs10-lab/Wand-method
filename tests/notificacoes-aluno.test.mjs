@@ -54,5 +54,32 @@ test('O painel usa o cartão de Notificações como terceiro indicador', () => {
     ['treinos', 'coins', 'notificacoes']);
   assert.match(indicadores, /id="wandAlunoNotificacoesAbrir"[\s\S]+id="wandAlunoNotificacoesQtd"/);
   assert.equal([...aluno.matchAll(/id="wandAlunoNotificacoesAbrir"/g)].length, 1);
-  assert.match(js, /contador\.textContent = String\(avisos\.filter\(naoLida\)\.length\)/);
+  assert.match(js, /contador\.hidden = !pronto \|\| total === 0/);
+});
+
+test('O painel reúne o total mensal e usa apenas os dias prescritos para preencher a barra', () => {
+  const fonte = aluno.match(/function wandAtualizarResumo\(\)\{[\s\S]*?\n\}/)[0];
+  const elementos = new Map(['wandMetricMes', 'wandMetricMesNota', 'wandMetricMeta', 'wandMetricBarra']
+    .map(id => [id, { style: {} }]));
+  const historico = [
+    { situacao: 'concluido', finalizada_em: '2026-11-01' },
+    { situacao: 'concluido', finalizada_em: '2026-10-31' },
+    { situacao: 'interrompido', finalizada_em: '2026-11-02' },
+  ];
+  const renderizar = new Function('document', 'wtHistorico', 'wtHoje', 'wtDiaSP', 'wtProgramas',
+    fonte + '\nwandAtualizarResumo();');
+  const render = programas => renderizar({ getElementById: id => elementos.get(id) }, historico,
+    () => '2026-11-30', dia => dia, programas);
+  render([]);
+  assert.equal(elementos.get('wandMetricMes').textContent, '1');
+  assert.equal(elementos.get('wandMetricMeta').textContent, 'Sem meta mensal');
+  assert.equal(elementos.get('wandMetricBarra').style.width, '0%');
+  render([
+    { id: 'a', status: 'ativo', criado_em: '2026-10-01', dias_preferenciais: [1, 3] },
+    { id: 'b', status: 'ativo', criado_em: '2026-11-01', dias_preferenciais: [0, 0, 8] },
+    { id: 'c', status: 'rascunho', criado_em: '2026-11-02', dias_preferenciais: [0, 1, 2] },
+  ]);
+  assert.equal(elementos.get('wandMetricMeta').textContent, 'Meta mensal: 5 treinos');
+  assert.equal(elementos.get('wandMetricBarra').style.width, '20%');
+  assert.doesNotMatch(aluno, /id="wandProgressoTitulo"/);
 });

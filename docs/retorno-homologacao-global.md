@@ -162,3 +162,7 @@ A homologação visual manual permanece aberta. As pendências anteriores de out
 O painel apresenta Treinos no mês, WAND LEGACY e Notificações, nessa ordem. O cartão Notificações usa o sino oficial, o contador de não lidas da central e o mesmo destino de navegação. Ele substitui a barra avulsa e o cartão Seu nível. A área de Evolução segue disponível pela navegação existente. O WAND LEGACY apresenta o subtítulo “Conquistas e recompensas”. As mudanças de estilo estão limitadas aos indicadores da visão do aluno.
 
 O reteste direcionado usa a conta fictícia Aluno B QA. A comparação do contador com a API de homologação é somente de leitura. A conferência de Prestígio usa um rótulo longo inserido localmente no navegador para verificar a quebra de linha e a igualdade das alturas, sem gravação de dados.
+
+### Acabamento final dos indicadores do aluno
+
+Os títulos em negrito passaram a ter os ícones à esquerda. O contador fica oculto quando não há avisos não lidos, inclusive após ler o último. O cartão Treinos no mês reúne a contagem do histórico e a barra. A meta exibida corresponde às ocorrências, no mês civil, dos dias configurados no programa ativo mais recente. Quando o programa não define dias, o cartão informa a ausência de meta e a barra permanece neutra. O cálculo de recompensas do WAND LEGACY fica independente dessa apresentação.
