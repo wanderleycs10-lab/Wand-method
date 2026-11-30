@@ -256,3 +256,7 @@ O Chromium confirmou duas requisições autenticadas diretas na comparação ini
 A Edge Function de contratos requer remetente validado e chave do provedor. Esses recursos de homologação não estão disponíveis no cofre. O push continua sem remetente privado, inscrição e agendamento instalados na homologação. Os ensaios de contrato e service worker com destinos simulados permanecem válidos, sem comprovar entrega real. Nenhum serviço pago, envio externo ou credencial de produção foi utilizado.
 
 A lista, a busca e o detalhe do método fictício também passaram no Chromium em claro a 1280 px e escuro a 390 px. Node.js 22 com PGlite passou 62 testes. A galeria complementar contém somente as telas exercitadas neste lote, para acompanhar a galeria consolidada já disponível.
+
+## Encerramento das pendências técnicas
+
+A [matriz final, o roteiro de aprovação e o plano de publicação e rollback](encerramento-homologacao.md) consolidam as decisões desta etapa. A investigação do histórico e a consulta em homologação não localizaram parâmetros oficiais aprovados do catálogo de métodos. O Chromium confirmou duas requisições diretas autenticadas com `cache: 'no-store'` e sem assinatura na comparação, além dos downloads no editor postural. O teste SQL com rollback confirmou as negativas após revogação e o acesso preservado do titular. A janela residual documentada é de até 3.600 segundos a partir da última emissão pelo editor antigo.
