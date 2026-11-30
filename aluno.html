@@ -221,11 +221,13 @@ main{max-width:850px;padding:22px 16px 90px}
 
 /* Painel premium: composição aprovada, responsiva e com informações reais */
 body{background:radial-gradient(ellipse at 90% 12%,#38220745,transparent 34%),radial-gradient(ellipse at 4% 85%,#24160142,transparent 35%),#050505}
-#homeView .wand-overview{margin:24px 0 30px;gap:12px}
-#homeView .wand-overview>button.wand-overview-item{min-height:168px!important;padding:17px 15px!important;border:1px solid #bb943d!important;border-radius:22px!important;background:linear-gradient(155deg,#211a10,#090909 57%,#271908)!important;box-shadow:inset 0 1px #ffe6a388,inset 0 -2px 8px #efb94055,0 9px 18px #000b,0 0 13px #c58d3038!important;gap:8px;justify-content:flex-start!important}
-#homeView .wand-metric-heading{display:flex;align-items:center;gap:7px;min-height:38px;font-size:13px;color:#f2e7d4;line-height:1.25}
-#homeView .wand-metric-heading svg{flex-shrink:0;color:#f6be40;filter:drop-shadow(0 0 4px #d9a32370)}
-#homeView .wand-overview-value{display:block;font-size:clamp(18px,3.5vw,32px);font-weight:800;margin:4px 0;color:#f9c858!important;overflow-wrap:anywhere}
+#homeView .wand-overview{grid-template-columns:repeat(3,minmax(0,1fr));margin:24px 0 30px;gap:12px}
+#homeView .wand-overview>button.wand-overview-item[data-view]{min-height:132px!important;padding:13px 14px!important;border:1px solid #bb943d!important;border-radius:22px!important;background:linear-gradient(155deg,#211a10,#090909 57%,#271908)!important;box-shadow:inset 0 1px #ffe6a388,inset 0 -2px 8px #efb94055,0 9px 18px #000b,0 0 13px #c58d3038!important;gap:5px;justify-content:flex-start!important}
+#homeView .wand-overview .wand-overview-item .wand-metric-heading{display:flex;align-items:center;gap:7px;min-height:26px;font-size:13px;color:#f2e7d4;line-height:1.25}
+#homeView .wand-overview .wand-overview-item .wand-metric-heading svg{flex-shrink:0;color:#f6be40;filter:drop-shadow(0 0 4px #d9a32370)}
+#homeView .wand-overview .wand-overview-item > .wand-overview-value{display:block;font-size:clamp(15px,2vw,22px);font-weight:800;margin:2px 0;color:#f9c858!important;overflow-wrap:break-word}
+#homeView .wand-overview .wand-overview-item > .wand-overview-value[hidden]{display:none}
+#homeView #wandMetricCoins{font-size:clamp(13px,1.6vw,18px)}
 #homeView .wand-overview-note{font-size:12px;color:#e0d7c7!important;line-height:1.35}
 .wand-metric-track,.wand-progress-track{display:block;width:100%;height:9px;background:#292929;border-radius:30px;overflow:hidden;margin-top:auto}
 .wand-metric-track>span,.wand-progress-track>span{display:block;width:0;height:100%;border-radius:30px;background:linear-gradient(90deg,#a96c0b,#ffca43,#ffe4a0);transition:width .3s}
@@ -243,7 +245,7 @@ body{background:radial-gradient(ellipse at 90% 12%,#38220745,transparent 34%),ra
 #homeView .nav-icon{color:#f9c34d;filter:drop-shadow(0 0 5px #ffc64b55)}
 #homeView .nav-name{font-size:14px;color:#f6f1e7}
 #homeView .nav-desc{font-size:11px;color:#c9c1b5}
-@media(max-width:620px){#homeView .nav-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#homeView .wand-overview{gap:7px}#homeView .wand-overview>button.wand-overview-item{padding:11px 8px!important;min-height:165px!important;border-radius:16px!important}#homeView .wand-metric-heading{font-size:11px;flex-wrap:wrap}#homeView .wand-metric-heading svg{width:19px;height:19px}#homeView .wand-overview-value{font-size:19px}#homeView .wand-overview-note{font-size:11px}#homeView .wt-smart-card{padding:19px}}
+@media(max-width:620px){#homeView .nav-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#homeView .wand-overview{gap:7px}#homeView .wand-overview>button.wand-overview-item[data-view]{padding:10px 8px!important;min-height:138px!important}#homeView .wand-overview .wand-overview-item .wand-metric-heading{min-height:43px;align-items:flex-start;flex-direction:column;gap:5px;font-size:11px}#homeView .wand-overview .wand-overview-item .wand-metric-heading svg{width:19px;height:19px}#homeView .wand-overview .wand-overview-item > .wand-overview-value{font-size:17px}#homeView .wand-overview-note{font-size:11px}#homeView .wt-smart-card{padding:19px}}
 
 /* Navegação premium por ilha fixa — aluno */
 main{padding-bottom:135px!important}
@@ -257,10 +259,6 @@ main{padding-bottom:135px!important}
 /* Padronização dos ícones: menu dourado, ilha prateada. */
 .wand-drawer .nav-icon svg{display:block;margin:auto;color:inherit}
 .wand-dock button span svg{display:block;width:27px;height:27px;color:inherit}
-.wand-aluno-notificacoes-icone{background:transparent!important;border:0!important;box-shadow:none!important}
-.wand-aluno-notificacoes-icone svg{display:block}
-/* Sino idêntico ao do WandCoach: dourado e solto, sem moldura. */
-.wand-aluno-notificacoes-icone{background:none!important;border:0!important;box-shadow:none!important;filter:none!important;font-size:27px;line-height:1;display:flex;align-items:center;justify-content:center}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#080808">
@@ -325,17 +323,17 @@ window.wandGraficoPadrao=wandGraficoPadrao;</script><style>.wand-grafico-padrao{
 
 <div id="painel" class="hidden">
   <section id="homeView" aria-label="Menu do aluno"><article id="wandJornada" class="card" hidden><h2 style="color:#edc66e">Minha jornada</h2><p id="wandJornadaResumo">Complete as etapas para preparar seu acompanhamento.</p><button type="button" id="wandJornadaAbrir" data-view="jornada" class="button" style="width:100%;margin-top:16px;background:linear-gradient(125deg,#ad7411,#e4ad30 20%,#ffe596 48%,#e8b43f 76%,#a86c0e)!important;color:#160e04!important;border:1px solid #ffda77!important;box-shadow:inset 0 2px 1px #fff6d1aa,inset 0 -3px 5px #84520a66,0 7px 17px #0009!important;font-weight:700">CONTINUAR MINHA JORNADA</button></article>
-    <button type="button" id="wandAlunoNotificacoesAbrir" class="wand-aluno-notificacoes-atalho" data-view="notificacoes">
-      <span class="wand-aluno-notificacoes-icone" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span>
-      <span class="wand-aluno-notificacoes-texto"><strong>Notificações</strong><small>Solicitações e avisos do treinador</small></span>
-      <span id="wandAlunoNotificacoesQtd" class="wand-aluno-notificacoes-qtd" hidden>0</span>
-    </button>
-
-
     <div class="wand-overview" aria-label="Seu desempenho">
       <button type="button" class="wand-overview-item" data-view="treinos"><span class="wand-metric-heading"><svg aria-hidden="true" viewBox="0 0 32 32" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="11" width="3.5" height="10" rx="1"/><rect x="6.5" y="8.5" width="5" height="15" rx="1.2"/><path d="M11.5 16h9"/><rect x="20.5" y="8.5" width="5" height="15" rx="1.2"/><rect x="26" y="11" width="3.5" height="10" rx="1"/></svg><span>Treinos no mês</span></span><strong class="wand-overview-value" id="wandMetricMes">—</strong><span class="wand-overview-note" id="wandMetricMesNota">Consultando histórico</span><span class="wand-metric-track"><span id="wandMetricBarra"></span></span></button>
-      <button type="button" class="wand-overview-item" data-view="coins"><span class="wand-metric-heading"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2 21 6 19 15 12 22 5 15 3 6Z"/><path d="m13 5-5 8h4l-1 6 5-9h-4z"/></svg><span>WAND LEGACY</span></span><strong class="wand-overview-value" id="wandMetricCoins">Carregando</strong><span class="wand-overview-note">Evolução e recompensas</span></button>
-      <button type="button" class="wand-overview-item" data-view="evolucao"><span class="wand-metric-heading"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 2 6 9 6-9M7 2h10"/><circle cx="12" cy="16" r="6"/><path d="m12 13 1 2 2 .3-1.5 1.5.4 2.2-1.9-1-1.9 1 .4-2.2L9 15.3l2-.3z"/></svg><span>Seu nível</span></span><strong class="wand-overview-value" id="wandMetricNivel">Não definido</strong><span class="wand-overview-note">Acompanhe sua evolução</span></button>
+      <button type="button" class="wand-overview-item" data-view="coins"><span class="wand-metric-heading"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2 21 6 19 15 12 22 5 15 3 6Z"/><path d="m13 5-5 8h4l-1 6 5-9h-4z"/></svg><span>WAND LEGACY</span></span><strong class="wand-overview-value" id="wandMetricCoins">Carregando</strong><span class="wand-overview-note">Conquistas e recompensas</span></button>
+      <button type="button" id="wandAlunoNotificacoesAbrir" class="wand-overview-item" data-view="notificacoes">
+        <span class="wand-metric-heading">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16l-2-3V9a6 6 0 0 0-12 0v5zm6 3h4"/></svg>
+          <span>Notificações</span>
+        </span>
+        <strong id="wandAlunoNotificacoesQtd" class="wand-overview-value" aria-live="polite" hidden>0</strong>
+        <span class="wand-overview-note">Acompanhe solicitações e avisos do treinador</span>
+      </button>
     </div>
     <div class="wand-section-heading"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M7 14h3m4 0h3"/></svg><h2>Treino de hoje</h2></div>
     <section id="wtProximoCard" class="wt-smart-card" aria-label="Treino de hoje"><h2>Preparado para o treino de hoje?</h2><p id="wtProximoEstado" class="muted">Consultando seu treino de hoje…</p><div id="wtProximoAcoes"></div></section>
@@ -2319,13 +2317,6 @@ menu.onclick = e => {
 
 <script src="./pwa-init.js" defer></script>
 <style>
-#homeView #wandAlunoNotificacoesAbrir.wand-aluno-notificacoes-atalho{display:flex;align-items:center;gap:14px;width:100%;padding:16px 18px;margin:16px 0 22px;text-align:left;border:2px solid #d6a63d!important;border-radius:19px;background:linear-gradient(135deg,#2c200f,#100d09 55%,#3b280e)!important;box-shadow:inset 0 1px #ffe2a380,0 8px 18px #0009;color:#f5d37b;font:inherit;cursor:pointer}
-.wand-aluno-notificacoes-icone{display:grid;place-items:center;flex:none;width:49px;height:49px;border:1px solid #c89a40;border-radius:14px;background:linear-gradient(140deg,#65451a,#30200e);font-size:27px;color:#ffd36a}
-.wand-aluno-notificacoes-texto{display:grid;gap:5px;flex:1;min-width:0}
-.wand-aluno-notificacoes-texto strong{font-size:17px;color:#fff}
-.wand-aluno-notificacoes-texto small{font-size:12px;color:#ddc38d}
-.wand-aluno-notificacoes-qtd{display:grid;place-items:center;min-width:33px;height:33px;padding:0 7px;border:1px solid #e0b85c;border-radius:10px;background:#6b4718;color:#ffe6a2;font-weight:800}
-.wand-aluno-notificacoes-qtd[hidden]{display:none!important}
 .wand-aluno-notificacoes-lista{display:grid;gap:12px;margin-top:16px}
 .wand-aluno-notificacoes-lista p{color:#bbb}
 .wand-aluno-notificacao-item{display:flex;align-items:center;gap:13px;width:100%;padding:16px;border:1px solid #aa853c;border-radius:17px;background:linear-gradient(145deg,#251d13,#141414 65%,#281b0c);color:#f5f5f5;text-align:left;cursor:pointer;font:inherit}

@@ -156,3 +156,9 @@ O parecer postural usa a câmera oficial. Fotografia e autorização usam câmer
 - **Regressão.** Node.js 22 com PGlite, 52 testes aprovados, incluindo as verificações do ícone, da leitura independente e das restrições da migração.
 
 A homologação visual manual permanece aberta. As pendências anteriores de outros módulos ficam registradas nas seções correspondentes.
+
+## Indicadores do painel principal do aluno — 30/11/2026
+
+O painel apresenta Treinos no mês, WAND LEGACY e Notificações, nessa ordem. O cartão Notificações usa o sino oficial, o contador de não lidas da central e o mesmo destino de navegação. Ele substitui a barra avulsa e o cartão Seu nível. A área de Evolução segue disponível pela navegação existente. O WAND LEGACY apresenta o subtítulo “Conquistas e recompensas”. As mudanças de estilo estão limitadas aos indicadores da visão do aluno.
+
+O reteste direcionado usa a conta fictícia Aluno B QA. A comparação do contador com a API de homologação é somente de leitura. A conferência de Prestígio usa um rótulo longo inserido localmente no navegador para verificar a quebra de linha e a igualdade das alturas, sem gravação de dados.

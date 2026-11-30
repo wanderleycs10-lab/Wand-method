@@ -47,3 +47,12 @@ test('Histórico do aluno restringe leitura e marcação ao destinatário autent
   assert.match(sql, /on conflict do nothing/);
   assert.equal((sql.match(/security definer set search_path = ''/g) || []).length, 2);
 });
+
+test('O painel usa o cartão de Notificações como terceiro indicador', () => {
+  const indicadores = aluno.match(/<div class="wand-overview"[^>]*>([\s\S]+?)<\/div>/)[1];
+  assert.deepEqual([...indicadores.matchAll(/data-view="([^"]+)"/g)].map(([, vista]) => vista),
+    ['treinos', 'coins', 'notificacoes']);
+  assert.match(indicadores, /id="wandAlunoNotificacoesAbrir"[\s\S]+id="wandAlunoNotificacoesQtd"/);
+  assert.equal([...aluno.matchAll(/id="wandAlunoNotificacoesAbrir"/g)].length, 1);
+  assert.match(js, /contador\.textContent = String\(avisos\.filter\(naoLida\)\.length\)/);
+});
