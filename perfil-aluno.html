@@ -999,7 +999,7 @@ function configurarMenuPerfil(){
     if(orientacao)orientacao.classList.toggle('hidden',Boolean(atual));
   }
   const voltar=$('voltarSecoesPerfil');
-  if(voltar)voltar.addEventListener('click',()=>{if(parametrosRetorno.get('origem')==='#wc/notificacoes'&&parametrosRetorno.has('historico_execucao')){location.href='admin.html#wc/notificacoes';return;}if(veioDoPerfil||abaRetorno==='treinos'||parametrosRetorno.has('historico_execucao')){location.href=urlPerfil();return;}if(abaRetorno==='evolucao'){location.href='admin.html#wc/evolucao';return;}if(modoAnamneseExclusiva){location.href='admin.html#wc/anamnese';return;}location.hash='';});
+  if(voltar)voltar.addEventListener('click',()=>{if(/^#wc\/(?:comunicacao\/)?notificacoes(?:\/(?:historico|pendencias))?$/.test(parametrosRetorno.get('origem')||'')&&parametrosRetorno.has('historico_execucao')){location.href='admin.html'+parametrosRetorno.get('origem');return;}if(veioDoPerfil||abaRetorno==='treinos'||parametrosRetorno.has('historico_execucao')){location.href=urlPerfil();return;}if(abaRetorno==='evolucao'){location.href='admin.html#wc/evolucao';return;}if(modoAnamneseExclusiva){location.href='admin.html#wc/anamnese';return;}location.hash='';});
   botoes.forEach(b=>b.addEventListener('click',()=>{if(modoAnamneseExclusiva||modoAvaliacaoExclusiva)return;
     const destino=b.dataset.painel;
     if(destino==='anamnese'||destino==='treinos'){location.assign(urlPerfil()+'&aba='+destino+'&origem='+encodeURIComponent('#wc/'+destino)+'&voltar_perfil=1');return;}

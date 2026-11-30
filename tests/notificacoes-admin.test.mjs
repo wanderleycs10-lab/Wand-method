@@ -2,20 +2,23 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const admin=readFileSync('admin.html','utf8');
-test('Central consulta notificacoes fotograficas somente do treinador autenticado',()=>{
- assert.match(admin,/from\('wand_notificacoes_internas'\)/);
- assert.match(admin,/\.eq\('destinatario_id',user\.id\)/);
- assert.match(admin,/\.eq\('tipo','fotografia_concluida'\)/);
- assert.match(admin,/\.is\('lida_em',null\)/);
+const sql=readFileSync('supabase/migrations/20261130154254_wand_coach_historico_estados_notificacoes.sql','utf8');
+test('A consulta de histórico filtra papel e destinatário e mantém estados separados',()=>{
+ assert.match(sql,/p\.id = \(select auth\.uid\(\)\) and p\.role = 'admin'/);
+ assert.match(sql,/d\.id = n\.destinatario_id/);
+ assert.match(sql,/d\.id = a\.destinatario/);
+ assert.match(sql,/n\.lida_em is not null/);
+ assert.match(sql,/n\.atendida_em is null/);
+ assert.match(admin,/wand_coach_historico_avisos/);
 });
 test('Notificacao abre fotografias do aluno correto',()=>{
- assert.match(admin,/tipo:'fotografia'/);
+ assert.match(admin,/n\.tipo==='fotografia_concluida'\?'fotografia':n\.fonte/);
  assert.match(admin,/avaliacao-fotografica-painel\.html\?id=/);
  assert.match(admin,/modo=consultar/);
  assert.match(admin,/Ver fotografias/);
 });
 test('Falha na fonte fotografica nao oculta as outras notificacoes',()=>{
- assert.match(admin,/Falha ao consultar notificações fotográficas/);
+ assert.match(admin,/Falha ao consultar notificações persistidas/);
  assert.match(admin,/falhas\+\+/);
 });
 

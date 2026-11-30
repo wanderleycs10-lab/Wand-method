@@ -131,7 +131,7 @@ body:has(#painel[style*="block"]) main{padding-bottom:125px}
 .wand-drawer .wc-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.wand-drawer .wc-tile{min-height:115px!important}
 #wcHome .wc-overview button.wc-overview-item{cursor:pointer!important}
 @media(max-width:400px){.wand-dock small{font-size:9px}.wand-drawer .wc-name{font-size:12px}}
-</style><link rel="stylesheet" href="./wand-premium.css?v=homologacao-6"><style id="wandcoach-menu-unificado">/* Padronização visual: menu aberto e ilha inferior alinhados ao painel premium. */
+</style><link rel="stylesheet" href="./wand-premium.css?v=homologacao-7"><style id="wandcoach-menu-unificado">/* Padronização visual: menu aberto e ilha inferior alinhados ao painel premium. */
 .wand-dock button{background:linear-gradient(150deg,#353535 0%,#242424 28%,#111 78%,#28221b 100%)!important;border:1px solid #a5a5a8!important;border-radius:17px!important;box-shadow:inset 0 2px 1px #ffffff75,inset 0 -3px 6px #0008,0 3px 8px #0009!important;color:#efbd55!important}
 .wand-dock button small{color:#f4ede1!important}
 .wand-drawer .wc-tile{background:linear-gradient(145deg,#33220c 0%,#17130e 34%,#0b0b0b 72%,#2b1d0b 100%)!important;border:1px solid #c99b45!important;border-radius:23px!important;box-shadow:inset 0 2px 1px #ffe1a26e,inset 0 -3px 8px #d19b2840,0 9px 17px #000a,0 0 13px #d4a32b28!important}
@@ -334,7 +334,7 @@ function wcBackContextual(){
   if(partes.length>2)wcPendenciasAnamnese();else wcMenu('anamnese');
   return;
  }
- if(partes[0]==='notificacoes'&&partes.length>1){wcCentralNotificacoes();return;}
+ if(partes[0]==='notificacoes'&&partes[1]==='solicitacoes'){wcCentralNotificacoes();return;}
  const [area,tipo,valor,modalidade]=partes;
  if(modalidade&&['students','item'].includes(tipo)){
   if(tipo==='students'){wcStudents('Selecionar Aluno',valor,area);return;}
@@ -923,110 +923,109 @@ async function wcCountSolicitacoes(badge){try{const {data,error}=await supabase.
 async function wcCountNovos(badge){const base=wcFiltered('novos').length;try{const {data,error}=await supabase.rpc('wand_coach_solicitacoes_cadastro');if(error)throw error;if(badge.isConnected){const aprovadas=(data||[]).filter(p=>String(p.status||'').toLowerCase()==='aprovada');badge.textContent=String(base+aprovadas.filter(p=>!wcFiltered('novos').some(a=>wcMesmoInteressado(p,a))).length)}}catch(e){console.warn('Contagem de novos interessados indisponível:',e);if(badge.isConnected)badge.textContent=String(base)+'+'}}
 function wcRevisadas(){try{const x=JSON.parse(localStorage.getItem('wandcoach_notificacoes_revisadas')||'[]');return new Set(Array.isArray(x)?x:[])}catch{return new Set()}}
 function wcMarcarRevisada(chave){const x=wcRevisadas();x.add(chave);localStorage.setItem('wandcoach_notificacoes_revisadas',JSON.stringify([...x]));}
+async function wcTodasNotificacoes(consulta) {
+ const registros=[];
+ const tamanho=100;
+ for(let inicio=0;;inicio+=tamanho){
+  const {data,error}=await consulta().range(inicio,inicio+tamanho-1);
+  if(error)throw error;
+  registros.push(...(data||[]));
+  if((data||[]).length<tamanho)return registros;
+ }
+}
+const wcFiltrosNotificacoes={nao_lidas:'Não lidas',pendencias:'Pendências de ação',historico:'Histórico'};
+function wcLeiturasLocais(coachId) {
+ try{return new Set(JSON.parse(localStorage.getItem('wandcoach_leituras_'+coachId)||'[]'));}
+ catch{return new Set();}
+}
 async function wcBuscarNotificacoes(){
  const entries=[];let falhas=0;
+ const {data:{user},error:authError}=await supabase.auth.getUser();
+ if(authError||!user)return {entries,falhas:1};
+ const lidas=wcLeiturasLocais(user.id);
+ const local=(item)=>entries.push({...item,local:true,coachId:user.id,lida:lidas.has(item.key)||item.revisada});
  try{
   const {data,error}=await supabase.rpc('wand_coach_solicitacoes_cadastro');if(error)throw error;
-  for(const p of data||[]){if(['aprovada','recusada'].includes(String(p.status||'').toLowerCase()))continue;
-   entries.push({tipo:'cadastro',date:p.created_at||p.criado_em||'',title:'Nova solicitação de cadastro',detail:(p.nome_completo||'Interessado')+' · '+(p.modalidade||'Modalidade não informada'),url:'#wc/alunos/item/0'});}
- }catch(e){console.warn('Falha ao consultar cadastros:',e);falhas++}
+  for(const p of data||[]){
+   const resolvida=['aprovada','recusada'].includes(String(p.status||'').toLowerCase());
+   local({tipo:'cadastro',key:'cadastro:'+p.id,date:p.created_at||p.criado_em||'',
+    title:'Solicitação de cadastro',detail:[p.nome_completo,p.modalidade].filter(Boolean).join(' · '),
+    url:'#wc/notificacoes/solicitacoes',acaoPendente:!resolvida});
+  }
+ }catch(e){console.warn('Falha ao consultar cadastros:',e);falhas++;}
  try{
-  const {data,error}=await supabase.from('anamneses').select('aluno_id,respostas,status,created_at').order('created_at',{ascending:false}).limit(500);if(error)throw error;
+  const rows=await wcTodasNotificacoes(()=>supabase.from('anamneses')
+   .select('id,aluno_id,respostas,status,created_at').order('created_at',{ascending:false}).order('id',{ascending:false}));
   const seen=new Set(),reviewed=wcRevisadas();
-  const latest=new Map();for(const r of data||[]){if(!latest.has(String(r.aluno_id)))latest.set(String(r.aluno_id),r)}
-  for(const r of latest.values()){if(r.status!=='concluida')continue;const key='jornada-inicial:'+r.aluno_id;if(reviewed.has(key))continue;const aluno=alunosCarregados.find(a=>String(a.id)===String(r.aluno_id));entries.push({tipo:'jornada',key,date:r.created_at||'',title:'Jornada inicial concluída',detail:(aluno?.nome_completo||'Aluno cadastrado')+' · Analisar aluno',url:'perfil-aluno.html?id='+encodeURIComponent(r.aluno_id)+'&aba=anamnese'});}
-  for(const r of data||[]){for(const e of (Array.isArray(r.respostas?._historico_alteracoes)?r.respostas._historico_alteracoes:[])){
-   const key=e.id||e.data+e.tipo;if(seen.has(key)||reviewed.has(key))continue;seen.add(key);
+  const latest=new Map();for(const r of rows)if(!latest.has(String(r.aluno_id)))latest.set(String(r.aluno_id),r);
+  for(const r of latest.values()){
+   if(r.status!=='concluida')continue;
+   const key='jornada-inicial:'+r.aluno_id;
    const aluno=alunosCarregados.find(a=>String(a.id)===String(r.aluno_id));
-   entries.push({tipo:'anamnese',key,date:e.data||'',title:e.tipo==='triagem_saude'?'Triagem de saúde alterada':'Anamnese alterada',detail:aluno?.nome_completo||'Aluno cadastrado',url:'perfil-aluno.html?id='+encodeURIComponent(r.aluno_id)+'&aba=anamnese'});
-  }}
- }catch(e){console.warn('Falha ao consultar anamneses:',e);falhas++}
- // Notificações fotográficas são persistidas pelo trigger SQL 21.
- // A consulta é somente leitura: não modifica status nem fotos.
+   local({tipo:'jornada',key,date:r.created_at||'',title:'Jornada inicial concluída',detail:aluno?.nome_completo||'Aluno cadastrado',
+    url:'perfil-aluno.html?id='+encodeURIComponent(r.aluno_id)+'&aba=anamnese',
+    revisada:reviewed.has(key),acaoPendente:!reviewed.has(key)});
+  }
+  for(const r of rows)for(const e of (Array.isArray(r.respostas?._historico_alteracoes)?r.respostas._historico_alteracoes:[])){
+   const base=e.id||e.data+e.tipo, key='anamnese:'+r.aluno_id+':'+base;
+   if(seen.has(key))continue;
+   seen.add(key);
+   const aluno=alunosCarregados.find(a=>String(a.id)===String(r.aluno_id));
+   const revisada=reviewed.has(base)||reviewed.has(key);
+   local({tipo:'anamnese',key,date:e.data||'',title:e.tipo==='triagem_saude'?'Triagem de saúde alterada':'Anamnese alterada',
+    detail:aluno?.nome_completo||'Aluno cadastrado',url:'perfil-aluno.html?id='+encodeURIComponent(r.aluno_id)+'&aba=anamnese',
+    revisada,acaoPendente:!revisada});
+  }
+ }catch(e){console.warn('Falha ao consultar anamneses:',e);falhas++;}
  try{
-  const {data:{user},error:authError}=await supabase.auth.getUser();
-  if(authError||!user)throw authError||new Error('Sessão não autenticada');
-  const {data,error}=await supabase.from('wand_notificacoes_internas')
-   .select('id,aluno_id,tipo,referencia_id,titulo,criada_em,lida_em')
-   .eq('destinatario_id',user.id)
-   .eq('tipo','fotografia_concluida')
-   .is('lida_em',null)
-   .order('criada_em',{ascending:false})
-   .limit(100);
-  if(error)throw error;
- for(const n of data||[]){
+  const rows=await wcTodasNotificacoes(()=>supabase.rpc('wand_coach_historico_avisos')
+   .order('criada_em',{ascending:false,nullsFirst:false}).order('fonte').order('id'));
+  for(const n of rows){
    const aluno=alunosCarregados.find(a=>String(a.id)===String(n.aluno_id));
-   entries.push({tipo:'fotografia',notificacaoId:n.id,date:n.criada_em||'',title:n.titulo||'Avaliação fotográfica recebida',
-    detail:aluno?.nome_completo||'Aluno cadastrado',
-    url:'avaliacao-fotografica-painel.html?id='+encodeURIComponent(n.aluno_id)+'&modo=consultar&origem=%23wc%2Fnotificacoes'+(n.referencia_id?'&solicitacao='+encodeURIComponent(n.referencia_id):'')});
+   const id=encodeURIComponent(n.aluno_id);
+   let url='perfil-aluno.html?id='+id;
+   if(n.tipo==='treino_concluido'||n.tipo==='treino_interrompido')url=wcDestinoSessao(n.aluno_id,n.referencia_id);
+   else if(n.tipo==='fotografia_concluida')url='avaliacao-fotografica-painel.html?id='+id+'&modo=consultar&origem=%23wc%2Fnotificacoes'+(n.referencia_id?'&solicitacao='+encodeURIComponent(n.referencia_id):'');
+   else if(n.tipo==='fotografia_autorizada')url='avaliacao-fotografica-painel.html?id='+id+'&modo=autorizacoes&origem=%23wc%2Fnotificacoes';
+   else if(n.tipo==='solicitacao_ajuste')url='bem-estar-coach.html?modo=aluno&aluno='+id;
+   else if(n.fonte==='legacy')url='#wc/coins/conquistas/'+id+'//'+encodeURIComponent(n.destino);
+   const tipo=n.tipo==='fotografia_concluida'?'fotografia':n.fonte;
+   entries.push({tipo,categoria:n.tipo,key:n.fonte+':'+n.id,notificacaoId:n.id,avisoId:n.id,
+    title:n.tipo==='solicitacao_ajuste'?'Nova solicitação de acompanhamento':n.titulo,
+    detail:aluno?.nome_completo||'Aluno cadastrado',date:n.criada_em,url,lida:n.lida,acaoPendente:n.acao_pendente});
   }
- }catch(e){console.warn('Falha ao consultar notificações fotográficas:',e);falhas++}
- try{
-  const {data:{user},error:authError}=await supabase.auth.getUser();
-  if(authError||!user)throw authError||new Error('Sessão não autenticada');
-  const {data,error}=await supabase.from('wand_notificacoes_internas')
-   .select('id,aluno_id,tipo,titulo,criada_em,referencia_id')
-   .eq('destinatario_id',user.id)
-   .in('tipo',['treino_interrompido','solicitacao_ajuste','fotografia_autorizada'])
-   .is('lida_em',null).order('criada_em',{ascending:false}).limit(20);
-  if(error)throw error;
-  for(const aviso of data||[]){
-   const aluno=alunosCarregados.find(a=>String(a.id)===String(aviso.aluno_id));
-   const id=encodeURIComponent(aviso.aluno_id);
-   const url=aviso.tipo==='treino_interrompido'?wcDestinoSessao(aviso.aluno_id,aviso.referencia_id):aviso.tipo==='fotografia_autorizada'?'avaliacao-fotografica-painel.html?id='+id+'&modo=autorizacoes&origem=%23wc%2Fnotificacoes':'bem-estar-coach.html?modo=aluno&aluno='+id;
-   entries.push({tipo:'interna',categoria:aviso.tipo,title:aviso.tipo==='solicitacao_ajuste'?'Nova solicitação de acompanhamento':aviso.titulo,detail:aluno?.nome_completo||'Aluno cadastrado',
-    date:aviso.criada_em,url,avisoId:aviso.id});
-  }
- }catch(e){console.warn('Falha ao consultar atividades dos alunos:',e);falhas++}
- try{
-  let {data,error}=await supabase.rpc('wand_coach_avisos_contextuais');
-  if(error?.code==='PGRST202')({data,error}=await supabase.rpc('wand_legacy_avisos'));
-  if(error)throw error;
-  for(const aviso of data||[]){
-   const aluno=alunosCarregados.find(a=>String(a.id)===String(aviso.aluno_id));
-   const treino=aviso.destino==='treinos';
-   const url=treino?wcDestinoSessao(aviso.aluno_id,aviso.sessao_id):
-    '#wc/coins/conquistas/'+encodeURIComponent(aviso.aluno_id)+'//'+encodeURIComponent(aviso.destino);
-   entries.push({tipo:'legacy',categoria:treino?'treino_concluido':'legacy',title:aviso.titulo,
-    detail:aluno?.nome_completo||'Aluno cadastrado',date:aviso.criada_em,url,avisoId:aviso.id});
-  }
- }catch{ /* As demais fontes continuam disponíveis durante a implantação. */ }
- entries.sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0));return {entries,falhas};
+ }catch(e){console.warn('Falha ao consultar notificações persistidas:',e);falhas++;}
+ entries.sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0));
+ return {entries:[...new Map(entries.map(n=>[n.key,n])).values()],falhas};
 }
+let wcConsultaPainelAvisos=0;
 async function wcAtualizarNotificacoes(){
+ const consulta=++wcConsultaPainelAvisos;
  wcAtualizarResumoLegacy();
- const badge=$('wcNotificacoesCount'),area=$('wcNotificacoesInfo');if(!badge||!area)return;area.textContent='Consultando notificações...';
- const {entries,falhas}=await wcBuscarNotificacoes();badge.textContent=String(entries.length);area.replaceChildren();
- const p=document.createElement('p');p.className='wc-subtitle';p.textContent=entries.length?entries.length+' notificação(ões) para analisar. Clique em Acessar para resolver.':falhas?'Não foi possível consultar todas as notificações.':'Tudo em dia! Nenhuma notificação pendente no momento.';area.append(p);
- for(const n of entries){
+ const badge=$('wcNotificacoesCount'),area=$('wcNotificacoesInfo');
+ if(!badge||!area)return;
+ const {entries,falhas}=await wcBuscarNotificacoes();
+ if(consulta!==wcConsultaPainelAvisos)return;
+ const recentes=entries.filter(n=>!n.lida);
+ badge.textContent=String(recentes.length);
+ area.replaceChildren();
+ const p=document.createElement('p');p.className='wc-subtitle';
+ p.textContent=recentes.length?recentes.length+' notificação(ões) para analisar. Clique em Acessar para resolver.':
+  falhas?'Não foi possível consultar todas as notificações.':'Tudo em dia! Nenhuma notificação pendente no momento.';
+ area.append(p);
+ for(const n of recentes.slice(0,4)){
   const item=document.createElement('div');item.className='wc-notificacao-resumo';
-  const titulo=document.createElement('strong');titulo.textContent=n.title||'Nova notificação';
-  const detalhe=document.createElement('small');detalhe.textContent=n.detail||'';
+  const titulo=document.createElement('strong');titulo.textContent=n.title;
+  const detalhe=document.createElement('small');detalhe.textContent=n.detail;
   item.append(titulo,detalhe);area.append(item);
  }
- if(falhas){const aviso=document.createElement('small');aviso.textContent='Algumas fontes estão indisponíveis.';area.append(aviso)}
  const painel=area.closest('.wc-feature-card');
- if(painel){
-  let extras=painel.querySelector('.wc-notificacoes-extras');
-  if(!extras){extras=document.createElement('div');extras.className='wc-notificacoes-extras';extras.textContent='••• Há mais notificações. Clique em Acessar para ver todas.';extras.hidden=true;painel.append(extras)}
-  const ajustar=()=>{
-   const itens=[...area.querySelectorAll('.wc-notificacao-resumo')];
-   itens.forEach(item=>item.hidden=false);extras.hidden=true;
-   if(!window.matchMedia('(min-width:751px)').matches)return;
-   const limite=area.getBoundingClientRect().bottom;
-   const excesso=itens.some(item=>item.getBoundingClientRect().bottom>limite+1);
-   if(!excesso)return;
-   extras.hidden=false;
-   const reserva=extras.getBoundingClientRect().height+10;
-   for(const item of itens){if(item.getBoundingClientRect().bottom>limite-reserva+1)item.hidden=true}
-  };
-  if(!painel._wcNotificacoesResize){
-   painel._wcNotificacoesResize=new ResizeObserver(()=>requestAnimationFrame(ajustar));
-   painel._wcNotificacoesResize.observe(painel);
-   window.addEventListener('resize',ajustar);
-  }
-  requestAnimationFrame(ajustar);
+ let extras=painel.querySelector('.wc-notificacoes-extras');
+ if(!extras){
+  extras=document.createElement('a');extras.className='wc-notificacoes-extras';extras.href='#wc/notificacoes';
+  extras.textContent='Há mais notificações…';painel.append(extras);
  }
+ extras.hidden=recentes.length<=4;
 }
 async function wcAtualizarResumoLegacy(){
  const destaque=$('wcResumoLegacy');
@@ -1045,20 +1044,21 @@ function wcDestinoSessao(alunoId, sessaoId) {
 }
 
 function wcAcaoLeitura(n) {
+ if(n.lida)return;
+ if(n.local)return async()=>{
+  const leituras=wcLeiturasLocais(n.coachId);leituras.add(n.key);
+  localStorage.setItem('wandcoach_leituras_'+n.coachId,JSON.stringify([...leituras]));
+ };
  if(n.tipo==='fotografia')return async()=>{
   const {data,error}=await supabase.rpc('wand_marcar_notificacao_fotografica_lida',{p_notificacao_id:n.notificacaoId});
   if(error)throw error;
   if(data!==true)throw new Error('Leitura não confirmada.');
  };
- if(n.tipo==='legacy'||n.tipo==='interna')return async()=>{
+ return async()=>{
   const {error}=n.tipo==='legacy'
    ?await supabase.rpc('wand_legacy_ler_aviso',{p_id:n.avisoId})
    :await supabase.rpc('wand_ler_notificacao',{p_id:n.avisoId});
   if(error)throw error;
- };
- if(n.tipo==='jornada'||n.tipo==='anamnese')return async()=>{
-  if(!await wandConfirmarLocal('Você já revisou esta atividade?'))return false;
-  wcMarcarRevisada(n.key);
  };
 }
 
@@ -1069,6 +1069,13 @@ function wcCriarCartaoNotificacao(n, aoLer) {
  const link=document.createElement('a');
  link.className='wand-notificacao-destino';
  link.href=n.tipo==='cadastro'?'#wc/notificacoes/solicitacoes':n.url;
+ if(!n.url.startsWith('#')){
+  const destino=new URL(n.url,location.href);
+  if(destino.searchParams.has('origem')&&destino.searchParams.get('origem')==='#wc/notificacoes'){
+   destino.searchParams.set('origem',location.hash);
+   link.href=destino.href;
+  }
+ }
  if(n.tipo==='fotografia')link.setAttribute('aria-label','Ver fotografias: '+n.title+' · '+n.detail);
  const icones={cadastro:'users',jornada:'clipboard',anamnese:'clipboard',fotografia:'camera',
   fotografia_autorizada:'camera',treino_concluido:'dumbbell',treino_interrompido:'dumbbell',
@@ -1088,12 +1095,14 @@ function wcCriarCartaoNotificacao(n, aoLer) {
  link.append(texto);
  const seta=document.createElement('span');seta.className='wand-notificacao-seta';seta.textContent='›';seta.setAttribute('aria-hidden','true');
  const ponto=document.createElement('span');ponto.className='wand-notificacao-ponto';ponto.setAttribute('role','img');
- ponto.setAttribute('aria-label','Pendente');link.append(ponto,seta);card.append(link);
+ ponto.setAttribute('aria-label','Não lida');
+ if(!n.lida)link.append(ponto);
+ link.append(seta);card.append(link);
+ if(n.acaoPendente)meta.append(' · Ação pendente');
  const ler=wcAcaoLeitura(n);
  if(ler){
-  const revisao=n.tipo==='anamnese'||n.tipo==='jornada';
   const done=document.createElement('button');done.type='button';done.className='wand-notificacao-ler';
-  const rotulo=revisao?'Marcar como revisada':'Marcar como lida';
+  const rotulo='Marcar como lida';
   done.title=rotulo;done.setAttribute('aria-label',rotulo+': '+n.title);
   done.innerHTML=wcIcon('check');
   done.onclick=async()=>{
@@ -1107,24 +1116,46 @@ function wcCriarCartaoNotificacao(n, aoLer) {
  return card;
 }
 
-async function wcCentralNotificacoes(daComunicacao=false){
- wcSetRoute(daComunicacao?['comunicacao','notificacoes']:['notificacoes']);wcOpen('Notificações pendentes','Selecione uma atividade para abrir os detalhes.');
- const area=document.createElement('div');area.className='wand-notificacoes-compactas';area.setAttribute('aria-live','polite');area.textContent='Carregando notificações…';wcContent.append(area);
+async function wcCentralNotificacoes(daComunicacao=false,filtro='nao_lidas'){
+ if(!Object.hasOwn(wcFiltrosNotificacoes,filtro))filtro='nao_lidas';
+ const rota=daComunicacao?'comunicacao/notificacoes':'notificacoes';
+ wcSetRoute([...rota.split('/'),...(filtro==='nao_lidas'?[]:[filtro])]);
+ wcOpen('Notificações','Selecione uma atividade para abrir os detalhes.');
+ const filtros=document.createElement('nav');filtros.className='wc-notificacoes-filtros';
+ filtros.setAttribute('aria-label','Filtrar notificações');
+ for(const [valor,label] of Object.entries(wcFiltrosNotificacoes)){
+  const link=document.createElement('a');link.href='#wc/'+rota+(valor==='nao_lidas'?'':'/'+valor);
+  link.textContent=label;
+  if(valor===filtro)link.setAttribute('aria-current','page');
+  filtros.append(link);
+ }
+ wcContent.append(filtros);
+ const area=document.createElement('div');area.className='wand-notificacoes-compactas';area.setAttribute('aria-live','polite');
+ area.textContent='Carregando notificações…';wcContent.append(area);
  const {entries,falhas}=await wcBuscarNotificacoes();
  if(!area.isConnected)return;
  area.replaceChildren();
- const vazio=document.createElement('p');vazio.textContent='Nenhuma notificação pendente.';
+ const visiveis=entries.filter(n=>filtro==='historico'?n.lida:filtro==='pendencias'?n.acaoPendente:!n.lida);
+ const vazio=document.createElement('p');vazio.textContent='Nenhuma notificação neste filtro.';
  const mostrarVazio=()=>{vazio.hidden=Boolean(area.querySelector('article'));};
- for(const n of entries)area.append(wcCriarCartaoNotificacao(n,card=>{
-  const proximo=card.nextElementSibling?.querySelector('a')||card.previousElementSibling?.querySelector('a');
-  card.remove();mostrarVazio();wcAtualizarNotificacoes();(proximo||refresh).focus();
+ for(const n of visiveis)area.append(wcCriarCartaoNotificacao(n,card=>{
+  n.lida=true;
+  if(filtro==='pendencias'){
+   const atualizado=wcCriarCartaoNotificacao(n,()=>{});
+   card.replaceWith(atualizado);atualizado.querySelector('a').focus();
+  }else{
+   const proximo=card.nextElementSibling?.querySelector('a')||card.previousElementSibling?.querySelector('a');
+   card.remove();mostrarVazio();(proximo||refresh).focus();
+  }
+  wcAtualizarNotificacoes();
  }));
  area.append(vazio);mostrarVazio();
- if(falhas){const aviso=document.createElement('p');aviso.className='error';aviso.textContent='Algumas notificações estão indisponíveis. Atualize a lista para tentar novamente.';area.append(aviso);}
- const refresh=document.createElement('button');refresh.type='button';refresh.className='secundario';refresh.textContent='Atualizar lista';refresh.onclick=()=>wcCentralNotificacoes(daComunicacao);area.append(refresh);
+ if(falhas){const aviso=document.createElement('p');aviso.className='error';aviso.textContent='Algumas notificações estão indisponíveis. Atualize para tentar novamente.';area.append(aviso);}
+ const refresh=document.createElement('button');refresh.type='button';refresh.className='secundario';refresh.textContent='Atualizar lista';
+ refresh.onclick=()=>wcCentralNotificacoes(daComunicacao,filtro);area.append(refresh);
 }
 function wcMenu(key){wcToggleDrawer(false);const m=wcMenus[key];if(!m)return;wcSetRoute([key]);wcOpen(m.name,m.desc);const list=document.createElement('div');list.className='wc-list wand-primary-menu';m.items.forEach((item,index)=>{const tipo=item[3],count=['solicitacoes','novos'].includes(tipo)?'…':['ativos','inativos','excluidos'].includes(tipo)?wcFiltered(tipo).length:undefined;const row=wcRow(item,()=>wcAction(item,key,index),count);list.append(row);if(tipo==='solicitacoes')wcCountSolicitacoes(row.querySelector('.wc-count'));if(tipo==='novos')wcCountNovos(row.querySelector('.wc-count'))});wcContent.append(list)}
-function wcRestore(){const hash=location.hash;if(!hash.startsWith(wcRoutePrefix)){document.body.dataset.wandLevel='0';wcInner.hidden=true;wcHome.hidden=false;return;}if(!hash.startsWith(wcRoutePrefix))return;const parts=hash.slice(wcRoutePrefix.length).split('/').map(decodeURIComponent);const [key,kind,value]=parts;if(key==='comunicacao'&&kind==='notificacoes'){wcCentralNotificacoes(true);return;}if(key==='notificacoes'){if(kind==='solicitacoes')wcSolicitacoesCadastro('notificacoes',0);else wcCentralNotificacoes();return;}if(!wcMenus[key]){wcInner.hidden=true;wcHome.hidden=false;return;}wcRestoring=true;try{if(key==='coins'&&kind==='niveis'){wcLegacyNiveis(value);}else if(key==='coins'&&(kind==='legacy-catalogo'||kind==='legacy-regras')){wcLegacyConfig(kind);}else if(key==='coins'&&kind==='item'&&(value==='2'||value==='3')){if(value==='2')wcLegacyNiveis();else wcLegacyConfig('legacy-regras');}else if(key==='coins'&&kind==='conquistas'&&value){wcConquistasAluno(value,parts[3],undefined,parts[4]);}else if(key==='anamnese'&&kind==='pendencias'){if(value==='pedidos'||value==='avaliacoes')wcDetalhePendenciaAnamnese(value);else wcPendenciasAnamnese();}else if(kind==='item'){const index=Number(value),item=wcMenus[key].items[index];if(item)wcAction(item,key,index,parts[3]);else wcMenu(key)}else if(kind==='students'){wcStudents('Selecionar Aluno',value||'ativos',key,null,parts[3])}else wcMenu(key)}finally{wcRestoring=false}}
+function wcRestore(){const hash=location.hash;if(!hash.startsWith(wcRoutePrefix)){document.body.dataset.wandLevel='0';wcInner.hidden=true;wcHome.hidden=false;return;}if(!hash.startsWith(wcRoutePrefix))return;const parts=hash.slice(wcRoutePrefix.length).split('/').map(decodeURIComponent);const [key,kind,value]=parts;if(key==='comunicacao'&&kind==='notificacoes'){wcCentralNotificacoes(true,value);return;}if(key==='notificacoes'){if(kind==='solicitacoes')wcSolicitacoesCadastro('notificacoes',0);else wcCentralNotificacoes(false,kind);return;}if(!wcMenus[key]){wcInner.hidden=true;wcHome.hidden=false;return;}wcRestoring=true;try{if(key==='coins'&&kind==='niveis'){wcLegacyNiveis(value);}else if(key==='coins'&&(kind==='legacy-catalogo'||kind==='legacy-regras')){wcLegacyConfig(kind);}else if(key==='coins'&&kind==='item'&&(value==='2'||value==='3')){if(value==='2')wcLegacyNiveis();else wcLegacyConfig('legacy-regras');}else if(key==='coins'&&kind==='conquistas'&&value){wcConquistasAluno(value,parts[3],undefined,parts[4]);}else if(key==='anamnese'&&kind==='pendencias'){if(value==='pedidos'||value==='avaliacoes')wcDetalhePendenciaAnamnese(value);else wcPendenciasAnamnese();}else if(kind==='item'){const index=Number(value),item=wcMenus[key].items[index];if(item)wcAction(item,key,index,parts[3]);else wcMenu(key)}else if(kind==='students'){wcStudents('Selecionar Aluno',value||'ativos',key,null,parts[3])}else wcMenu(key)}finally{wcRestoring=false}}
 $('wcAtualizarNotificacoes').onclick=()=>wcCentralNotificacoes();
 let wcUltimaConsultaNotificacoes=0;
 window.addEventListener('focus',()=>{
@@ -1150,7 +1181,15 @@ $('wcDrawerClose').onclick=()=>wcToggleDrawer(false);
 wcDrawer.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();wcToggleDrawer(false);}});
 for(const b of document.querySelectorAll('[data-wc-dock]'))b.onclick=()=>{const key=b.dataset.wcDock;if(key==='menu'){wcToggleDrawer(wcDrawer.hidden);return}wcToggleDrawer(false);if(key==='home')wcBack();else wcMenu(key==='evolucoes'?'evolucao':key)};
 
-Object.entries(wcMenus).filter(([key])=>!['treinos','alunos','evolucao'].includes(key)).forEach(([key,m])=>{const b=document.createElement('button');b.type='button';b.className='wc-tile';b.innerHTML=wcIcon(m.icon)+'<span class="wc-name"></span><span class="wc-desc"></span>';b.querySelector('.wc-name').textContent=m.name;b.querySelector('.wc-desc').textContent=m.desc;b.onclick=()=>{wcToggleDrawer(false);wcMenu(key)};$('wcGrid').append(b)});
+const areasWandCoach=Object.entries(wcMenus).filter(([key])=>!['treinos','alunos','evolucao'].includes(key));
+areasWandCoach.push(['notificacoes',{name:'Notificações',desc:'Avisos, pendências e histórico',icon:'bell'}]);
+for(const [key,m] of areasWandCoach){
+ const b=document.createElement('button');b.type='button';b.className='wc-tile';
+ b.innerHTML=wcIcon(m.icon)+'<span class="wc-name"></span><span class="wc-desc"></span>';
+ b.querySelector('.wc-name').textContent=m.name;b.querySelector('.wc-desc').textContent=m.desc;
+ b.onclick=()=>{wcToggleDrawer(false);if(key==='notificacoes')wcCentralNotificacoes();else wcMenu(key)};
+ $('wcGrid').append(b);
+}
 
 function texto(el,txt){el.textContent=txt==null?'':String(txt);return el}
 function criar(tag,classe,conteudo){const e=document.createElement(tag);if(classe)e.className=classe;if(conteudo!==undefined)texto(e,conteudo);return e}
