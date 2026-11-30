@@ -13,6 +13,7 @@
 .wand-standard-dock a svg{flex-shrink:0}.wand-standard-dock a small{font-size:12px;font-weight:600;color:#eee}
 @media(max-width:390px){.wand-standard-dock{gap:3px;padding:7px 5px}.wand-standard-dock a{min-height:61px;border-radius:15px}.wand-standard-dock a svg{width:23px;height:23px}.wand-standard-dock a small{font-size:10px}}
 </style><link rel="stylesheet" href="./wand-premium.css?v=design-5"><link rel="stylesheet" href="./wand-navigation.css?v=1"></head><body data-wand-level="2" class="wand-avaliacao"><main><a class="back" id="back" href="admin.html#wc/fotografica" data-wand-back>Voltar à Avaliação Fotográfica</a><h1 id="title" data-wand-heading>Avaliação Fotográfica</h1><p class="muted" id="student"></p><p id="notice" role="status"></p><section id="content"></section></main><nav class="wand-standard-dock" aria-label="Navegação WandCoach"><a href="admin.html" aria-label="Início"><svg aria-hidden="true" viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v11H3z"/></svg><small>Início</small></a><a href="admin.html#wc/alunos" aria-label="Alunos"><svg aria-hidden="true" viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><small>Alunos</small></a><a href="admin.html#wc/treinos" aria-label="Treinos"><svg aria-hidden="true" viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9" width="3" height="6" rx="1"/><rect x="5.5" y="6.5" width="4" height="11" rx="1"/><path d="M9.5 12h5"/><rect x="14.5" y="6.5" width="4" height="11" rx="1"/><rect x="19" y="9" width="3" height="6" rx="1"/></svg><small>Treinos</small></a><a href="admin.html#wc/evolucao" aria-label="Evolução"><svg aria-hidden="true" viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V15M8 20v-8M13 20v-5M18 20v-9"/><path d="m3 13 6-5 4 3 8-8M16 3h5v5"/></svg><small>Evolução</small></a><a href="admin.html#wc/fotografica" aria-label="Menu"><svg aria-hidden="true" viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6v4H4zM14 5h6v4h-6zM4 15h6v4H4zM14 15h6v4h-6z"/></svg><small>Menu</small></a></nav><script type="module">
+import {exibirFotoPrivada, liberarFotoPrivada} from './wand-fotos-privadas.js?v=1';
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const db=createClient('https://kvxdnreipuahoaostlle.supabase.co','sb_publishable_8DJWlBHFrh_cULSe3icwJg_t9ZqTBjo');
 const qs=new URLSearchParams(location.search),id=Number(qs.get('id')),mode=qs.get('modo')||'fotos',origin=qs.get('origem')||'#wc/fotografica';
@@ -26,11 +27,10 @@ const day=v=>!v?'Data não informada':/^\d{4}-\d{2}-\d{2}$/.test(v)
  ?v.split('-').reverse().join('/'):new Date(v).toLocaleDateString('pt-BR',fusoFotos);
 const back=fn=>{$('back').onclick=e=>{e.preventDefault();fn()}};const notice=(s,error=false)=>{$('notice').textContent=s;$('notice').className=error?'error':'success'};
 function goto(m){history.pushState({},'',location.pathname+'?id='+id+'&modo='+m+'&origem='+encodeURIComponent(origin)+(qs.get('voltar_perfil')==='1'?'&voltar_perfil=1':''));render(m)}
-async function signed(photo){const {data,error}=await db.storage.from('avaliacoes-fotograficas').createSignedUrl(photo.caminho,300);if(error)throw error;return data.signedUrl}
 async function load(){const {data,error}=await db.from('fotos_avaliacao').select('*').eq('aluno_id',id).order('criado_em',{ascending:false});if(error)throw error;photos=data||[]}
 function groups(){const g=new Map();for(const p of photos){const key=p.criado_em?diaEnvio.format(new Date(p.criado_em)):'';if(!g.has(key))g.set(key,[]);g.get(key).push(p)}return [...g]}
 let viewer=null;
-function openPhotoViewer(img){
+async function openPhotoViewer(img, foto){
  if(!viewer){
   viewer=document.createElement('div');viewer.className='photo-viewer';viewer.hidden=true;viewer.setAttribute('role','dialog');viewer.setAttribute('aria-modal','true');viewer.setAttribute('aria-label','Visualizar fotografia ampliada');
   viewer.innerHTML='<div class="photo-viewer-toolbar"><button type="button" data-zoomout aria-label="Diminuir zoom">−</button><button type="button" data-zoomin aria-label="Aumentar zoom">+</button><button type="button" data-reset>100%</button><button type="button" data-close>Fechar ×</button></div><div class="photo-viewer-stage"><img alt=""></div><div class="photo-viewer-hint">Use dois dedos ou a roda do mouse para ampliar. Arraste para explorar.</div>';
@@ -42,7 +42,7 @@ function openPhotoViewer(img){
   viewer.querySelector('[data-zoomin]').onclick=()=>zoom(1.35);
   viewer.querySelector('[data-zoomout]').onclick=()=>zoom(1/1.35);
   viewer.querySelector('[data-reset]').onclick=()=>{scale=1;x=y=0;draw()};
-  const close=()=>{viewer.hidden=true;large.removeAttribute('src');pointers.clear();document.removeEventListener('keydown',keyHandler);viewer._returnFocus?.focus?.()};
+  const close=()=>{viewer.hidden=true;liberarFotoPrivada(large);pointers.clear();document.removeEventListener('keydown',keyHandler);viewer._returnFocus?.focus?.()};
   const keyHandler=e=>{if(e.key==='Escape')close();else if(e.key==='+')zoom(1.3);else if(e.key==='-')zoom(1/1.3)};
   viewer.querySelector('[data-close]').onclick=close;
   viewer.addEventListener('click',e=>{if(e.target===viewer)close()});
@@ -56,11 +56,14 @@ function openPhotoViewer(img){
   });
   const end=e=>{pointers.delete(e.pointerId);pinch=null};
   stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end);
-  viewer._activate=(src,alt,focus)=>{viewer._returnFocus=focus;large.src=src;large.alt=alt;scale=1;x=y=0;draw();viewer.hidden=false;document.addEventListener('keydown',keyHandler);viewer.querySelector('[data-close]').focus()};
+  viewer._activate=(alt,focus)=>{viewer._returnFocus=focus;large.alt=alt;scale=1;x=y=0;draw();viewer.hidden=false;document.addEventListener('keydown',keyHandler);viewer.querySelector('[data-close]').focus()};
  }
- viewer._activate(img.currentSrc||img.src,img.alt,img);
+ const large=viewer.querySelector('.photo-viewer-stage img');
+ try{
+  if(await exibirFotoPrivada(db,foto.caminho,large))viewer._activate(img.alt,img);
+ }catch{notice('Imagem indisponível. Tente novamente.',true);}
 }
-async function gallery(parent,arr){const grid=el('div',undefined,parent,'grid');for(const pos of ['frente','perfil','costas']){const p=arr.find(x=>norm(x.posicao)===(pos==='perfil'?'perfil':pos)||pos==='perfil'&&norm(x.posicao)==='lado');const cell=el('div',undefined,grid,'card');el('strong',pos==='perfil'?'Lado':pos[0].toUpperCase()+pos.slice(1),cell);if(!p){el('p','Sem fotografia',cell,'muted');continue}try{const img=el('img',undefined,cell,'photo');img.src=await signed(p);img.alt='Foto de '+pos;img.loading='lazy';img.tabIndex=0;img.setAttribute('role','button');img.setAttribute('aria-label','Ampliar foto de '+pos);img.addEventListener('click',()=>openPhotoViewer(img));img.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openPhotoViewer(img)}})}catch(e){console.warn('[WAND] Fotografia indisponível',e);el('p','Imagem indisponível. Tente novamente.',cell,'error')}}}
+async function gallery(parent,arr){const grid=el('div',undefined,parent,'grid');for(const pos of ['frente','perfil','costas']){const p=arr.find(x=>norm(x.posicao)===(pos==='perfil'?'perfil':pos)||pos==='perfil'&&norm(x.posicao)==='lado');const cell=el('div',undefined,grid,'card');el('strong',pos==='perfil'?'Lado':pos[0].toUpperCase()+pos.slice(1),cell);if(!p){el('p','Sem fotografia',cell,'muted');continue}try{const img=el('img',undefined,cell,'photo');img.alt='Foto de '+pos;if(!await exibirFotoPrivada(db,p.caminho,img))continue;img.tabIndex=0;img.setAttribute('role','button');img.setAttribute('aria-label','Ampliar foto de '+pos);img.addEventListener('click',()=>openPhotoViewer(img,p));img.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openPhotoViewer(img,p)}})}catch(e){console.warn('[WAND] Fotografia indisponível',e);el('p','Imagem indisponível. Tente novamente.',cell,'error')}}}
 const voltarOrigem=()=>location.assign(qs.get('voltar_perfil')==='1'
  ?'perfil-aluno.html?id='+encodeURIComponent(id)
  :window.wandContextUrl(origin,['avaliacao-fotografica-central.html'],
@@ -109,13 +112,12 @@ function renderComparacao(){
     el('p','Sem fotografia nesta posição.',card);
     continue;
    }
-   signed(foto).then(src=>{
+   const img=el('img',undefined,card,'photo');
+   img.alt='Comparação '+day(data);
+   exibirFotoPrivada(db,foto.caminho,img).catch(()=>{
     if(!card.isConnected)return;
-    const img=el('img',undefined,card,'photo');
-    img.alt='Comparação '+day(data);
-    img.src=src;
-   }).catch(()=>{
-    if(card.isConnected)el('p','Não foi possível carregar a fotografia desta data.',card,'error');
+    img.remove();
+    el('p','Não foi possível carregar a fotografia desta data.',card,'error');
    });
   }
  }

@@ -2,7 +2,7 @@
 *{box-sizing:border-box}body{margin:0;background:#080808;color:#f4f4f4;font:16px Arial,sans-serif;line-height:1.5}main{max-width:850px;margin:auto;padding:20px 16px 60px}h1,h2{color:#d4af37}h1{margin:14px 0 4px}p{color:#c9c9c9}.card{background:#171717;border:1px solid #6e5b27;border-radius:14px;padding:18px;margin:16px 0}label{display:block;margin:12px 0 6px}select,input{display:block;width:100%;background:#101010;border:1px solid #947c38;border-radius:8px;padding:12px;color:#fff;font:inherit}button,.btn{display:inline-block;background:#d4af37;color:#080808;border:0;border-radius:9px;padding:12px 18px;font-weight:700;cursor:pointer;text-decoration:none;margin-top:12px}button:disabled{opacity:.5}.muted{font-size:14px;color:#bbb}.err{color:#ffb0b0}.ok{color:#b3e5bd}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:600px){.row{grid-template-columns:1fr}}
 </style><link rel="stylesheet" href="./wand-premium.css?v=design-5">
 <link rel="stylesheet" href="./wand-navigation.css?v=1"></head><body data-wand-level="2"><main><a class="btn" href="admin.html#wc/treinos" data-wand-back>Voltar para Treinos</a><h1 data-wand-heading>Treino assistido</h1><p>Selecione qualquer aluno ativo — online, presencial ou semipresencial — e a ficha do programa vigente. Na primeira execução da ficha, o WAND FORCE poderá ser aberto para avaliar cargas. Nas próximas execuções, a prescrição será exibida com as cargas salvas.</p><p id="msg" role="status">Verificando acesso...</p><section id="app" hidden>
-<div class="card"><h2>Treino do dia</h2><label>Aluno</label><select id="aluno"></select><label>Treino ativo</label><select id="treino"></select><button id="iniciar" disabled>Iniciar acompanhamento do treino</button><p id="orientacao" class="muted"></p><div id="treinoArea" hidden><label>Exercício</label><select id="exercicio"></select><p class="muted" id="series"></p><div id="demonstracaoExercicio"></div><p class="muted">O registro oficial de séries e a conclusão presencial exigem uma sessão autenticada do treinador. Esta etapa ainda não está habilitada no banco de dados.</p></div></div>
+<div class="card"><h2>Treino do dia</h2><label>Aluno</label><select id="aluno"></select><label>Treino ativo</label><select id="treino"></select><button id="iniciar" disabled>Iniciar acompanhamento do treino</button><p id="orientacao" class="muted"></p><div id="treinoArea" hidden><label>Exercício</label><select id="exercicio"></select><p class="muted" id="series"></p><div id="demonstracaoExercicio"></div><p id="presencaAssistida" role="status"></p><div id="seriesAssistidas"></div><button id="concluirAssistido" type="button">Concluir treino</button></div></div>
 <div class="card" id="forceCard" hidden><h2>WAND FORCE · Primeira execução</h2><p class="muted">Realize o teste presencial com técnica supervisionada. Interrompa diante de dor, perda técnica ou sintomas anormais. A estimativa de 1RM é apenas referência, não uma exigência de teste máximo.</p>
 <div class="row"><div><label>Carga utilizada (kg)</label><input id="carga" type="number" min="0.1" step="0.5"></div><div><label>Repetições executadas (1–15)</label><input id="reps" type="number" min="1" max="15" step="1"></div><div><label>Repetições em reserva — RIR (0–3)</label><input id="rir" type="number" min="0" max="3" step="1" value="1"></div><div><label>Faixa-alvo da prescrição</label><select id="faixa"><option value="8-10">8–10</option><option value="10-12" selected>10–12</option><option value="12-15">12–15</option><option value="4-6">4–6</option><option value="15-20">15–20</option></select></div></div>
 <button id="calcular">Calcular sugestão</button><div id="resultado" class="card" hidden></div><button id="salvar" disabled>Confirmar e atualizar séries</button></div></section></main>
@@ -10,28 +10,86 @@
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import {showExercisePilot} from './wand-exercise-media.js?v=6';
 const db=createClient('https://kvxdnreipuahoaostlle.supabase.co','sb_publishable_8DJWlBHFrh_cULSe3icwJg_t9ZqTBjo');
-const $=id=>document.getElementById(id);let treinos=[],exercicios=[],catalogo=new Map(),series=[],estimativa=null,primeiraExecucao=false;
+const $=id=>document.getElementById(id);let treinos=[],exercicios=[],catalogo=new Map(),series=[],estimativa=null,primeiraExecucao=false,sessaoAssistida=null;
 function msg(s,erro=false){$('msg').textContent=s;$('msg').className=erro?'err':'ok'}
 function opts(id,items,label){$(id).replaceChildren();for(const item of items){const o=document.createElement('option');o.value=String(item.id);o.textContent=label(item);$(id).append(o)}}
 async function query(table,cols,filter){let q=db.from(table).select(cols);if(filter)for(const [k,v] of Object.entries(filter))q=q.eq(k,v);const {data,error}=await q;if(error)throw error;return data||[]}
-async function carregarTreinos(){estimativa=null;$('salvar').disabled=true;const aluno=Number($('aluno').value);const hoje=new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'});treinos=(await query('wand_treinos','id,nome,status,validade_inicio,validade_fim',{aluno_id:aluno,status:'ativo'})).filter(t=>(!t.validade_inicio||t.validade_inicio<=hoje)&&(!t.validade_fim||t.validade_fim>=hoje));opts('treino',treinos,t=>t.nome);await carregarExercicios();await verificarPrimeiraExecucao()}
-async function carregarExercicios(){estimativa=null;$('salvar').disabled=true;const id=$('treino').value;exercicios=id?await query('wand_treino_exercicios','id,exercicio_id,ordem,observacoes',{treino_id:id}):[];exercicios.sort((a,b)=>a.ordem-b.ordem);const ids=exercicios.map(e=>e.exercicio_id);const nomes=ids.length?await db.from('wand_exercicios').select('id,nome,video_tipo,video_url,midia_revisada_em').in('id',ids):{data:[],error:null};if(nomes.error)throw nomes.error;catalogo=new Map((nomes.data||[]).map(e=>[String(e.id),e]));opts('exercicio',exercicios,e=>catalogo.get(String(e.exercicio_id))?.nome||'Exercício '+e.ordem);await carregarSeries();await verificarPrimeiraExecucao()}
-async function carregarSeries(){estimativa=null;$('salvar').disabled=true;const id=$('exercicio').value;const painel=$('demonstracaoExercicio');painel.replaceChildren();const item=catalogo.get(String(exercicios.find(e=>String(e.id)===id)?.exercicio_id));if(item)showExercisePilot(painel,item);series=id?await query('wand_treino_series','id,numero_serie,carga_kg,repeticoes,descanso_segundos',{treino_exercicio_id:id}):[];series.sort((a,b)=>a.numero_serie-b.numero_serie);$('series').textContent=series.length?series.map(s=>'Série '+s.numero_serie+': '+(s.carga_kg??'—')+' kg · '+(s.repeticoes??'—')+' rep.').join(' | '):'Sem séries cadastradas';$('resultado').hidden=true}
+async function carregarTreinos(){$('iniciar').disabled=true;estimativa=null;$('salvar').disabled=true;const aluno=Number($('aluno').value);const hoje=new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'});treinos=(await query('wand_treinos','id,nome,status,validade_inicio,validade_fim',{aluno_id:aluno,status:'ativo'})).filter(t=>(!t.validade_inicio||t.validade_inicio<=hoje)&&(!t.validade_fim||t.validade_fim>=hoje));opts('treino',treinos,t=>t.nome);await carregarExercicios()}
+async function carregarExercicios(){$('iniciar').disabled=true;estimativa=null;$('salvar').disabled=true;const id=$('treino').value;exercicios=id?await query('wand_treino_exercicios','id,exercicio_id,ordem,observacoes',{treino_id:id}):[];exercicios.sort((a,b)=>a.ordem-b.ordem);const ids=exercicios.map(e=>e.exercicio_id);const nomes=ids.length?await db.from('wand_exercicios').select('id,nome,video_tipo,video_url,midia_revisada_em').in('id',ids):{data:[],error:null};if(nomes.error)throw nomes.error;catalogo=new Map((nomes.data||[]).map(e=>[String(e.id),e]));opts('exercicio',exercicios,e=>catalogo.get(String(e.exercicio_id))?.nome||'Exercício '+e.ordem);await carregarSeries();await verificarPrimeiraExecucao()}
+async function carregarSeries(){estimativa=null;$('salvar').disabled=true;const id=$('exercicio').value;const painel=$('demonstracaoExercicio');painel.replaceChildren();const item=catalogo.get(String(exercicios.find(e=>String(e.id)===id)?.exercicio_id));if(item)showExercisePilot(painel,item);series=id?await query('wand_treino_series','id,numero_serie,carga_kg,repeticoes,descanso_segundos',{treino_exercicio_id:id}):[];series.sort((a,b)=>a.numero_serie-b.numero_serie);$('series').textContent=series.length?series.map(s=>'Série '+s.numero_serie+': '+(s.carga_kg??'—')+' kg · '+(s.repeticoes??'—')+' rep.').join(' | '):'Sem séries cadastradas';$('resultado').hidden=true;renderSeriesAssistidas()}
 $('calcular').onclick=()=>{const carga=Number($('carga').value),reps=Number($('reps').value),rir=Number($('rir').value),limites=$('faixa').value.split('-').map(Number);if(!$('carga').value||!$('reps').value||!Number.isFinite(carga)||carga<=0||!Number.isInteger(reps)||reps<1||reps>15||!Number.isInteger(rir)||rir<0||rir>3||!series.length){msg('Preencha carga, repetições e RIR válidos e escolha um exercício com séries.',true);return}const rm=carga*(1+(reps+rir)/30);const sugerida=Math.round(((rm/(1+limites[1]/30)+rm/(1+limites[0]/30))/2)*2)/2;estimativa={carga,reps,rir,rm,sugerida,exercicio:$('exercicio').value,treino:$('treino').value};$('resultado').hidden=false;$('resultado').textContent='1RM estimado: '+rm.toFixed(1)+' kg · Carga sugerida: '+sugerida.toFixed(1)+' kg para '+$('faixa').value+' repetições. Confirme após avaliar a execução.';$('salvar').disabled=false;msg('Sugestão calculada. Confirme somente se estiver adequada ao aluno.')};
 for(const id of ['carga','reps','rir','faixa'])$(id).addEventListener('input',()=>{$('salvar').disabled=true;estimativa=null});
 $('salvar').onclick=async()=>{if(!estimativa||estimativa.exercicio!==$('exercicio').value||estimativa.treino!==$('treino').value)return;const {sugerida}=estimativa;if(!await wandConfirmarLocal('Atualizar a carga de TODAS as '+series.length+' séries deste exercício para '+sugerida+' kg? Essa alteração será aplicada à prescrição ativa do aluno.'))return;$('salvar').disabled=true;try{const {data:{user}}=await db.auth.getUser();if(!user)throw Error('Sessão expirada');const {data:role,error:er}=await db.from('profiles').select('role').eq('id',user.id).single();if(er||role?.role!=='admin')throw Error('Acesso exclusivo ao treinador');const treino=treinos.find(t=>String(t.id)===$('treino').value);if(!treino||treino.status!=='ativo')throw Error('Treino não está ativo');const {data:current,error:ec}=await db.from('wand_treinos').select('id,status').eq('id',treino.id).single();if(ec||current?.status!=='ativo')throw Error('Prescrição não está mais ativa');for(const serie of series){const {data,error}=await db.from('wand_treino_series').update({carga_kg:sugerida}).eq('id',serie.id).select('id');if(error)throw error;if(!data?.length)throw Error('Sem permissão para atualizar a série '+serie.numero_serie)}msg('Cargas confirmadas e atualizadas na prescrição ativa.');await carregarSeries()}catch(e){msg('Não foi possível concluir todas as alterações: '+e.message+'. Confira as séries antes de repetir.',true)}};
 async function verificarPrimeiraExecucao(){
- $('forceCard').hidden=true;$('treinoArea').hidden=true;$('iniciar').disabled=!$('treino').value;
+ $('forceCard').hidden=true;$('treinoArea').hidden=true;$('iniciar').disabled=true;
  const id=$('treino').value;if(!id){$('orientacao').textContent='Nenhum treino ativo disponível.';return}
  // A ausência de histórico consultável não autoriza presumir que é a primeira execução.
  try{
- const {data,error}=await db.from('wand_sessoes_treino').select('id').eq('treino_id',id).eq('aluno_id',Number($('aluno').value)).eq('situacao','concluido').limit(1);
- if(error)throw error;
- primeiraExecucao=!data?.length;
+ const data=await assistido('primeira_execucao');
+ if($('treino').value!==id)return;
+ primeiraExecucao=data.primeira_execucao;
  $('orientacao').textContent=primeiraExecucao?'Primeira execução identificada: avaliação de cargas disponível ao iniciar.':'Treino já executado: utilizar as cargas prescritas.';
  }catch(e){primeiraExecucao=false;$('orientacao').textContent='Não foi possível verificar o histórico. O teste de carga fica bloqueado até confirmar a primeira execução.'}
+ finally{if($('treino').value===id)$('iniciar').disabled=false;}
 }
-$('iniciar').onclick=()=>{if(!$('treino').value)return;$('treinoArea').hidden=false;$('forceCard').hidden=!primeiraExecucao;msg(primeiraExecucao?'Primeira execução: WAND FORCE disponível. O registro presencial oficial ainda precisa ser integrado.':'Ficha carregada para acompanhamento. O registro presencial oficial ainda precisa ser integrado.')};
+async function assistido(acao, parametros={}){
+ const {data,error}=await db.rpc('wand_treino_assistido',{
+  p_treino_id:$('treino').value,p_acao:acao,p_sessao_id:sessaoAssistida?.id||null,...parametros,
+ });
+ if(error)throw error;
+ return data;
+}
+function renderSeriesAssistidas(){
+ const area=$('seriesAssistidas');area.replaceChildren();
+ if(!sessaoAssistida)return;
+ for(const s of series){
+  const form=document.createElement('form');form.className='subcard';
+  const titulo=document.createElement('h3');titulo.textContent='Série '+s.numero_serie;
+  const salva=sessaoAssistida.series.find(item=>item.id===s.id);
+  const campos={};
+  for(const [name,labelText,valor,step] of [
+   ['reps','Repetições realizadas',salva?.repeticoes??'',1],
+   ['carga','Carga realizada (kg)',salva?.carga??s.carga_kg??'','0.01'],
+  ]){
+   const label=document.createElement('label');label.textContent=labelText;
+   const input=document.createElement('input');input.type='number';input.min='0';input.step=step;input.required=true;input.value=valor;
+   label.append(input);campos[name]=input;form.append(label);
+  }
+  const salvar=document.createElement('button');salvar.type='submit';salvar.textContent=salva?'Atualizar série':'Registrar série';
+  form.prepend(titulo);form.append(salvar);area.append(form);
+  form.onsubmit=async event=>{
+   event.preventDefault();salvar.disabled=true;
+   try{
+    sessaoAssistida=await assistido('serie',{p_serie_id:s.id,p_repeticoes:Number(campos.reps.value),p_carga:Number(campos.carga.value)});
+    salvar.textContent='Atualizar série';msg('Série registrada.');
+   }catch(error){msg(error.message,true)}
+   finally{salvar.disabled=false}
+  };
+ }
+}
+$('iniciar').onclick=async()=>{
+ const iniciar=$('iniciar');iniciar.disabled=true;
+ try{
+  sessaoAssistida=await assistido('iniciar');
+  $('aluno').disabled=true;$('treino').disabled=true;
+  $('treinoArea').hidden=false;$('forceCard').hidden=!primeiraExecucao;
+  $('presencaAssistida').textContent='Presença registrada às '+new Date(sessaoAssistida.presenca_em).toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'});
+  renderSeriesAssistidas();msg('Sessão assistida em andamento.');
+ }catch(error){iniciar.disabled=false;msg(error.message,true)}
+};
+$('concluirAssistido').onclick=async()=>{
+ if(!sessaoAssistida||!await wandConfirmarLocal('Concluir o treino assistido?'))return;
+ const concluir=$('concluirAssistido');concluir.disabled=true;
+ try{
+  await assistido('concluir');
+  sessaoAssistida=null;$('treinoArea').hidden=true;$('forceCard').hidden=true;
+  $('aluno').disabled=false;$('treino').disabled=false;$('iniciar').disabled=false;
+  msg('Treino assistido concluído e registrado no histórico.');
+  await window.wandMostrarConclusao?.('Treino assistido concluído e registrado no histórico.');
+ }catch(error){msg(error.message,true)}
+ finally{concluir.disabled=false}
+};
+
 $('aluno').onchange=()=>carregarTreinos().catch(e=>msg(e.message,true));$('treino').onchange=()=>carregarExercicios().catch(e=>msg(e.message,true));$('exercicio').onchange=()=>carregarSeries().catch(e=>msg(e.message,true));
-try{const {data:{user}}=await db.auth.getUser();if(!user)throw Error('Faça login como treinador.');const {data:profile,error:ep}=await db.from('profiles').select('role').eq('id',user.id).single();if(ep||profile?.role!=='admin')throw Error('Acesso exclusivo ao treinador.');const alunos=(await query('alunos','id,nome_completo,Status,modalidade')).filter(a=>String(a.Status||'').trim().toLowerCase()==='ativo');opts('aluno',alunos,a=>(a.nome_completo||'Aluno '+a.id)+' · '+(a.modalidade||'Modalidade não informada'));$('app').hidden=false;await carregarTreinos();msg('Selecione o aluno e inicie o acompanhamento presencial.')}catch(e){msg(e.message,true)}
+try{const {data:{user}}=await db.auth.getUser();if(!user)throw Error('Faça login como treinador.');const {data:profile,error:ep}=await db.from('profiles').select('role').eq('id',user.id).single();if(ep||profile?.role!=='admin')throw Error('Acesso exclusivo ao treinador.');const alunos=(await query('alunos','id,nome_completo,Status,modalidade')).filter(a=>String(a.Status||'').trim().toLowerCase()==='ativo');opts('aluno',alunos,a=>(a.nome_completo||'Aluno '+a.id)+' · '+(a.modalidade||'Modalidade não informada'));await carregarTreinos();$('app').hidden=false;msg('Selecione o aluno e inicie o acompanhamento presencial.')}catch(e){msg(e.message,true)}
 </script><script>function wandConfirmarLocal(mensagem){return new Promise(resolve=>{const d=document.createElement('dialog');d.setAttribute('aria-label','Confirmar ação');d.style.cssText='position:fixed;margin:auto;width:min(90vw,420px);max-height:90vh;box-sizing:border-box;border:1px solid #b8bcc4;border-radius:20px;background:#191919;color:#fff;padding:28px;text-align:center;box-shadow:0 0 0 100vmax #000b;z-index:2147483647;font-family:inherit';const ic=document.createElement('div');ic.setAttribute('aria-hidden','true');ic.style.cssText='width:58px;height:58px;margin:0 auto 14px;border:2px solid #e8c674;border-radius:50%;display:grid;place-items:center;color:#e8c674;font-size:34px;box-shadow:0 0 15px #d4af3740';ic.textContent='?';const h=document.createElement('h2');h.textContent='Concluído com sucesso!';h.style.color='#e8c674';const p=document.createElement('p');p.textContent=mensagem;p.style.whiteSpace='pre-line';const b=document.createElement('button');b.type='button';b.textContent='Confirmar';b.style.cssText='width:100%!important;text-align:center!important;padding:14px!important;border:1px solid #f6d98e!important;border-radius:12px!important;background:linear-gradient(180deg,#fff0b0 0%,#e5bd58 35%,#b17d25 100%)!important;color:#171005!important;font-weight:700!important;font-size:16px!important;box-shadow:inset 0 2px 2px #fff9,inset 0 -3px 5px #70470c88,0 5px 12px #0009!important;text-shadow:none!important;cursor:pointer';const c=document.createElement('button');c.type='button';c.textContent='Cancelar';c.style.cssText='width:100%;margin-top:10px;padding:12px;border:1px solid #b8bcc4;border-radius:12px;background:#191919;color:#fff';d.append(ic,h,p,b,c);c.onclick=()=>{d.close();d.remove();resolve(false)};document.body.append(d);d.addEventListener('cancel',e=>e.preventDefault());b.style.setProperty('background','linear-gradient(180deg,#fff0b0,#e5bd58 35%,#b17d25)','important');b.style.setProperty('color','#171005','important');b.onclick=()=>{d.close();d.remove();resolve(true)};d.showModal();b.focus()})}</script><script src="./wand-navigation.js?v=design-4" data-profile="coach"></script></body></html>

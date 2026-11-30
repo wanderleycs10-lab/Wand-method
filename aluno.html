@@ -1212,7 +1212,7 @@ iniciar();
 <script type="module" src="analise-corporal.js"></script>
 
 
-<script defer src="./avaliacao-fotografica.js?v=aluno-2"></script>
+<script defer src="./avaliacao-fotografica.js?v=fotos-privadas-1"></script>
 
 <style>
 .wt-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.wt-row>*{min-width:0}
@@ -1450,6 +1450,9 @@ function wtSmartRender(){
   wtAdd(conteudo,'strong',null,proximo);
   if(detalhe)wtAdd(conteudo,'span','wt-smart-next-detail',detalhe);
  };
+ if(wtHistorico.some(s=>!s.finalizada_em&&s.modalidade_execucao==='assistido')){
+  titulo.textContent='Treino assistido em andamento';status.textContent='Seu treinador está registrando esta sessão.';return;
+ }
  if(wtSessao){titulo.textContent='Treino em andamento';status.textContent='Continue sua sessão de onde parou.';botao('Continuar treino',()=>window.wandMostrarVista?.('treinos'));return;}
  // O histórico deve ser verificado mesmo quando a lista de prescrições está vazia.
  // Não confundir treino concluído com prescrição inativa ou falha de carregamento.
@@ -1595,7 +1598,7 @@ async function wtCarregar(){
     for(const t of adaptados){if(!ids.has(String(t.id))){wtTreinos.push(t);ids.add(String(t.id));}}
    }catch(e){wtMsg('Não foi possível carregar a ficha adaptada aprovada: '+e.message,true);console.warn(e)}
   }
-  const aberta=wtHistorico.find(x=>!x.finalizada_em);
+  const aberta=wtHistorico.find(x=>!x.finalizada_em&&x.modalidade_execucao!=='assistido');
   if(aberta){wtSessao=aberta.id;wtTreino=wtTreinos.find(t=>t.id===aberta.treino_id)||null;wtSerieSalva=Object.fromEntries((aberta.series||[]).map(s=>[s.serie_id,s]));wtInicio=Date.parse(aberta.iniciada_em)||Date.now();
     const saved=wtEstadoLocal();if(saved?.sessao===wtSessao){wtBlocoAberto=Number.isInteger(saved.bloco)?saved.bloco:0;if(!wtTimerRestaurado){wtTimerFim=Number(saved.timerFim)||0;wtAlarmAtivo=false;wtTimerRestaurado=true;}}
     if(!wtRestauroFeito){wtRestauroFeito=true;if(!location.hash||location.hash==='#treinos')window.wandMostrarVista?.('treinos');}
@@ -1654,6 +1657,9 @@ function wtRender(){
   return;
  }
  if(wtVista==='disponiveis'){
+  if(wtHistorico.some(s=>!s.finalizada_em&&s.modalidade_execucao==='assistido')){
+   wtAdd(area,'p','notice','Seu treinador está registrando um treino assistido. Aguarde a conclusão da sessão.');return;
+  }
   wtAdd(area,'h3',null,'Treinos disponíveis');wtAdd(area,'p','muted','WAND METHOD · versão 2026.11.16.7 · Somente consulta das prescrições');
   if(!wtTreinos.length){wtAdd(area,'p','notice','Nenhum treino disponível no momento. Entre em contato com seu treinador para verificar a liberação ou renovação do seu programa.');wtAdd(area,'p','muted','Você pode utilizar o chat do aplicativo ou o WhatsApp do seu treinador, se disponível no seu perfil.');}
   if(wtAvisoProgramas)wtAdd(area,'p','muted',wtAvisoProgramas);

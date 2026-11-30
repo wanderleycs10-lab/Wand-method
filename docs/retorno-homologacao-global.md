@@ -234,3 +234,25 @@ O ensaio SQL usou os três cadastros fictícios, o caminho exato de um objeto e 
 A cobertura de central, menu, tema, rotas, pareceres, autorizações e persistência dos lotes anteriores integra esta homologação. A suíte Node.js 22 com PGlite passou 61 testes. A publicação continua fora desta autorização.
 
 O Chromium confirmou, na etapa personalizada da Anamnese, que alternar o tema mantém a resposta fictícia digitada, a etapa e a URL. O Voltar aparece uma vez na etapa e uma vez na central, com retorno a Minha jornada. O teste passou em claro e escuro a 1280 e 390 px. A galeria final acrescenta a etapa da Anamnese e reaproveita as capturas das centrais já conferidas.
+
+## Continuidade do lote — fotos autenticadas, duplicação e treino assistido
+
+Base `5b5b5d1`. A validação foi restrita a `kcusxtfvcwqdflszqjes`, com as contas e registros fictícios. Nenhum objeto antigo foi movido. O painel e os componentes aprovados foram reaproveitados.
+
+### Fotografias
+
+As galerias do titular e do treinador, a comparação, a ampliação e a análise postural passaram a baixar do bucket privado com sessão autenticada e `cache: 'no-store'`. O navegador exibe URLs de Blob locais e as libera quando a imagem sai da tela, no fechamento do visualizador ou ao deixar a página. Uma página restaurada pelo navegador volta a consultar o servidor. A proteção de vínculo, consentimento e titularidade permanece na RLS do Storage. A interface deixa de assinar URLs para as avaliações fotográficas.
+
+O Chromium confirmou duas requisições autenticadas diretas na comparação inicial, uma por fotografia, e nenhuma assinatura intermediária. A medida verifica quantidade de requisições e configuração de cache. O download volta a consumir banda a cada abertura ou troca de filtros, e o editor faz um download para a vista ampliada. As miniaturas e fotos da homologação carregaram pela rota privada. O impacto em dispositivos com rede lenta depende do tamanho dos arquivos. Cópias já baixadas não são revogáveis. A inspeção encontrou validade de cinco minutos nas galerias antigas e de até uma hora no editor postural antigo. URLs anteriores podem funcionar durante essa janela e não houve movimentação de arquivos para invalidá-las.
+
+### Treinos
+
+- **Duplicação.** A chamada anterior estava no cliente. A definição do servidor não foi encontrada no histórico consultado. A RPC foi reconstruída como função invocadora, com as mesmas três entradas. Só duplica a origem do treinador autenticado. Copia em rascunho e remapeia os IDs do treino, exercícios, séries e grupos conjugados. O teste real conferiu ordem, método, repetições, carga, intervalos, RIR, cadência, observações e preservação do original.
+- **Sessão assistida.** O WandCoach inicia a sessão de sua prescrição ativa. O instante da própria sessão registra presença. O índice existente limita a uma sessão aberta por titular. Repetir o início retoma a mesma sessão. A série é gravada pela chave sessão/série e a conclusão exige todas as séries prescritas. A operação usa o histórico unificado, o gatilho diário e a lógica existente de sequência. O Chromium confirmou a presença, a gravação de 19,5 kg, a conclusão, o histórico do titular e a indicação da ficha seguinte. A outra conta não recebeu a sessão. A consulta de primeira execução para WAND FORCE usa a mesma autorização do atendimento.
+- **Métodos.** A criação personalizada agora informa autoria e usa o grant de inserção restrito pelas políticas existentes. A homologação estava sem catálogo oficial de métodos. O ensaio de duplicação usou um grupo fictício e confirmou sua ordem e configuração. A cobertura do catálogo oficial depende de reconstruir os modelos aprovados a partir de uma fonte autorizada.
+
+### Entregas
+
+A Edge Function de contratos requer remetente validado e chave do provedor. Esses recursos de homologação não estão disponíveis no cofre. O push continua sem remetente privado, inscrição e agendamento instalados na homologação. Os ensaios de contrato e service worker com destinos simulados permanecem válidos, sem comprovar entrega real. Nenhum serviço pago, envio externo ou credencial de produção foi utilizado.
+
+A lista, a busca e o detalhe do método fictício também passaram no Chromium em claro a 1280 px e escuro a 390 px. Node.js 22 com PGlite passou 62 testes. A galeria complementar contém somente as telas exercitadas neste lote, para acompanhar a galeria consolidada já disponível.

@@ -891,29 +891,15 @@ as condições legais aplicáveis.
   // VISUALIZAR FOTOGRAFIA PRIVADA
 
   async function exibirImagem(local, foto) {
-    const resultado = await db.storage
-      .from(BUCKET)
-      .createSignedUrl(foto.caminho, 300);
-
-    if (
-      resultado.error ||
-      !resultado.data?.signedUrl
-    ) {
-      if (local.isConnected) {
-        local.textContent = "Imagem indisponível";
-      }
-      return;
-    }
-
-    if (!local.isConnected) return;
-
     const imagem = document.createElement("img");
-
-    imagem.src = resultado.data.signedUrl;
     imagem.alt = "Fotografia de " + foto.posicao;
-    imagem.loading = "lazy";
-
     local.replaceChildren(imagem);
+    try {
+      const { exibirFotoPrivada } = await import("./wand-fotos-privadas.js?v=1");
+      await exibirFotoPrivada(db, foto.caminho, imagem);
+    } catch {
+      if (imagem.isConnected) local.textContent = "Imagem indisponível";
+    }
   }
 
   // Cartões de preparação: substituições permanecem locais até Enviar.

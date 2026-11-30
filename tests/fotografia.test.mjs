@@ -88,3 +88,15 @@ test('Comparação ordena as datas e restaura os filtros válidos pela URL', () 
   assert.match(painel, /history\.replaceState\(null,'',url\)/);
   assert.match(painel, /if\(!card\.isConnected\)return/);
 });
+
+test('Galeria, comparação e análise usam o mesmo download privado sem cache', () => {
+  const entrega = readFileSync('wand-fotos-privadas.js', 'utf8');
+  const postural = readFileSync('avaliacao-postural.html', 'utf8');
+  for (const fonte of [painel, aluno, postural]) {
+    assert.match(fonte, /exibirFotoPrivada/);
+    assert.doesNotMatch(fonte, /createSignedUrl/);
+  }
+  assert.match(entrega, /\.download\(caminho, \{\}, \{\s+cache: 'no-store', signal: controller.signal/);
+  assert.match(entrega, /URL\.revokeObjectURL/);
+  assert.match(entrega, /\[\.\.\.imagens\]/);
+});
