@@ -243,6 +243,10 @@ body{background:radial-gradient(ellipse at 90% 12%,#38220745,transparent 34%),ra
 #homeView .nav-name{font-size:14px;color:#f6f1e7}
 #homeView .nav-desc{font-size:11px;color:#c9c1b5}
 @media(max-width:620px){#homeView .nav-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#homeView .wand-overview{gap:7px}#homeView .wand-overview>button.wand-overview-item[data-view]{padding:10px 8px!important;min-height:138px!important}#homeView .wand-overview .wand-overview-item .wand-metric-heading{min-height:35px;gap:4px;font-size:12px}#homeView .wand-overview .wand-overview-item .wand-metric-heading svg{width:19px;height:19px}#homeView .wand-overview .wand-overview-item > .wand-overview-value{font-size:17px}#homeView .wand-overview-note{font-size:11px}#homeView .wt-smart-card{padding:19px}}
+@media(max-width:350px){
+  #homeView .wand-overview .wand-metric-heading>span{min-width:0;overflow-wrap:anywhere}
+  #homeView .wand-overview .wand-overview-item .wand-metric-heading svg{width:15px;height:15px}
+}
 
 /* Navegação premium por ilha fixa — aluno */
 main{padding-bottom:135px!important}
