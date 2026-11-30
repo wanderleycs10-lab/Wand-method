@@ -30,7 +30,6 @@
  #wcHome .wc-feature-grid{align-items:stretch}
  #wcHome .wc-feature-grid>.wc-feature-card:first-child{align-self:stretch;display:flex;flex-direction:column;overflow:hidden;min-height:0}
  #wcHome #wcNotificacoesInfo{flex:1;min-height:0;overflow:hidden;align-content:start}
- #wcHome .wc-notificacoes-extras{flex-shrink:0;margin-top:auto;padding:10px 12px;border:1px solid #665238;border-radius:12px;color:#f3ce7b;text-align:center;font-size:12px;background:#241b12}
 }
  /* Resumo de notificações no desktop: cards compactos, sem alterar a apresentação mobile. */
 @media(min-width:751px){
@@ -99,7 +98,7 @@ header img{filter:drop-shadow(0 4px 9px #e2ac3333)}h1,h2,.wc-panel-title{color:#
 @media(min-width:751px){
  #wcHome .wc-feature-grid{align-items:stretch}
  #wcHome .wc-feature-grid>.wc-feature-card:first-child{align-self:stretch}
- #wcHome .wc-notificacao-resumo[hidden],#wcHome .wc-notificacoes-extras[hidden]{display:none!important}
+ #wcHome .wc-notificacao-resumo[hidden]{display:none!important}
 }
 /* Perfil do público — gráficos reais, responsivos e legíveis */
 #wcHome .wc-feature-grid{grid-template-columns:minmax(0,1.1fr) minmax(280px,1fr)}
@@ -131,7 +130,7 @@ body:has(#painel[style*="block"]) main{padding-bottom:125px}
 .wand-drawer .wc-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.wand-drawer .wc-tile{min-height:115px!important}
 #wcHome .wc-overview button.wc-overview-item{cursor:pointer!important}
 @media(max-width:400px){.wand-dock small{font-size:9px}.wand-drawer .wc-name{font-size:12px}}
-</style><link rel="stylesheet" href="./wand-premium.css?v=homologacao-7"><style id="wandcoach-menu-unificado">/* Padronização visual: menu aberto e ilha inferior alinhados ao painel premium. */
+</style><link rel="stylesheet" href="./wand-premium.css?v=homologacao-8"><style id="wandcoach-menu-unificado">/* Padronização visual: menu aberto e ilha inferior alinhados ao painel premium. */
 .wand-dock button{background:linear-gradient(150deg,#353535 0%,#242424 28%,#111 78%,#28221b 100%)!important;border:1px solid #a5a5a8!important;border-radius:17px!important;box-shadow:inset 0 2px 1px #ffffff75,inset 0 -3px 6px #0008,0 3px 8px #0009!important;color:#efbd55!important}
 .wand-dock button small{color:#f4ede1!important}
 .wand-drawer .wc-tile{background:linear-gradient(145deg,#33220c 0%,#17130e 34%,#0b0b0b 72%,#2b1d0b 100%)!important;border:1px solid #c99b45!important;border-radius:23px!important;box-shadow:inset 0 2px 1px #ffe1a26e,inset 0 -3px 8px #d19b2840,0 9px 17px #000a,0 0 13px #d4a32b28!important}
@@ -998,6 +997,14 @@ async function wcBuscarNotificacoes(){
  entries.sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0));
  return {entries:[...new Map(entries.map(n=>[n.key,n])).values()],falhas};
 }
+function wcAjustarPreviaAvisos(area){
+ if(!matchMedia('(min-width:751px)').matches||!area.clientHeight)return;
+ const limite=area.getBoundingClientRect().bottom;
+ for(const item of area.querySelectorAll('.wc-notificacao-resumo')){
+  item.hidden=false;
+  if(item.getBoundingClientRect().bottom>limite+1)item.hidden=true;
+ }
+}
 let wcConsultaPainelAvisos=0;
 async function wcAtualizarNotificacoes(){
  const consulta=++wcConsultaPainelAvisos;
@@ -1013,19 +1020,18 @@ async function wcAtualizarNotificacoes(){
  p.textContent=recentes.length?recentes.length+' notificação(ões) para analisar. Clique em Acessar para resolver.':
   falhas?'Não foi possível consultar todas as notificações.':'Tudo em dia! Nenhuma notificação pendente no momento.';
  area.append(p);
- for(const n of recentes.slice(0,4)){
+ for(const n of recentes.slice(0,6)){
   const item=document.createElement('div');item.className='wc-notificacao-resumo';
   const titulo=document.createElement('strong');titulo.textContent=n.title;
   const detalhe=document.createElement('small');detalhe.textContent=n.detail;
   item.append(titulo,detalhe);area.append(item);
  }
- const painel=area.closest('.wc-feature-card');
- let extras=painel.querySelector('.wc-notificacoes-extras');
- if(!extras){
-  extras=document.createElement('a');extras.className='wc-notificacoes-extras';extras.href='#wc/notificacoes';
-  extras.textContent='Há mais notificações…';painel.append(extras);
+ if(!area._ajustePrevia){
+  area._ajustePrevia=new ResizeObserver(()=>wcAjustarPreviaAvisos(area));
+  area._ajustePrevia.observe(area);
  }
- extras.hidden=recentes.length<=4;
+ wcAjustarPreviaAvisos(area);
+
 }
 async function wcAtualizarResumoLegacy(){
  const destaque=$('wcResumoLegacy');
@@ -1068,6 +1074,7 @@ function wcCriarCartaoNotificacao(n, aoLer) {
  card.dataset.wandLevel='2';
  const link=document.createElement('a');
  link.className='wand-notificacao-destino';
+ link.addEventListener('click',()=>{try{sessionStorage.setItem('wand-notificacoes-scroll:'+location.hash,String(scrollY));}catch{}});
  link.href=n.tipo==='cadastro'?'#wc/notificacoes/solicitacoes':n.url;
  if(!n.url.startsWith('#')){
   const destino=new URL(n.url,location.href);
@@ -1152,7 +1159,12 @@ async function wcCentralNotificacoes(daComunicacao=false,filtro='nao_lidas'){
  area.append(vazio);mostrarVazio();
  if(falhas){const aviso=document.createElement('p');aviso.className='error';aviso.textContent='Algumas notificações estão indisponíveis. Atualize para tentar novamente.';area.append(aviso);}
  const refresh=document.createElement('button');refresh.type='button';refresh.className='secundario';refresh.textContent='Atualizar lista';
- refresh.onclick=()=>wcCentralNotificacoes(daComunicacao,filtro);area.append(refresh);
+ refresh.onclick=()=>wcCentralNotificacoes(daComunicacao,filtro);filtros.append(refresh);
+ try{
+  const chave='wand-notificacoes-scroll:'+location.hash;
+  const posicao=sessionStorage.getItem(chave);
+  if(posicao!==null){sessionStorage.removeItem(chave);requestAnimationFrame(()=>scrollTo(0,Number(posicao)));}
+ }catch{}
 }
 function wcMenu(key){wcToggleDrawer(false);const m=wcMenus[key];if(!m)return;wcSetRoute([key]);wcOpen(m.name,m.desc);const list=document.createElement('div');list.className='wc-list wand-primary-menu';m.items.forEach((item,index)=>{const tipo=item[3],count=['solicitacoes','novos'].includes(tipo)?'…':['ativos','inativos','excluidos'].includes(tipo)?wcFiltered(tipo).length:undefined;const row=wcRow(item,()=>wcAction(item,key,index),count);list.append(row);if(tipo==='solicitacoes')wcCountSolicitacoes(row.querySelector('.wc-count'));if(tipo==='novos')wcCountNovos(row.querySelector('.wc-count'))});wcContent.append(list)}
 function wcRestore(){const hash=location.hash;if(!hash.startsWith(wcRoutePrefix)){document.body.dataset.wandLevel='0';wcInner.hidden=true;wcHome.hidden=false;return;}if(!hash.startsWith(wcRoutePrefix))return;const parts=hash.slice(wcRoutePrefix.length).split('/').map(decodeURIComponent);const [key,kind,value]=parts;if(key==='comunicacao'&&kind==='notificacoes'){wcCentralNotificacoes(true,value);return;}if(key==='notificacoes'){if(kind==='solicitacoes')wcSolicitacoesCadastro('notificacoes',0);else wcCentralNotificacoes(false,kind);return;}if(!wcMenus[key]){wcInner.hidden=true;wcHome.hidden=false;return;}wcRestoring=true;try{if(key==='coins'&&kind==='niveis'){wcLegacyNiveis(value);}else if(key==='coins'&&(kind==='legacy-catalogo'||kind==='legacy-regras')){wcLegacyConfig(kind);}else if(key==='coins'&&kind==='item'&&(value==='2'||value==='3')){if(value==='2')wcLegacyNiveis();else wcLegacyConfig('legacy-regras');}else if(key==='coins'&&kind==='conquistas'&&value){wcConquistasAluno(value,parts[3],undefined,parts[4]);}else if(key==='anamnese'&&kind==='pendencias'){if(value==='pedidos'||value==='avaliacoes')wcDetalhePendenciaAnamnese(value);else wcPendenciasAnamnese();}else if(kind==='item'){const index=Number(value),item=wcMenus[key].items[index];if(item)wcAction(item,key,index,parts[3]);else wcMenu(key)}else if(kind==='students'){wcStudents('Selecionar Aluno',value||'ativos',key,null,parts[3])}else wcMenu(key)}finally{wcRestoring=false}}

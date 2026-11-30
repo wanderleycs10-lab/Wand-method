@@ -172,7 +172,7 @@ body #painel-fotos.ativo #wand-fotos{display:block!important;visibility:visible!
 /* Evolução semanal no perfil administrativo */
 .wce-root{margin:16px 0 22px}.wce-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.wce-tab{border:1px solid #6a572a;background:#141414;color:#e6d3a1;border-radius:10px;padding:12px 7px;font:inherit;font-weight:700;cursor:pointer}.wce-tab[aria-selected="true"]{background:#d4af37;color:#080808}.wce-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.wce-metric{background:#111;border:1px solid #3e372c;border-radius:12px;padding:14px;min-width:0}.wce-metric small{display:block;color:#bbb;line-height:1.4}.wce-metric strong{display:block;color:#d4af37;font-size:22px;margin-top:7px}.wce-chart{width:100%;height:auto;display:block;overflow:visible}.wce-chart-card{border:1px solid #3e372c;border-radius:13px;background:#101010;padding:15px;margin-top:14px}.wce-chart-card h3{margin:0 0 10px}.wce-chart text{fill:#bbb;font:11px Arial,sans-serif}.wce-chart .wce-axis{stroke:#48433b;stroke-width:1}.wce-chart .wce-bar{fill:#d4af37}.wce-chart .wce-line{fill:none;stroke:#d4af37;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.wce-chart .wce-dot{fill:#f3d97a;stroke:#111;stroke-width:2}.wce-note{font-size:13px;color:#bbb;line-height:1.55}.wce-avaliacoes{border-top:1px solid #393126;padding-top:16px;margin-top:22px}.wce-avaliacoes>summary{color:#d4af37;font-weight:bold;cursor:pointer;padding:10px 0}.wce-weeknav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0}.wce-weeknav button{background:#171717;color:#d4af37;border:1px solid #665321;border-radius:8px;padding:10px 12px;cursor:pointer}.wce-weeknav button:disabled{opacity:.3;cursor:not-allowed}.wce-weeknav strong{text-align:center;font-size:13px}.wce-root .notice{margin-top:12px}
 </style>
-<link rel="stylesheet" href="./wand-premium.css?v=design-4">
+<link rel="stylesheet" href="./wand-premium.css?v=homologacao-8">
 <style id="wand-voltar-premium">.wand-voltar,.back-btn,.actions a.button.secondary[href="admin.html"],.actions a.button.secondary[href="aluno.html"]{display:inline-flex!important;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:11px 17px!important;margin:10px 0 18px;text-decoration:none!important;color:#f4d28b!important;font-weight:650!important;font-size:14px!important;line-height:1.35;border:1px solid #a8adb5!important;border-radius:13px!important;background:linear-gradient(145deg,#3b3935 0%,#191919 55%,#292115 100%)!important;box-shadow:inset 0 2px 1px #ffffff69,inset 0 -3px 6px #bc933c40,0 6px 13px #000a!important;cursor:pointer;transition:transform .15s,filter .15s}.wand-voltar:hover,.back-btn:hover{filter:brightness(1.1);transform:translateY(-1px)}.wand-voltar:focus-visible,.back-btn:focus-visible{outline:2px solid #f4d28b;outline-offset:3px}@media(max-width:440px){.wand-voltar,.back-btn{font-size:13px!important}}@media print{.wand-voltar,.back-btn{display:none!important}}</style><style id="wand-resumo-anamnese-css">.wand-anamnese-resumo{padding:14px 0}.wand-anamnese-indicadores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 18px}.wand-anamnese-contador{padding:13px 8px;border:1px solid #7b7d83;border-radius:14px;background:linear-gradient(150deg,#343332,#151515);box-shadow:inset 0 2px #ffffff48,0 6px 12px #0007;text-align:center}.wand-anamnese-contador strong{display:block;color:#f2d28a;font-size:25px}.wand-anamnese-contador span{display:block;font-size:12px;color:#d0cdc6}.wand-anamnese-destaques{margin:14px 0;padding:16px;border:1px solid #777b84;border-radius:17px;background:linear-gradient(145deg,#2b2925,#121212 70%);box-shadow:inset 0 2px #ffffff36,0 8px 18px #0008}.wand-anamnese-destaques h4{color:#f2d18b;margin:0 0 14px}.wand-anamnese-alerta,.wand-anamnese-nota{border:1px solid #77776e;border-radius:12px;padding:12px;margin:10px 0;background:#171717}.wand-anamnese-alerta{border-left:4px solid #d5a744}.wand-anamnese-alerta strong{color:#f2cf7b}.wand-anamnese-nota strong{color:#e9d3a2;text-transform:capitalize}.wand-anamnese-alerta p,.wand-anamnese-nota p{margin:7px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.wand-anamnese-completo{border:1px solid #898c94;border-radius:14px;padding:14px;background:linear-gradient(140deg,#2d2c2a,#121212);margin-top:18px}.wand-anamnese-completo>summary{color:#f3d28d;cursor:pointer;font-weight:650}@media(max-width:420px){.wand-anamnese-indicadores{gap:6px}.wand-anamnese-contador span{font-size:10px}}</style><style id="wand-avaliacao-exclusiva-estilo">
 /* Acesso pela aba Avaliação Física do WandCoach: somente esta funcionalidade. */
 .wand-avaliacao-exclusiva #voltarSecoesPerfil,
@@ -256,17 +256,23 @@ body #painel-fotos.ativo #wand-fotos{display:block!important;visibility:visible!
 }
 
 window.wandGraficoPadrao=wandGraficoPadrao;</script><style>#evolucao{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px;align-items:start}#evolucao .wand-grafico-padrao{margin:0 auto;width:100%}</style><style id="wand-grade-graficos">#evolucao,.wand-grade-graficos{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch;margin:14px 0}.wand-grade-graficos>.wand-grafico-padrao,#evolucao>.wand-grafico-padrao{width:100%;max-width:none;margin:0;min-width:0}.wand-grade-graficos>.muted{align-self:center}@media(max-width:767px){#evolucao,.wand-grade-graficos{grid-template-columns:minmax(0,1fr)}} </style><style id="wand-chart-expand">.wand-grafico-padrao{cursor:pointer;min-width:0}.wand-mini-valor{display:none}.wand-ampliar,.wand-fechar{display:block;margin:8px auto 0;padding:8px 12px!important;text-align:center!important;color:#e8c674!important;background:#191919!important;border:1px solid #aaa!important;border-radius:9px;font-size:13px!important}.wand-chart-dialog{box-sizing:border-box;width:min(760px,94vw);max-height:90dvh;overflow:auto;background:#141414;color:#eee;border:1px solid #b8bcc4;border-radius:18px;padding:18px}.wand-chart-dialog::backdrop{background:#000b}.wand-chart-dialog h2{color:#e8c674}.wand-chart-dialog svg{display:block;width:100%;height:auto;max-height:400px}.wand-fechar{margin:0 0 8px auto}.wand-chart-resumo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.wand-chart-resumo>div{padding:8px;border:1px solid #777;border-radius:9px}.wand-chart-resumo strong,.wand-chart-resumo small{display:block}.wand-chart-resumo strong{color:#e8c674;margin-top:5px}.wand-chart-dialog p{font-size:14px}#graficos,#evolucao,.wand-grade-graficos{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px;align-items:stretch}#graficos>.wand-grafico-padrao{margin:0;width:100%}@media(max-width:767px){.wand-grafico-padrao h3{font-size:14px!important;overflow-wrap:anywhere}.wand-grafico-padrao .wand-mini-valor{display:block;color:#e8c674;font-size:17px}.wand-grafico-padrao svg text{display:none}.wand-grafico-padrao svg{max-height:100px!important}.wand-grafico-padrao>p{display:none}.wand-ampliar{font-size:11px!important;padding:6px!important;width:100%}.wand-chart-resumo strong{font-size:14px}}</style><script>window.wandPeriodoFiltro=function(area,render,padrao='12'){let el=area.previousElementSibling;if(!el?.classList.contains('wand-periodo')){el=document.createElement('div');el.className='wand-periodo';el.dataset.periodo=padrao;const label=document.createElement('div');label.className='wand-periodo-label';label.textContent='Período de análise';el.append(label);const grupo=document.createElement('div');grupo.className='wand-periodo-botoes';grupo.setAttribute('role','group');grupo.setAttribute('aria-label','Período de análise');for(const [v,t] of [['3','3 meses'],['6','6 meses'],['12','12 meses'],['all','Contínuo']]){const b=document.createElement('button');b.type='button';b.textContent=t;b.dataset.valor=v;const pintar=(x,ativo)=>{x.setAttribute('aria-pressed',String(ativo));x.style.cssText=ativo?"background:linear-gradient(125deg,#b47d18,#ffe49a 48%,#e1ad33 78%,#b47b13)!important;border:1px solid #ffdc77!important;color:#1a1205!important;box-shadow:inset 0 2px #fff5d2,0 5px 14px #0009,0 0 13px #d4a02c35!important":"background:linear-gradient(150deg,#353535,#242424 28%,#111 78%,#28221b)!important;border:1px solid #a5a5a8!important;color:#d0d0d0!important;box-shadow:inset 0 2px 1px #ffffff75,inset 0 -3px 6px #0008,0 3px 8px #0009!important"};pintar(b,v===padrao);b.onclick=()=>{if(el.dataset.periodo===v)return;el.dataset.periodo=v;grupo.querySelectorAll('button').forEach(x=>pintar(x,x.dataset.valor===v));const altura=area.getBoundingClientRect().height;area.style.minHeight=altura+'px';try{Promise.resolve(render({periodo:true})).finally(()=>{requestAnimationFrame(()=>{area.style.minHeight=''})})}catch(e){area.style.minHeight='';throw e}};grupo.append(b)}el.append(grupo);area.before(el)}el.hidden=false;el.style.setProperty('display','block','important');return el.dataset.periodo};window.wandDentroPeriodo=function(data,p){if(p==='all')return true;const d=new Date(data),now=new Date(),start=new Date(now);start.setDate(1);start.setMonth(start.getMonth()-Number(p));start.setDate(Math.min(now.getDate(),new Date(start.getFullYear(),start.getMonth()+1,0).getDate()));start.setHours(0,0,0,0);return Number.isFinite(+d)&&d>=start&&d<=now};</script><style>.wand-periodo{margin:14px 0;color:#e8c674}.wand-periodo-label{font-weight:600;margin-bottom:10px}.wand-periodo-botoes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:520px}.wand-periodo-botoes button{min-width:0;min-height:46px;padding:10px 4px!important;font-family:inherit!important;font-size:13px!important;font-weight:700!important;text-align:center!important;cursor:pointer;background:linear-gradient(150deg,#353535 0%,#242424 28%,#111 78%,#28221b 100%)!important;border:1px solid #a5a5a8!important;border-radius:12px!important;box-shadow:inset 0 2px 1px #ffffff75,inset 0 -3px 6px #0008,0 3px 8px #0009!important;color:#d0d0d0!important}.wand-periodo-botoes button[aria-pressed="true"]{border:1px solid #ffdc77!important;background:linear-gradient(125deg,#b47d18,#ffe49a 48%,#e1ad33 78%,#b47b13)!important;box-shadow:inset 0 2px #fff5d2,0 5px 14px #0009,0 0 13px #d4a02c35!important;color:#1a1205!important}.wand-periodo-botoes button:focus-visible{outline:2px solid #fff;outline-offset:3px}@media(max-width:400px){.wand-periodo-botoes{gap:5px}.wand-periodo-botoes button{font-size:11px!important;padding:10px 2px!important}}</style><style>.wand-chart-tipos{display:flex!important;justify-content:flex-end;max-width:none!important;margin:12px 0}.wand-chart-tipos button{width:46px!important;min-height:42px!important;display:grid;place-items:center}.wand-chart-tipos button svg{width:20px!important;height:20px!important;margin:0!important}.wand-chart-visual{min-width:0}</style><link rel="stylesheet" href="./wand-navigation.css?v=1"></head>
-<body data-wand-level="2">
+<body data-wand-level="2" class="wand-painel wand-perfil-coach">
 <header class="wc-brand-header"><img class="wc-logo-oficial" src="wand-logo-completa-oficial.png" alt="WAND METHOD" onerror="this.onerror=null;this.src='LogoNova.png'"><p>PERFIL DO ALUNO</p></header>
 
 <main>
+<div class="wand-appearance"><button type="button" class="secondary" data-wand-theme-toggle>Alternar para o tema claro</button></div>
 <div class="actions">
 <a class="button secondary" id="voltarOrigemPerfil" href="admin.html#wc/alunos/students/ativos" data-wand-back>Voltar à lista de alunos</a>
 </div>
+<section id="wandSessaoDedicada" hidden aria-labelledby="wandSessaoTitulo">
+<h1 id="wandSessaoTitulo" data-wand-heading>Detalhes da sessão</h1>
+<p class="muted" id="wandSessaoAluno"></p>
+<div id="wandSessaoDetalhes" role="status"></div>
+</section>
 <p id="statusPagina" role="status">Carregando perfil...</p>
 
 <div id="conteudo" class="hidden">
-<section class="card">
+<section class="card" id="wandDadosPerfil">
 <h2 data-wand-heading>Dados do aluno</h2>
 <div class="grid">
 <div class="metric"><strong>Nome</strong><span id="nome">—</span></div>
@@ -329,14 +335,14 @@ window.wandGraficoPadrao=wandGraficoPadrao;</script><style>#evolucao{display:gri
 <a id="treinosAluno" class="button secondary" href="#">Treinos do aluno</a>
 </div>
 <div class="actions"><a id="historicoAluno" class="button secondary" href="#">Histórico de Treinos</a></div>
-<div class="actions"><button type="button" id="wandAbrirRelatorio" class="button secondary" aria-expanded="false" aria-controls="wandRelatorioSemanal">📊 Relatório Semanal</button></div>
-<section id="wandRelatorioSemanal" hidden><details class="wa-main-fold"><summary>📊 Relatório semanal <span class="wa-summary-hint">Frequência, desempenho e evolução</span></summary><div class="wa-main-body"><div class="subcard"><h3>Resumo da semana</h3><p class="muted">Resumo exclusivo deste aluno, calculado a partir dos registros de treino. Semana de segunda a domingo; sessões em andamento não contam como concluídas.</p><label for="wandSemanaReferencia">Semana de referência</label><input id="wandSemanaReferencia" type="date"><button id="wandSemanaAtualizar" type="button" class="button secondary">Atualizar relatório</button><div id="wandCoachEvolucao" class="wce-root"><p class="muted">Abra o relatório para consultar a evolução semanal.</p></div><div id="wandSemanaArea" role="status" aria-live="polite">Abra esta seção para consultar os registros.</div></div></div></details></section>
+<div class="actions"><button type="button" id="wandAbrirRelatorio" class="button secondary" aria-expanded="false" aria-controls="wandRelatorioSemanal"><svg class="wc-sino" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 3v18h18M6 15l5-5 4 3 6-7"/></svg> Relatório Semanal</button></div>
+<section id="wandRelatorioSemanal" hidden><h2 data-wand-heading>Relatório semanal de treinos</h2><details class="wa-main-fold"><summary><svg class="wc-sino" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 3v18h18M6 15l5-5 4 3 6-7"/></svg> Relatório semanal <span class="wa-summary-hint">Frequência, desempenho e evolução</span></summary><div class="wa-main-body"><div class="subcard"><h3>Resumo da semana</h3><p class="muted">Resumo exclusivo deste aluno, calculado a partir dos registros de treino. Semana de segunda a domingo; sessões em andamento não contam como concluídas.</p><label for="wandSemanaReferencia">Semana de referência</label><input id="wandSemanaReferencia" type="date"><button id="wandSemanaAtualizar" type="button" class="button secondary">Atualizar relatório</button><div id="wandCoachEvolucao" class="wce-root"><p class="muted">Abra o relatório para consultar a evolução semanal.</p></div><div id="wandSemanaArea" role="status" aria-live="polite">Abra esta seção para consultar os registros.</div></div></div></details></section>
 <div class="subcard" id="wandHistoricoCard" hidden><h3>Histórico detalhado de treinos</h3><button type="button" class="button secondary" id="wandHistoricoAtualizar">Atualizar histórico</button><div id="wandHistoricoArea" role="status">Abra o histórico para consultar as sessões.</div></div>
 </section>
 <section id="painel-acompanhamento" class="card painel-perfil">
 <h2 data-wand-heading>Acompanhamento</h2>
 <p class="muted">Avisos, adaptações e bem-estar. Abra somente o que precisar.</p>
-<details class="wa-main-fold"><summary>🔔 Central de acompanhamento <span class="wa-summary-hint">Interrupções e solicitações</span></summary><div class="wa-main-body">
+<details class="wa-main-fold"><summary><svg class="wc-sino" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 17h16l-2-3V9a6 6 0 0 0-12 0v5zm6 3h4"/></svg> Central de acompanhamento <span class="wa-summary-hint">Interrupções e solicitações</span></summary><div class="wa-main-body">
 <div class="subcard"><h3>Solicitações de ajuste</h3><p id="waMensagem" role="status" class="muted"></p><div id="waSolicitacoes"></div><div id="waNotificacoes" aria-live="polite"></div><button type="button" class="button secondary" id="waAtualizar">Atualizar acompanhamento</button></div>
 </div></details>
 <details class="wa-main-fold"><summary>▤ Protocolos e adaptações <span class="wa-summary-hint">Alternativas e programação</span></summary><div class="wa-main-body">
@@ -383,6 +389,7 @@ const db=createClient(
 
 const $=id=>document.getElementById(id);
 const parametrosRetorno=new URLSearchParams(location.search);
+const relatorioExclusivo=parametrosRetorno.get('relatorio')==='1';
 const alunoId=parametrosRetorno.get("id");
 const abaRetorno=parametrosRetorno.get("aba");
 const modoAnamneseExclusiva=abaRetorno==="anamnese";
@@ -991,8 +998,14 @@ function configurarMenuPerfil(){
     paineis.forEach(p=>p.classList.toggle('ativo',p.id==='painel-'+atual));
     const menu=document.querySelector('.menu-perfil');
     if(menu)menu.classList.toggle('hidden',Boolean(atual));
+    $('wandDadosPerfil').hidden=Boolean(atual);
     const voltar=$('voltarSecoesPerfil');
-    const rotaExclusiva=modoAnamneseExclusiva||modoAvaliacaoExclusiva||abaContextual;
+    const rotaExclusiva=modoAnamneseExclusiva||modoAvaliacaoExclusiva||abaContextual||relatorioExclusivo;
+    if(relatorioExclusivo){
+      document.body.classList.add('wand-relatorio-exclusivo');
+      const destino=new URL(location.href);destino.searchParams.delete('relatorio');
+      $('voltarOrigemPerfil').href=destino.href;$('voltarOrigemPerfil').textContent='Voltar a Treinos';
+    }
     if(voltar)voltar.classList.toggle('hidden',!atual||rotaExclusiva);
     $('voltarOrigemPerfil').classList.toggle('hidden',Boolean(atual)&&!rotaExclusiva);
     const orientacao=$('orientacaoPerfil');
@@ -1009,7 +1022,7 @@ function configurarMenuPerfil(){
   document.querySelectorAll('[data-tipo-evolucao]').forEach(b=>b.onclick=()=>location.assign(urlPerfil()+'&aba=evolucao&tipo_evolucao='+encodeURIComponent(b.dataset.tipoEvolucao)+'&origem='+encodeURIComponent('#wc/evolucao')+'&voltar_perfil=1'));
   // A tela inicial mostra apenas os cartões. Abertura direta só quando
   // outra funcionalidade solicita expressamente uma aba pela URL.
-  const solicitada=validos.has(abaRetorno)?abaRetorno:
+  const solicitada=relatorioExclusivo?'treinos':validos.has(abaRetorno)?abaRetorno:
     (parametrosRetorno.get('historico_execucao')==='1'?'treinos':null);
   function restaurarSecao(){
     const secao=location.hash.match(/^#secao\/([a-z-]+)$/)?.[1];
@@ -1035,6 +1048,21 @@ throw Error("Aluno não selecionado. Abra o perfil pelo painel.");
 if(!await autenticar())return;
 $("statusPagina").textContent="Consultando dados da aluna...";
 await carregarAluno();
+if(parametrosRetorno.get('historico_execucao')==='1'&&parametrosRetorno.has('sessao_id')){
+ const origem=parametrosRetorno.get('origem')||'';
+ const rota=/^#wc\/(?:comunicacao\/)?notificacoes(?:\/(?:historico|pendencias))?$/.test(origem)?origem:'#wc/notificacoes';
+ const voltar=$("voltarOrigemPerfil");
+ voltar.href='admin.html'+rota;
+ voltar.textContent='Voltar às notificações';
+ document.body.dataset.wandLevel='3';
+ document.querySelector(".wc-brand-header p").textContent="HISTÓRICO DE TREINOS";
+ $("wandSessaoAluno").textContent=$("nome").textContent;
+ $("wandSessaoDedicada").hidden=false;
+ $("statusPagina").textContent="";
+ window.__wandPerfilPronto=true;
+ window.dispatchEvent(new Event('wand:sessao-coach-pronta'));
+ return;
+}
 configurarGestaoAluno();
 $("novaAvaliacao").href=
 "avaliacao-fisica.html?id="+encodeURIComponent(alunoId);
@@ -1126,7 +1154,9 @@ organizarRecursosExternos();
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const dbw=createClient('https://kvxdnreipuahoaostlle.supabase.co','sb_publishable_8DJWlBHFrh_cULSe3icwJg_t9ZqTBjo');
-const out=document.getElementById('wbcArea'),historicoOut=document.getElementById('wandHistoricoArea'),id=new URLSearchParams(location.search).get('id');
+const paramsHistorico=new URLSearchParams(location.search);
+const modoSessao=paramsHistorico.get('historico_execucao')==='1'&&paramsHistorico.has('sessao_id');
+const out=document.getElementById('wbcArea'),historicoOut=document.getElementById(modoSessao?'wandSessaoDetalhes':'wandHistoricoArea'),id=paramsHistorico.get('id');
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dataHora=v=>{if(!v)return '—';const d=new Date(v);return Number.isNaN(d.getTime())?'—':d.toLocaleString('pt-BR')};
 const soData=v=>{if(!v)return '—';const d=new Date(v);return Number.isNaN(d.getTime())?'—':d.toLocaleDateString('pt-BR')};
@@ -1134,10 +1164,10 @@ const soHora=v=>{if(!v)return '—';const d=new Date(v);return Number.isNaN(d.ge
 function duracao(inicio,fim){if(!inicio||!fim)return null;const ms=new Date(fim)-new Date(inicio);if(!Number.isFinite(ms)||ms<0)return null;const min=Math.floor(ms/60000),h=Math.floor(min/60),m=min%60;const sec=Math.floor(ms/1000)%60;return h?`${h}h ${String(m).padStart(2,'0')}min ${String(sec).padStart(2,'0')}s`:`${min}min ${String(sec).padStart(2,'0')}s`;}
 function duracaoSeg(seg){if(seg===null||seg===undefined||!Number.isFinite(Number(seg)))return null;const min=Math.floor(Math.max(0,Number(seg))/60);const h=Math.floor(min/60);const sec=Math.floor(Math.max(0,Number(seg)))%60;return h?`${h}h ${String(min%60).padStart(2,'0')}min ${String(sec).padStart(2,'0')}s`:`${min}min ${String(sec).padStart(2,'0')}s`;}
 function nomeMetodo(serie){const bruto=String(serie.metodo||serie.configuracao_metodo?.grupo_metodo_nome||serie.configuracao_metodo?.tipo||'Tradicional');if(bruto==='series')return 'TRADICIONAL';if(bruto==='exercicios_vinculados')return 'MÉTODO COMBINADO';return bruto.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase()==='SUPERSERIE'?'SUPERSÉRIE':bruto.toUpperCase();}
-const sessaoSolicitada=new URLSearchParams(location.search).get('sessao_id');
+const sessaoSolicitada=modoSessao?paramsHistorico.get('sessao_id'):null;
 function desenharHistorico(s,estados={}){
  if(sessaoSolicitada)s=s.filter(x=>String(x.id)===sessaoSolicitada);
- if(!Array.isArray(s)||!s.length){historicoOut.innerHTML='<p class="wbc-muted">Sem sessões registradas.</p>';return;}
+ if(!Array.isArray(s)||!s.length){historicoOut.innerHTML='<p class="wbc-muted">Nenhuma sessão disponível para esta consulta.</p>';return;}
  const lista=document.createElement('div');lista.className='wand-hist-list';
  for(const x of s.slice(0,30)){
   const estado=estados[String(x.id)]||{};
@@ -1147,12 +1177,12 @@ function desenharHistorico(s,estados={}){
   const tempo=duracao(x.iniciada_em,x.finalizada_em);
   const durSeg=Number.isFinite(Number(x.duracao_sessao_segundos))&&x.duracao_sessao_segundos!=null?Number(x.duracao_sessao_segundos):(x.finalizada_em&&x.iniciada_em?(new Date(x.finalizada_em)-new Date(x.iniciada_em))/1000:null);
   const alerta=Boolean(x.finalizada_em&&durSeg!==null&&Number.isFinite(durSeg)&&durSeg>150*60);
-  const item=document.createElement('details');item.className='wand-hist-item';item.open=Boolean(sessaoSolicitada);
-  const summary=document.createElement('summary');const info=document.createElement('div');info.style.minWidth='0';
-  const nome=document.createElement('div');nome.className='wand-hist-name';nome.textContent=x.treino||'Treino';
+  const item=document.createElement(modoSessao?'article':'details');item.className='wand-hist-item';if(!modoSessao)item.open=Boolean(sessaoSolicitada);
+  const summary=document.createElement(modoSessao?'header':'summary');const info=document.createElement('div');info.style.minWidth='0';
+  const nome=document.createElement(modoSessao?'h2':'div');nome.className='wand-hist-name';nome.textContent=x.treino||'Treino';
   const meta=document.createElement('div');meta.className='wand-hist-date';meta.textContent=[soData(x.iniciada_em),tempo||(x.finalizada_em?'Duração indisponível':'Em andamento')].join(' · ');
   info.append(nome,meta);const chip=document.createElement('span');chip.className='wand-hist-estado '+(situacao==='interrompido'?'interrompido':'');chip.textContent=situacao==='interrompido'?'Interrompido':situacao==='concluido'?'Concluído':'Em andamento';info.appendChild(chip);
-  if(alerta){const aviso=document.createElement('div');aviso.className='wand-hist-flag';aviso.textContent='⚠ Verificar duração';info.appendChild(aviso);}
+  if(alerta){const aviso=document.createElement('div');aviso.className='wand-hist-flag';aviso.textContent='Verificar duração';info.appendChild(aviso);}
   summary.appendChild(info);item.appendChild(summary);
   const detail=document.createElement('div');detail.className='wand-hist-detail';
   const add=(texto,classe='wbc-muted')=>{const p=document.createElement('p');p.className=classe;p.textContent=texto;detail.appendChild(p)};
@@ -1165,7 +1195,7 @@ function desenharHistorico(s,estados={}){
   if(x.tempo_ate_ultima_serie_segundos!=null)add('Tempo até o registro da última série: '+duracaoSeg(x.tempo_ate_ultima_serie_segundos));
   if(x.intervalo_apos_ultima_serie_segundos!=null)add('Intervalo entre última série e finalização: '+duracaoSeg(x.intervalo_apos_ultima_serie_segundos));
   add(feitas.length+' séries concluídas');
-  if(alerta){const aviso=document.createElement('div');aviso.className='wand-tempo-alerta';aviso.textContent='⚠ Sessão superior a 2h30. Verifique com o aluno se houve pausa prolongada ou esquecimento ao finalizar. O tempo até a última série é uma referência, não uma medida exata de treino ativo.';detail.appendChild(aviso);}
+  if(alerta){const aviso=document.createElement('div');aviso.className='wand-tempo-alerta';aviso.textContent='Sessão superior a 2h30. Verifique com o aluno se houve pausa prolongada ou esquecimento ao finalizar. O tempo até a última série é uma referência, não uma medida exata de treino ativo.';detail.appendChild(aviso);}
   if(x.finalizada_em&&!feitas.length)add('Sessão finalizada sem séries concluídas.','wbc-alert');
   // A chave do grupo é o identificador da prescrição, nunca apenas o nome do método.
   const grupos=new Map();
@@ -1196,7 +1226,7 @@ async function carregarHistorico(){
  if(!/^\d+$/.test(id||''))return;
  historicoOut.textContent='Carregando histórico...';
  try{const [hist,status]=await Promise.all([dbw.rpc('wand_coach_historico_aluno',{p_aluno_id:Number(id)}),dbw.rpc('wand_coach_status_sessoes',{p_aluno_id:Number(id)})]);if(hist.error)throw Error(hist.error.message);if(status.error)throw Error(status.error.message);const estados=Object.fromEntries((status.data||[]).map(x=>[String(x.id),x]));desenharHistorico(hist.data||[],estados)}
- catch(e){historicoOut.textContent='Não foi possível carregar o histórico: '+e.message}
+ catch(e){console.warn(e);historicoOut.textContent='Não foi possível carregar o histórico. Tente novamente.'}
 }
 async function carregarBemEstar(){
  if(!/^\d+$/.test(id||''))return;
@@ -1215,7 +1245,10 @@ obs.observe(section,{attributes:true,attributeFilter:['class']});
 document.getElementById('wbcRecarregar').addEventListener('click',carregarBemEstar);
 document.getElementById('wandHistoricoAtualizar').addEventListener('click',carregarHistorico);
 const histCard=document.getElementById('wandHistoricoCard');
-if(new URLSearchParams(location.search).get('historico_execucao')==='1' ){
+if(modoSessao){
+ if(!document.getElementById('wandSessaoDedicada').hidden)carregarHistorico();
+ else window.addEventListener('wand:sessao-coach-pronta',carregarHistorico,{once:true});
+}else if(paramsHistorico.get('historico_execucao')==='1'){
  const abrir=()=>{const treinos=document.querySelector('[data-painel="treinos"]');if(treinos&&!treinos.classList.contains('ativo'))treinos.click();histCard.hidden=false;carregarHistorico()};
  if(!document.getElementById('conteudo').classList.contains('hidden'))abrir();
  else {const o=new MutationObserver(()=>{if(!document.getElementById('conteudo').classList.contains('hidden')){o.disconnect();abrir()}});o.observe(document.getElementById('conteudo'),{attributes:true,attributeFilter:['class']})}
@@ -1407,10 +1440,15 @@ async function relCarregar(){
    for(const s of sessoes)relDetalharSessao(relArea,s,estados.get(String(s.id))||{});
    relTexto(relArea,'h3','Evolução de carga e repetições');
    const filtros=relTexto(relArea,'div','','subcard');
-   const seletorTreino=document.createElement('select'),seletorEx=document.createElement('select');for(const sel of [seletorTreino,seletorEx]){sel.className='wt-input';sel.style.cssText='display:block;width:100%;background:#101010;color:#fff;border:1px solid #665321;border-radius:8px;padding:11px;margin:8px 0 14px';filtros.append(sel)}
-   relTexto(filtros,'label','Treino');const todos=document.createElement('option');todos.value='';todos.textContent='Todos os treinos';seletorTreino.append(todos);
+   filtros.classList.add('wand-relatorio-filtros');
+   const seletorTreino=document.createElement('select'),seletorEx=document.createElement('select');
+   for(const [sel,id,rotulo] of [[seletorTreino,'wandFiltroTreino','Treino'],[seletorEx,'wandFiltroExercicio','Exercício']]){
+    const campo=relTexto(filtros,'div','');const label=relTexto(campo,'label',rotulo);
+    label.htmlFor=id;sel.id=id;sel.className='wt-input';campo.append(sel);
+   }
+   const todos=document.createElement('option');todos.value='';todos.textContent='Todos os treinos';seletorTreino.append(todos);
    const nomes=[...new Set(sessoes.map(s=>s.treino||'Treino'))];for(const nome of nomes){const o=document.createElement('option');o.value=nome;o.textContent=nome;seletorTreino.append(o)}
-   relTexto(filtros,'label','Exercício');const charts=relTexto(relArea,'div');
+   const charts=relTexto(relArea,'div','');
    function atualizar(){const selecionadas=sessoes.filter(s=>!seletorTreino.value||(s.treino||'Treino')===seletorTreino.value);const nomesEx=[...new Set(selecionadas.flatMap(s=>(s.series||[]).filter(relConcluida).map(relSerieNome)))];const anterior=seletorEx.value;seletorEx.replaceChildren();for(const nome of nomesEx){const o=document.createElement('option');o.value=nome;o.textContent=nome;seletorEx.append(o)}if(nomesEx.includes(anterior))seletorEx.value=anterior;desenhar()}
    function desenhar(){charts.replaceChildren();const selecionadas=sessoes.filter(s=>!seletorTreino.value||(s.treino||'Treino')===seletorTreino.value);const pontos=selecionadas.flatMap(s=>(s.series||[]).filter(sr=>relConcluida(sr)&&relSerieNome(sr)===seletorEx.value).map(sr=>({sr,rotulo:`${s.treino||'Treino'} · ${relLocal(s.iniciada_em)?.toLocaleDateString('pt-BR')||''} · série ${sr.numero??'—'}`})));
     if(!seletorEx.value){relTexto(charts,'p','Não há séries concluídas para os gráficos.','muted');return}
@@ -1426,8 +1464,18 @@ async function relCarregar(){
 relInput.value=relDia(new Date());document.getElementById('wandSemanaAtualizar').addEventListener('click',relCarregar);
 const relPainel=document.getElementById('wandRelatorioSemanal');
 const relBotao=document.getElementById('wandAbrirRelatorio');
-relBotao.addEventListener('click',()=>{const abrir=relPainel.hidden;relPainel.hidden=!abrir;relBotao.setAttribute('aria-expanded',String(abrir));if(abrir){const d=relPainel.querySelector('details');if(d)d.open=true;relCarregar();}});
-relPainel.querySelector('details')?.addEventListener('toggle',e=>{if(e.currentTarget.open)relCarregar()});
+const painelSemanalExclusivo=new URLSearchParams(location.search).get('relatorio')==='1';
+relBotao.addEventListener('click',()=>{
+ const destino=new URL(location.href);
+ destino.searchParams.set('aba','treinos');destino.searchParams.set('relatorio','1');
+ location.assign(destino.href);
+});
+if(painelSemanalExclusivo){
+ relPainel.hidden=false;
+ relPainel.querySelector('details').open=true;
+ relCarregar();
+}
+relPainel.querySelector('details')?.addEventListener('toggle',e=>{if(!painelSemanalExclusivo&&e.currentTarget.open)relCarregar()});
 </script>
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
@@ -1495,7 +1543,7 @@ function wceRender(){
   }return;
  }
 
- wceRoot.replaceChildren();const title=wceAdd(wceRoot,'h3',null,'Meu desempenho de treinos');title.style.marginBottom='6px';
+ wceRoot.replaceChildren();const title=wceAdd(wceRoot,'h3',null,'Desempenho de treinos do aluno');title.style.marginBottom='6px';
  const tabs=wceAdd(wceRoot,'div','wce-tabs');for(const [id,name] of [['atual','Semana atual'],['historico','Histórico de semanas']]){const b=wceAdd(tabs,'button','wce-tab',name);b.type='button';b.setAttribute('aria-selected',String(wceMode===id));b.onclick=()=>{wceMode=id;wceRender()}}
  if(wceLoading){wceAdd(wceRoot,'p','muted','Carregando registros...');return}if(wceError){wceAdd(wceRoot,'p','error',wceError);return}
  const grouped=wceGroup();
@@ -1533,10 +1581,9 @@ async function wceLoad(){
  }catch(e){wceError='Não foi possível consultar a evolução: '+(e.message||String(e))}
  finally{wceLoading=false;wceRender()}
 }
-const wceAbrir=document.getElementById('wandAbrirRelatorio');
-wceAbrir?.addEventListener('click',()=>{if(!document.getElementById('wandRelatorioSemanal')?.hidden)wceLoad()});
+if(new URLSearchParams(location.search).get('relatorio')==='1')wceLoad();
 document.getElementById('wandSemanaAtualizar')?.addEventListener('click',wceLoad);
 if(modoTreinoEvolucao)wceLoad();
 </script>
-<script>function wandConfirmarLocal(mensagem){return new Promise(resolve=>{const d=document.createElement('dialog');d.setAttribute('aria-label','Confirmar ação');d.style.cssText='position:fixed;margin:auto;width:min(90vw,420px);max-height:90vh;box-sizing:border-box;border:1px solid #b8bcc4;border-radius:20px;background:#191919;color:#fff;padding:28px;text-align:center;box-shadow:0 0 0 100vmax #000b;z-index:2147483647;font-family:inherit';const ic=document.createElement('div');ic.setAttribute('aria-hidden','true');ic.style.cssText='width:58px;height:58px;margin:0 auto 14px;border:2px solid #e8c674;border-radius:50%;display:grid;place-items:center;color:#e8c674;font-size:34px;box-shadow:0 0 15px #d4af3740';ic.textContent='?';const h=document.createElement('h2');h.textContent='Confirmar ação';h.style.color='#e8c674';const p=document.createElement('p');p.textContent=mensagem;p.style.whiteSpace='pre-line';const b=document.createElement('button');b.type='button';b.textContent='Confirmar';b.style.cssText='width:100%!important;text-align:center!important;padding:14px!important;border:1px solid #f6d98e!important;border-radius:12px!important;background:linear-gradient(180deg,#fff0b0 0%,#e5bd58 35%,#b17d25 100%)!important;color:#171005!important;font-weight:700!important;font-size:16px!important;box-shadow:inset 0 2px 2px #fff9,inset 0 -3px 5px #70470c88,0 5px 12px #0009!important;text-shadow:none!important;cursor:pointer';const c=document.createElement('button');c.type='button';c.textContent='Cancelar';c.style.cssText='width:100%;margin-top:10px;padding:12px;border:1px solid #b8bcc4;border-radius:12px;background:#191919;color:#fff';d.append(ic,h,p,b,c);c.onclick=()=>{d.close();d.remove();resolve(false)};document.body.append(d);d.addEventListener('cancel',e=>e.preventDefault());b.style.setProperty('background','linear-gradient(180deg,#fff0b0,#e5bd58 35%,#b17d25)','important');b.style.setProperty('color','#171005','important');b.onclick=()=>{d.close();d.remove();resolve(true)};d.showModal();b.focus()})}</script><nav class="wand-dock" aria-label="Navegação WandCoach"><button type="button" data-wc-dock="home" aria-label="Início"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v11h-6v-7H9v7H3z"/></svg><small>Início</small></button><button type="button" data-wc-dock="alunos" aria-label="Alunos"><svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><small>Alunos</small></button><button type="button" data-wc-dock="treinos" aria-label="Treinos"><svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9" width="3" height="6" rx="1"/><rect x="5.5" y="6.5" width="4" height="11" rx="1"/><path d="M9.5 12h5"/><rect x="14.5" y="6.5" width="4" height="11" rx="1"/><rect x="19" y="9" width="3" height="6" rx="1"/></svg><small>Treinos</small></button><button type="button" data-wc-dock="evolucoes" aria-label="Evolução"><svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V15M8 20v-8M13 20v-5M18 20v-9"/><path d="m3 13 6-5 4 3 8-8M16 3h5v5"/></svg><small>Evolução</small></button><button type="button" data-wc-dock="menu" aria-label="Abrir menu" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><small>Menu</small></button></nav><div class="wand-dock-menu" id="wandPerfilMenu" hidden><a href="admin.html">Painel do treinador</a><a href="admin.html#wc/alunos">Alunos</a><a href="admin.html#wc/notificacoes">Notificações</a><a href="admin.html#wc/bemestar">Bem-estar</a><a href="admin.html#wc/fotografica">Avaliação fotográfica</a></div><script>document.querySelectorAll('.wand-dock button').forEach(b=>b.onclick=()=>{const k=b.dataset.wcDock;if(k==='menu'){const m=document.getElementById('wandPerfilMenu');m.hidden=!m.hidden;b.setAttribute('aria-expanded',String(!m.hidden));return}location.href='admin.html'+(k==='home'?'':'#wc/'+(k==='evolucoes'?'evolucao':k))});</script><script>function wandAvisoFisicaPerfil(mensagem){return new Promise(resolve=>{const d=document.createElement('dialog');d.setAttribute('aria-label','Aviso da avaliação física');d.style.cssText='position:fixed;margin:auto;width:min(90vw,420px);max-height:90vh;box-sizing:border-box;border:1px solid #b8bcc4;border-radius:20px;background:#191919;color:#fff;padding:28px;text-align:center;box-shadow:0 0 0 100vmax #000b;z-index:2147483647;font-family:inherit';const ic=document.createElement('div');ic.style.cssText='width:58px;height:58px;margin:0 auto 14px;border:2px solid #e8c674;border-radius:50%;display:grid;place-items:center;color:#e8c674;font-size:34px';ic.textContent='!';const h=document.createElement('h2');h.textContent='Atenção';h.style.color='#e8c674';const p=document.createElement('p');p.textContent=mensagem;const b=document.createElement('button');b.type='button';b.textContent='OK';b.style.cssText='width:100%!important;text-align:center!important;padding:14px!important;border:1px solid #f6d98e!important;border-radius:12px!important;background:linear-gradient(180deg,#fff0b0,#e5bd58 35%,#b17d25)!important;color:#171005!important;font-weight:700!important';d.append(ic,h,p,b);document.body.append(d);d.addEventListener('cancel',e=>e.preventDefault());b.onclick=()=>{d.close();d.remove();resolve()};d.showModal();b.focus()})}</script><script src="./wand-navigation.js?v=design-3" data-profile="coach"></script></body>
+<script>function wandConfirmarLocal(mensagem){return new Promise(resolve=>{const d=document.createElement('dialog');d.setAttribute('aria-label','Confirmar ação');d.style.cssText='position:fixed;margin:auto;width:min(90vw,420px);max-height:90vh;box-sizing:border-box;border:1px solid #b8bcc4;border-radius:20px;background:#191919;color:#fff;padding:28px;text-align:center;box-shadow:0 0 0 100vmax #000b;z-index:2147483647;font-family:inherit';const ic=document.createElement('div');ic.setAttribute('aria-hidden','true');ic.style.cssText='width:58px;height:58px;margin:0 auto 14px;border:2px solid #e8c674;border-radius:50%;display:grid;place-items:center;color:#e8c674;font-size:34px;box-shadow:0 0 15px #d4af3740';ic.textContent='?';const h=document.createElement('h2');h.textContent='Confirmar ação';h.style.color='#e8c674';const p=document.createElement('p');p.textContent=mensagem;p.style.whiteSpace='pre-line';const b=document.createElement('button');b.type='button';b.textContent='Confirmar';b.style.cssText='width:100%!important;text-align:center!important;padding:14px!important;border:1px solid #f6d98e!important;border-radius:12px!important;background:linear-gradient(180deg,#fff0b0 0%,#e5bd58 35%,#b17d25 100%)!important;color:#171005!important;font-weight:700!important;font-size:16px!important;box-shadow:inset 0 2px 2px #fff9,inset 0 -3px 5px #70470c88,0 5px 12px #0009!important;text-shadow:none!important;cursor:pointer';const c=document.createElement('button');c.type='button';c.textContent='Cancelar';c.style.cssText='width:100%;margin-top:10px;padding:12px;border:1px solid #b8bcc4;border-radius:12px;background:#191919;color:#fff';d.append(ic,h,p,b,c);c.onclick=()=>{d.close();d.remove();resolve(false)};document.body.append(d);d.addEventListener('cancel',e=>e.preventDefault());b.style.setProperty('background','linear-gradient(180deg,#fff0b0,#e5bd58 35%,#b17d25)','important');b.style.setProperty('color','#171005','important');b.onclick=()=>{d.close();d.remove();resolve(true)};d.showModal();b.focus()})}</script><nav class="wand-dock" aria-label="Navegação WandCoach"><button type="button" data-wc-dock="home" aria-label="Início"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v11h-6v-7H9v7H3z"/></svg><small>Início</small></button><button type="button" data-wc-dock="alunos" aria-label="Alunos"><svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><small>Alunos</small></button><button type="button" data-wc-dock="treinos" aria-label="Treinos"><svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9" width="3" height="6" rx="1"/><rect x="5.5" y="6.5" width="4" height="11" rx="1"/><path d="M9.5 12h5"/><rect x="14.5" y="6.5" width="4" height="11" rx="1"/><rect x="19" y="9" width="3" height="6" rx="1"/></svg><small>Treinos</small></button><button type="button" data-wc-dock="evolucoes" aria-label="Evolução"><svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V15M8 20v-8M13 20v-5M18 20v-9"/><path d="m3 13 6-5 4 3 8-8M16 3h5v5"/></svg><small>Evolução</small></button><button type="button" data-wc-dock="menu" aria-label="Abrir menu" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><small>Menu</small></button></nav><div class="wand-dock-menu" id="wandPerfilMenu" hidden><a href="admin.html">Painel do treinador</a><a href="admin.html#wc/alunos">Alunos</a><a href="admin.html#wc/notificacoes">Notificações</a><a href="admin.html#wc/bemestar">Bem-estar</a><a href="admin.html#wc/fotografica">Avaliação fotográfica</a></div><script>document.querySelectorAll('.wand-dock button').forEach(b=>b.onclick=()=>{const k=b.dataset.wcDock;if(k==='menu'){const m=document.getElementById('wandPerfilMenu');m.hidden=!m.hidden;b.setAttribute('aria-expanded',String(!m.hidden));return}location.href='admin.html'+(k==='home'?'':'#wc/'+(k==='evolucoes'?'evolucao':k))});</script><script>function wandAvisoFisicaPerfil(mensagem){return new Promise(resolve=>{const d=document.createElement('dialog');d.setAttribute('aria-label','Aviso da avaliação física');d.style.cssText='position:fixed;margin:auto;width:min(90vw,420px);max-height:90vh;box-sizing:border-box;border:1px solid #b8bcc4;border-radius:20px;background:#191919;color:#fff;padding:28px;text-align:center;box-shadow:0 0 0 100vmax #000b;z-index:2147483647;font-family:inherit';const ic=document.createElement('div');ic.style.cssText='width:58px;height:58px;margin:0 auto 14px;border:2px solid #e8c674;border-radius:50%;display:grid;place-items:center;color:#e8c674;font-size:34px';ic.textContent='!';const h=document.createElement('h2');h.textContent='Atenção';h.style.color='#e8c674';const p=document.createElement('p');p.textContent=mensagem;const b=document.createElement('button');b.type='button';b.textContent='OK';b.style.cssText='width:100%!important;text-align:center!important;padding:14px!important;border:1px solid #f6d98e!important;border-radius:12px!important;background:linear-gradient(180deg,#fff0b0,#e5bd58 35%,#b17d25)!important;color:#171005!important;font-weight:700!important';d.append(ic,h,p,b);document.body.append(d);d.addEventListener('cancel',e=>e.preventDefault());b.onclick=()=>{d.close();d.remove();resolve()};d.showModal();b.focus()})}</script><script src="./wand-navigation.js?v=homologacao-8" data-profile="coach"></script></body>
 </html>

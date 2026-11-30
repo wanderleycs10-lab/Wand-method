@@ -871,16 +871,59 @@ body #wcDrawer:not([hidden]) {
   #wcHome #wcNotificacoesInfo { display: grid; gap: .28rem; }
   #wcHome .wc-notificacao-resumo { padding: .32rem .65rem; }
   #wcHome .wc-notificacao-resumo :is(strong,small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-  #wcHome .wc-notificacoes-extras:not([hidden]) { display: block; }
-}
-@media (max-width: 750px) {
-  #wcHome .wc-notificacoes-extras { display: none; }
 }
 @media screen {
-  html[data-wand-light] .wc-notificacoes-filtros a,
-  html[data-wand-light] #wcHome .wc-notificacoes-extras { color: var(--wand-light-gold); }
-  html[data-wand-light] #wcHome .wc-notificacoes-extras {
-    background: var(--wand-light-surface);
-    border-color: var(--wand-light-silver);
+  html[data-wand-light] .wc-notificacoes-filtros a { color: var(--wand-light-gold); }
+}
+
+/* Telas internas do histórico e dos relatórios do WandCoach. */
+body.wand-perfil-coach main :is(.wand-hist-item, .wce-chart-card, .wce-metric) {
+  background: var(--wand-route-surface);
+  border-color: var(--wand-route-edge);
+  border-radius: var(--wand-radius);
+  box-shadow: var(--wand-route-shadow);
+}
+#wandSessaoDedicada [role="status"] { overflow-wrap: anywhere; }
+#wandSessaoDedicada .wand-hist-item > header { padding: 1rem; }
+#wandSessaoDedicada .wand-hist-name { font-size: 1.15rem; margin: 0; }
+.wand-relatorio-exclusivo #painel-treinos > :not(#wandRelatorioSemanal),
+.wand-relatorio-exclusivo #wandRelatorioSemanal > details > summary { display: none; }
+.wand-relatorio-filtros { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit,minmax(min(100%,14rem),1fr)); }
+.wand-relatorio-filtros label { display: block; margin-bottom: .35rem; }
+.wand-relatorio-filtros select { width: 100%; }
+.wc-notificacoes-filtros button { margin: 0; }
+@media (min-width: 751px) {
+  #wcHome #wcNotificacoesInfo { display: flex; flex-direction: column; justify-content: start; }
+  #wcHome .wc-notificacao-resumo { flex: 0 0 auto; }
+}
+@media screen {
+  html[data-wand-light] body.wand-perfil-coach main :is(
+    .wand-hist-item, .wand-hist-detail, .wce-metric, .wce-weeknav,
+    .wa-main-fold, .wa-inner-fold, .notice, .wand-tempo-alerta, .wbc-alert
+  ) {
+    background: var(--wand-light-surface) !important;
+    border-color: var(--wand-light-silver) !important;
+    color: var(--wand-light-text) !important;
+  }
+  html[data-wand-light] body.wand-perfil-coach main :is(
+    .wand-hist-date, .wand-hist-series, .wand-hist-status, .wbc-muted, .wce-note, .wa-summary-hint
+  ) { color: var(--wand-light-muted) !important; }
+  html[data-wand-light] body.wand-perfil-coach main :is(
+    .wand-hist-name, .wand-hist-flag, .wand-metodo-titulo, .wand-hist-ex strong,
+    .wce-metric strong, .wand-hist-estado.interrompido
+  ),
+  html[data-wand-light] body.wand-perfil-coach main .wand-hist-item summary::after {
+    color: var(--wand-light-gold) !important;
+  }
+  html[data-wand-light] body.wand-perfil-coach main :is(.wce-metric small, .wce-tab:not([aria-selected="true"])) {
+    color: var(--wand-light-muted) !important;
+  }
+  html[data-wand-light] body.wand-perfil-coach main .wce-tab:not([aria-selected="true"]) {
+    background: var(--wand-light-surface) !important;
+    border-color: var(--wand-light-silver) !important;
+    box-shadow: var(--wand-light-shadow) !important;
+  }
+  html[data-wand-light] body.wand-perfil-coach main .wand-hist-estado:not(.interrompido) {
+    color: #235c33 !important;
   }
 }

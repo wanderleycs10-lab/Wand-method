@@ -111,7 +111,7 @@
     ['Meus contratos', 'book', 'contratos-aluno.html', 'Contratos e aceites'],
     ['Minha jornada', 'activity', route('jornada'), 'Acompanhamento inicial'],
   ];
-  const notices = ['Notificações', 'bell', route('notificacoes'), 'Avisos e solicitações'];
+  const notices = ['Notificações', 'bell', route('notificacoes'), coach ? 'Avisos, pendências e histórico' : 'Avisos e solicitações'];
 
   function icon(name) {
     const element = document.createElement('span');
@@ -145,7 +145,7 @@
     const grid = drawer.querySelector('nav');
     grid.classList.add('wand-navigation-grid');
     document.addEventListener('DOMContentLoaded', () => {
-      const extras = coach ? [notices] : [...areas.slice(6), notices];
+      const extras = coach ? [] : [...areas.slice(6), notices];
       for (const item of extras) {
         const link = tile(item);
         link.addEventListener('click', () => drawer.querySelector('.wand-drawer-head button').click());
