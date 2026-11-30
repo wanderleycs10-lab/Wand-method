@@ -27,3 +27,23 @@ test('Apresentação pessoal fica no painel e os itens adicionais do menu usam n
   assert.match(aluno, /wandAlunoIntro"\)\.hidden=\$\("homeView"\)\.hidden/);
   assert.match(menu, /rootAluno \? 'nav-tile wand-primary-row' : 'wand-navigation-tile'/);
 });
+
+test('Histórico usa os ícones oficiais e preserva a distinção entre leitura e resolução', () => {
+  assert.match(js, /parecer_postural_publicado: .*icone: 'camera'/);
+  assert.match(js, /p\.fonte === 'legacy'[\s\S]+icone: 'legacy'/);
+  assert.match(js, /wand_aluno_ler_aviso.*p_fonte: item\.fonte, p_id: item\.id/);
+  assert.match(js, /pendente: p\.status === 'pendente'/);
+  assert.match(js, /filter\(naoLida\)/);
+  assert.match(js, /\.range\(inicio, inicio \+ 99\)/);
+});
+
+test('Histórico do aluno restringe leitura e marcação ao destinatário autenticado', () => {
+  const sql = readFileSync('supabase/migrations/20261130175302_wand_aluno_historico_notificacoes.sql', 'utf8');
+  assert.match(sql, /primary key \(destinatario_id, fonte, referencia\)/);
+  assert.match(sql, /enable row level security/);
+  assert.match(sql, /where a\.user_id = \(select auth\.uid\(\)\)/);
+  assert.match(sql, /where a\.destinatario = \(select auth\.uid\(\)\)/);
+  assert.match(sql, /if not exists \([\s\S]+where a\.fonte = p_fonte and a\.id = p_id/);
+  assert.match(sql, /on conflict do nothing/);
+  assert.equal((sql.match(/security definer set search_path = ''/g) || []).length, 2);
+});

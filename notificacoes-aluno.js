@@ -6,7 +6,7 @@
   const filtros = { nao_lidas: 'Não lidas', pendencias: 'Pendências de ação', historico: 'Histórico' };
   const campos = 'id,tipo,referencia_id,criada_em,lida_em,atendida_em';
   const tipos = {
-    parecer_postural_publicado: { titulo: 'Parecer postural publicado', icone: 'clipboard' },
+    parecer_postural_publicado: { titulo: 'Parecer postural publicado', icone: 'camera' },
     solicitacao_ciclo: { titulo: 'Solicitação de registro menstrual', icone: 'heart', pendente: true },
     adaptacao_aprovada: { titulo: 'Adaptação de treino aprovada', icone: 'training' },
     adaptacao_programada: { titulo: 'Adaptação de treino programada', icone: 'training' },
@@ -30,17 +30,17 @@
   const rotaFiltro = filtro => '#notificacoes' + (filtro === 'nao_lidas' ? '' : '/' + filtro);
   const contexto = 'wand-aluno-notificacoes-contexto';
 
-  function guardarOrigem(destino) {
+  function guardarOrigem(destino, fonte) {
     try {
       sessionStorage.setItem(contexto, JSON.stringify({
-        usuarioId, origem: rotaFiltro(filtroAtual()), destino, y: scrollY,
+        usuarioId, origem: rotaFiltro(filtroAtual()), destino, fonte, y: scrollY,
       }));
     } catch { /* A navegação continua disponível sem armazenamento. */ }
   }
-  window.wandOrigemNotificacaoAluno = vista => {
+  window.wandOrigemNotificacaoAluno = (vista, fonte) => {
     try {
       const salvo = JSON.parse(sessionStorage.getItem(contexto));
-      return salvo?.usuarioId === usuarioId && salvo.destino === vista &&
+      return salvo?.usuarioId === usuarioId && salvo.destino === vista && (!fonte || salvo.fonte === fonte) &&
         Object.keys(filtros).some(filtro => rotaFiltro(filtro) === salvo.origem) ? salvo.origem : null;
     } catch { return null; }
   };
@@ -74,8 +74,9 @@
       hora.dateTime = data.toISOString();
     }
     if (item.pendente) meta.append(meta.childNodes.length ? ' · Ação pendente' : 'Ação pendente');
+    if (item.resolvida) meta.append(meta.childNodes.length ? ' · ' : '', item.estado);
     if (!meta.childNodes.length) meta.remove();
-    if (!item.lida) {
+    if (naoLida(item)) {
       const ponto = elementos('span', '', link);
       ponto.className = 'wand-notificacao-ponto';
       ponto.setAttribute('role', 'img');
@@ -86,16 +87,16 @@
     seta.setAttribute('aria-hidden', 'true');
     link.addEventListener('click', async event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      guardarOrigem(item.vista);
-      if (item.marcar && !item.lida && !item.pendente) {
+      guardarOrigem(item.vista, item.pendente ? item.fonte : null);
+      if (item.marcar && naoLida(item) && !item.pendente) {
         event.preventDefault();
         try {
-          const { error } = await db.rpc('wand_ler_notificacao', { p_id: item.id });
-          if (error) throw error;
+          await registrarLeitura(item);
           item.lida = true;
-          contador.textContent = String(avisos.filter(aviso => !aviso.lida).length);
+          contador.textContent = String(avisos.filter(naoLida).length);
         } catch (error) { console.warn('[WAND] Falha ao registrar visualização.', error); }
-        location.assign(link.href);
+        if (item.abrir) item.abrir();
+        else location.assign(link.href);
         return;
       }
       if (item.vista==='avaliacao-fisica') {
@@ -107,7 +108,7 @@
         item.abrir();
       }
     });
-    if (item.marcar && !item.lida) {
+    if (item.marcar && naoLida(item)) {
       const botao = elementos('button', '', card);
       botao.type = 'button';
       botao.className = 'wand-notificacao-ler';
@@ -118,8 +119,7 @@
       botao.onclick = async () => {
         botao.disabled = true;
         try {
-          const { error } = await db.rpc('wand_ler_notificacao', { p_id: item.id });
-          if (error) throw error;
+          await registrarLeitura(item);
           item.lida = true;
           render();
           (lista.querySelector('a') || nav.querySelector('[aria-current]'))?.focus();
@@ -135,8 +135,18 @@
       };
     }
   }
+  async function registrarLeitura(item) {
+    if (item.fonte) {
+      const { data, error } = await db.rpc('wand_aluno_ler_aviso', { p_fonte: item.fonte, p_id: item.id });
+      if (error || data !== true) throw error || new Error('Leitura não confirmada.');
+    } else {
+      const { error } =await db.rpc('wand_ler_notificacao', { p_id: item.id });
+      if(error)throw error;
+    }
+  }
+  const naoLida = item => !item.lida && !item.resolvida;
   function render() {
-    contador.textContent = String(avisos.filter(item => !item.lida).length);
+    contador.textContent = String(avisos.filter(naoLida).length);
     contador.hidden = !pronto;
     const atual = filtroAtual();
     nav.replaceChildren();
@@ -146,50 +156,63 @@
       if (filtro === atual) link.setAttribute('aria-current', 'page');
     }
     lista.replaceChildren();
-    const visiveis = avisos.filter(item => atual === 'historico' ? item.lida :
-      atual === 'pendencias' ? item.pendente : !item.lida);
+    const visiveis = avisos.filter(item => atual === 'historico' ? item.lida || item.resolvida :
+      atual === 'pendencias' ? item.pendente : naoLida(item));
     if (!pronto) elementos('p', 'Carregando notificações…', lista);
     else if (!visiveis.length) elementos('p', falhas ? 'Alguns avisos estão indisponíveis.' : 'Nenhuma notificação neste filtro.', lista).className = 'muted';
     for (const item of visiveis) criarCartao(item);
     if (pronto) restaurarRolagem();
   }
 
-  async function carregarInternas() {
+  async function carregarPaginas(consulta) {
     const resultado = [];
     for (let inicio = 0; ; inicio += 100) {
-      const { data, error } = await db.from('wand_notificacoes_internas').select(campos)
-        .eq('destinatario_id', usuarioId).in('tipo', Object.keys(tipos))
-        .order('criada_em', { ascending: false }).order('id').range(inicio, inicio + 99);
+      const { data, error } = await consulta().range(inicio, inicio + 99);
       if (error) return { error };
       resultado.push(...data);
       if (data.length < 100) return { data: resultado };
     }
+  }
+  const fontesPedidos = {
+    fotografia: { titulo: 'Fotografias solicitadas pelo treinador', icone: 'camera' },
+    autorizacao_foto: { titulo: 'Autorização fotográfica solicitada', icone: 'camera' },
+    avaliacao_fisica: { titulo: 'Avaliação física solicitada', icone: 'activity' },
+  };
+  const estadosPedidos = {
+    concluida: 'Concluída', cancelada: 'Cancelada', autorizada: 'Autorizada',
+    recusada: 'Recusada', enviada: 'Medidas enviadas', validada: 'Avaliação validada',
+  };
+  function montarAviso(p) {
+    const item = {
+      fonte: p.fonte, id: p.id, data: p.criada_em, lida: p.lida, marcar: true,
+      pendente: p.status === 'pendente',
+      resolvida: Boolean(p.status) && p.status !== 'pendente',
+      estado: estadosPedidos[p.status] || '',
+    };
+    if (p.fonte === 'legacy') return {
+      ...item, titulo: p.titulo, icone: 'legacy', href: '#coins', vista: 'coins',
+      abrir: () => window.wandAbrirLegacy?.(p.destino),
+    };
+    const aviso = { ...item, ...fontesPedidos[p.fonte] };
+    if (p.fonte !== 'avaliacao_fisica') return { ...aviso, href: '#fotografica', vista: 'fotografica' };
+    if (!item.pendente) return { ...aviso, href: '#avaliacoes', vista: 'avaliacoes' };
+    const parametros = new URLSearchParams({ pedido: p.id, origem: rotaFiltro(filtroAtual()) });
+    return { ...aviso, vista: 'avaliacao-fisica', href: 'minha-avaliacao-fisica.html?' + parametros };
   }
   async function atualizar() {
     if (!alunoId) return;
     if (emConsulta) { repetir = true; return; }
     emConsulta = true;
     try {
-      const [fotos, autorizacoes, fisica, internas, legacy] = await Promise.all([
-        db.from('wand_solicitacoes_fotograficas').select('id,criada_em').eq('aluno_id', alunoId).eq('status', 'pendente'),
-        db.from('wand_pedidos_autorizacao_foto').select('id,solicitado_em').eq('aluno_id', alunoId).eq('status', 'pendente'),
-        db.rpc('wand_aluno_avaliacoes_pendentes'), carregarInternas(), db.rpc('wand_legacy_avisos'),
+      const [internas, historico] = await Promise.all([
+        carregarPaginas(() => db.from('wand_notificacoes_internas').select(campos)
+          .eq('destinatario_id', usuarioId).in('tipo', Object.keys(tipos))
+          .order('criada_em', { ascending: false }).order('id')),
+        carregarPaginas(() => db.rpc('wand_aluno_historico_avisos')
+          .order('criada_em', { ascending: false, nullsFirst: false }).order('fonte').order('id')),
       ]);
-      falhas = [fotos, autorizacoes, fisica, internas, legacy].some(fonte => fonte.error);
-      const itens = [];
-      for (const p of fotos.data || []) itens.push({
-        titulo: 'Fotografias solicitadas pelo treinador', data: p.criada_em, icone: 'camera',
-        href: '#fotografica', vista: 'fotografica', pendente: true,
-      });
-      for (const p of autorizacoes.data || []) itens.push({
-        titulo: 'Autorização fotográfica solicitada', data: p.solicitado_em, icone: 'camera',
-        href: '#fotografica', vista: 'fotografica', pendente: true,
-      });
-      for (const p of fisica.data || []) itens.push({
-        titulo: 'Avaliação física solicitada', data: p.criada_em, icone: 'activity',
-        href: 'minha-avaliacao-fisica.html?' + new URLSearchParams({ pedido: p.id, origem: rotaFiltro(filtroAtual()) }),
-        vista: 'avaliacao-fisica', pendente: true,
-      });
+      falhas = Boolean(internas.error || historico.error);
+      const itens = (historico.data || []).map(montarAviso);
       for (const p of internas.data || []) {
         const tipo = tipos[p.tipo];
         const item = { ...tipo, id: p.id, data: p.criada_em, lida: !!p.lida_em, marcar: true, pendente: tipo.pendente && !p.atendida_em };
@@ -207,10 +230,6 @@
         }
         itens.push(item);
       }
-      for (const p of legacy.data || []) itens.push({
-        titulo: p.titulo, data: p.criada_em, icone: 'legacy', href: '#coins', vista: 'coins',
-        abrir: () => window.wandAbrirLegacy?.(p.destino),
-      });
       avisos = itens.sort((a, b) => (Date.parse(b.data) || 0) - (Date.parse(a.data) || 0));
       pronto = true;
       render();

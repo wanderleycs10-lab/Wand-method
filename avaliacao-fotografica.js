@@ -536,6 +536,8 @@ as condições legais aplicáveis.
       renderizar();
       document.dispatchEvent(new CustomEvent('wand:autorizacao-fotografica-atualizada',{detail:{status}}));
       await wandConclusaoLocal(status==='recusada'?'Sua recusa foi registrada. Se desejar, converse com seu treinador.':'Sua autorização fotográfica foi registrada com sucesso.');
+      const origem=window.wandOrigemNotificacaoAluno?.('fotografica','autorizacao_foto');
+      if(origem)location.hash=origem;
 
     } catch (erro) {
       mostrarMensagem(erro.message, true);
@@ -1080,6 +1082,10 @@ as condições legais aplicáveis.
 
   // MONTAGEM DA INTERFACE
 
+  window.addEventListener('hashchange',()=>{
+    if(pagina==='aluno.html'&&location.hash==='#fotografica'&&aluno)renderizar();
+  });
+
   function renderizar() {
     atualizarAvisoSolicitacao();
     if (pagina === "aluno.html") {
@@ -1143,7 +1149,7 @@ as condições legais aplicáveis.
       pagina !== "perfil-aluno.html" &&
       (
         status !== "autorizada" ||
-        exibirTermos
+        exibirTermos || window.wandOrigemNotificacaoAluno?.("fotografica","autorizacao_foto")
       )
     ) {
       criarTermos(container);
