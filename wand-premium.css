@@ -927,3 +927,37 @@ body.wand-perfil-coach main :is(.wand-hist-item, .wce-chart-card, .wce-metric) {
     color: #235c33 !important;
   }
 }
+
+/* Controles compartilhados nas telas administrativas em reteste. */
+body.wand-painel:is(:has(.wc-notificacoes-filtros, #wandSessaoDedicada:not([hidden])), .wand-ajuste-notificado) main :is([data-wand-back], [data-wand-theme-toggle]):not([hidden], .hidden) {
+  min-height: 44px;
+  border: 1px solid #a8abb2 !important;
+  border-radius: 12px !important;
+  background: linear-gradient(145deg,#37383b,#222326 48%,#151618) !important;
+  box-shadow: inset 0 1px #ffffff70, 0 4px 10px #0007 !important;
+  color: #f6f3ed !important;
+}
+#wandSessaoDedicada .wand-hist-item > header {
+  background: var(--wand-route-surface) !important;
+  color: inherit;
+  border-color: var(--wand-route-edge);
+  text-align: start;
+}
+.wand-sessao-indicadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,9rem),1fr));
+  gap: .5rem;
+  margin: .85rem 0 0;
+}
+.wand-sessao-indicadores .metric { padding: .6rem .75rem; min-height: auto; }
+.wand-sessao-indicadores dd { margin: .3rem 0 0; color: #f3cd72; font-weight: 700; }
+html[data-wand-light] body.wand-painel:is(:has(.wc-notificacoes-filtros, #wandSessaoDedicada:not([hidden])), .wand-ajuste-notificado) main :is([data-wand-back], [data-wand-theme-toggle]):not([hidden], .hidden) {
+  background: var(--wand-light-surface) !important;
+  color: var(--wand-light-gold) !important;
+  border-color: var(--wand-light-silver) !important;
+  box-shadow: var(--wand-light-shadow) !important;
+}
+html[data-wand-light] .wand-sessao-indicadores dd { color: var(--wand-light-gold); }
+
+.wand-ajuste-notificado #painel-acompanhamento > details:not(:first-of-type),
+.wand-ajuste-notificado #waNotificacoes { display: none; }

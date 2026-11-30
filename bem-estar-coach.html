@@ -24,6 +24,7 @@ const isFemale=a=>['feminino','f','mulher'].includes(norm(a.sexo));
 const category=a=>{const m=norm(a.modalidade);if(m.includes('semi'))return 'semipresencial';if(m.includes('pacote')||m.includes('avulsa'))return 'pacote';if(m.includes('online')||m.includes('on line'))return 'online';if(m.includes('presencial'))return 'presencial';return 'outros'};
 const make=(tag,txt,parent=content,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;parent.append(e);return e};
 document.querySelectorAll('[data-wc-dock]').forEach(b=>b.onclick=()=>{const k=b.dataset.wcDock;location.href='admin.html'+(k==='home'||k==='menu'?'': '#wc/'+(k==='evolucoes'?'evolucao':k))});
+const origemNotificacoes=/^#wc\/(?:comunicacao\/)?notificacoes(?:\/(?:pendencias|historico))?$/.test(origin);
 const back=()=>location.href='admin.html'+(origin.startsWith('#wc/')?origin:'#wc/bemestar');
 function saveRoute(values){const u=new URL(location.href);for(const [k,v] of Object.entries(values)){if(v==null)u.searchParams.delete(k);else u.searchParams.set(k,String(v))}history.replaceState(null,'',u)}
 function listing(){saveRoute({aluno:null,secao:null,mes:null,dia:null});content.replaceChildren();$('title').textContent=(labels[mode]||labels.aluno)[0];$('description').textContent=(labels[mode]||labels.aluno)[1];$('back').textContent='← Voltar ao Bem-estar';$('back').onclick=back;const search=make('input');search.placeholder='Buscar aluno pelo nome';search.setAttribute('aria-label','Buscar aluno');const select=make('button',undefined,content,'filter');select.type='button';const choices=make('div',undefined,content,'choices');const rows=make('div');const names={todos:'Todos',presencial:'Presencial',online:'Online',semipresencial:'Semipresencial',pacote:'Pacote de aulas',outros:'Outras modalidades'};let chosen='todos',expanded=false;
@@ -32,7 +33,7 @@ rows.replaceChildren();const term=norm(search.value);const matches=students.filt
 async function detail(a,restore=false){
  if(!restore)saveRoute({aluno:a.id,secao:null,mes:null,dia:null});
  if(mode==='feminina'&&!isFemale(a)){listing();return}
- content.replaceChildren();$('title').textContent=a.nome_completo||'Aluno';$('description').textContent=(labels[mode]||labels.aluno)[0];$('back').textContent='← Voltar à lista de alunos';$('back').onclick=listing;
+ content.replaceChildren();$('title').textContent=a.nome_completo||'Aluno';$('description').textContent=(labels[mode]||labels.aluno)[0];$('back').textContent=origemNotificacoes?'Voltar às notificações':'← Voltar à lista de alunos';$('back').onclick=origemNotificacoes?back:listing;
  const box=make('div',undefined,content,'panel wand-panel-surface');if(mode!=='feminina')make('h2',(labels[mode]||labels.aluno)[0],box);
  const status=make('p','Consultando registros autorizados…',box);
  try{

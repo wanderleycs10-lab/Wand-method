@@ -50,3 +50,21 @@ test('Tema global e filtros do relatório têm controles identificáveis no perf
   assert.match(perfil, /label\.htmlFor=id;sel\.id=id/);
   assert.match(perfil, /Desempenho de treinos do aluno/);
 });
+
+test('Sessão dedicada conserva precisão e mostra unidades no padrão brasileiro', () => {
+  const codigo = perfil.slice(
+    perfil.indexOf('const cargaSessao ='),
+    perfil.indexOf('const sessaoSolicitada=')
+  );
+  const resultado = runInNewContext(codigo + `
+    [formatarCargaSessao(18.5), formatarCargaSessao(0), formatarCargaSessao(null),
+      totalSessao(1, 'série concluída', 'séries concluídas'),
+      totalSessao(0, 'série concluída', 'séries concluídas')]`);
+  assert.deepEqual(Array.from(resultado), ['18,5 kg', '0 kg', '—', '1 série concluída', '0 séries concluídas']);
+});
+
+test('Ícones usam o tipo de origem do aviso e os filtros mantêm o mesmo Voltar', () => {
+  assert.match(admin, /fotografia_concluida:'camera'/);
+  assert.match(admin, /resgate:'legacy'/);
+  assert.match(admin, /wcBackTop'\)\.textContent=daComunicacao\?'Voltar à Comunicação':'Voltar ao painel'/);
+});
