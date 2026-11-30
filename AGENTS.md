@@ -5,6 +5,8 @@ Aplicativo PWA em produção, repositório wanderleycs10-lab/Wand-method, domín
 
 Para trabalhar pelo celular, siga o [guia de desenvolvimento no Codex Cloud](docs/desenvolvimento-codex-cloud.md). Use Node.js 22 como no CI. Registre branch, testes e próximo passo antes de transferir uma tarefa. Preserve os protótipos de mídia em armazenamento privado separado e mantenha credenciais e dados de alunos fora do Git.
 
+Para homologação, siga a [metodologia automatizada em lotes](docs/desenvolvimento-codex-cloud.md#homologação-automatizada-em-lotes). Reaproveite evidências aprovadas e diferencie verificações reais, simuladas e decisões que exigem aprovação.
+
 ## Identidade e navegação
 Preto/dourado premium, modo escuro padrão, logo oficial sem quadrado de fundo. Use wand-premium.css e componentes existentes. Menus principais em cartões horizontais compactos, uma coluna, gradiente escuro 3D, borda dourada, ícone dourado contornado em quadrado à esquerda, título branco e subtítulo cinza, chevron dourado à direita. Subáreas com bordas prateadas e ícones dourados. Sem emojis. Ilha inferior fixa inclusive nas telas internas, ícones prateados e borda dourada; cada atalho retorna à raiz da funcionalidade. Abas ativas douradas, inativas prateadas. Botão voltar contextual prateado 3D, sem duplicação. Refresh mantém rota e subárea. Mostrar inicialmente cartões de acesso, não formulários extensos. Sair apenas no painel principal. Feedback próximo à ação, linguagem natural, confirmação definitiva em overlay global de sucesso; após concluir retornar ao destino contextual. Desktop e mobile devem funcionar. Notificações com sino sem caixa e badge quadrado claro, links para o contexto; card desktop fixo com aviso de overflow somente quando necessário.
 
