@@ -80,3 +80,11 @@ test('Menu do WandCoach separa solicitacao, analise, comparacao e documentos', (
   assert.match(painel, /if\(m==='solicitar'\)/);
   assert.match(painel, /if\(m==='autorizacoes'\)/);
 });
+
+test('Comparação ordena as datas e restaura os filtros válidos pela URL', () => {
+  assert.match(painel, /seletor\('Avaliação anterior',opcoes,params\.get\('anterior'\),datas\[1\]\[0\]\)/);
+  assert.match(painel, /seletor\('Avaliação recente',opcoes,params\.get\('recente'\),datas\[0\]\[0\]\)/);
+  assert.match(painel, /if\(anterior\.value>=recente\.value\)/);
+  assert.match(painel, /history\.replaceState\(null,'',url\)/);
+  assert.match(painel, /if\(!card\.isConnected\)return/);
+});

@@ -180,3 +180,36 @@ Base visual `8db55e4`. O HTML do painel principal e da ilha inferior foi compara
 Validação em homologação `kcusxtfvcwqdflszqjes`, com contas fictícias e sem operações de escrita. Node.js 22 com PGlite executou 55 testes. No Chromium, a matriz a 1280, 390 e 320 px, claro e escuro, verificou as centrais, os nove cartões, a presença da ilha e a alternância sem sair da rota. Os retestes de detalhe verificaram as quatro entradas de Evolução, os quatro destinos do Legacy, as origens de Contratos, a etapa de Anamnese e o retorno de Privacidade. O controle global foi operado em 16 páginas WandCoach. O aluno A abriu uma prescrição e uma sessão após recarregar. A outra conta recebeu a indicação de sessão indisponível ao abrir o mesmo endereço. A API também confirmou a separação dos perfis fictícios e de suas notificações.
 
 A abertura da Saúde Feminina para uma conta elegível foi simulada apenas na resposta de perfil do navegador. A ausência para a conta não elegível foi verificada em homologação. O diálogo global de confirmação foi verificado sem enviar formulário. Gravações de treino, alterações de senha, consentimentos, resgates e envio de respostas não foram repetidos nesta rodada. A aprovação visual permanece aberta.
+
+## Lote consolidado — centrais, comparação fotográfica e consentimento
+
+A rodada parte de `ac2d0e7`, que já contém a padronização das centrais do aluno e a validação de tema em 16 páginas do WandCoach. As evidências anteriores de interface, API autenticada e SQL foram reaproveitadas conforme a cobertura registrada neste relatório e no [inventário de homologação](inventario-homologacao.md). A suíte de regressão com Node.js 22 e PGlite passou 56 de 56. O painel principal aprovado, as centrais do aluno e a ilha inferior permanecem sem alterações nesta rodada.
+
+### Comparação fotográfica
+
+A primeira data disponível vinha preenchida em “Avaliação anterior” mesmo quando era a mais recente. A comparação agora começa com a anterior à esquerda e a recente à direita, identifica datas iguais ou invertidas, preserva as datas e a posição na URL e ignora respostas de imagens pertencentes a um filtro que já foi trocado. A mensagem de falha permanece junto à data correspondente. Os arquivos, as datas de origem e o enquadramento permanecem os mesmos.
+
+### Acesso após revogação — diagnóstico e proposta para aprovação
+
+A inspeção de catálogo em `kcusxtfvcwqdflszqjes` encontrou o mesmo predicado `pode_acessar_fotos` na leitura dos metadados das fotos, do consentimento e dos objetos privados. Seu código aceita o papel administrativo global ou o próprio aluno. O ramo administrativo não verifica vínculo com o aluno ou consentimento fotográfico atual. Isso explica o resultado anterior observado após a revogação. O bucket é privado, mas essa propriedade não substitui a validação de titularidade e consentimento das políticas. O parecer postural tem políticas próprias, com distinção entre titular, treinador autorizado e rascunho.
+
+Proposta de implementação após aprovação da regra:
+
+1. Separar a autorização de leitura de **estado do consentimento** da autorização de acesso às **imagens e aos seus metadados**. Manter o aluno titular e permitir que o WandCoach vinculado veja apenas o registro de consentimento necessário para confirmar revogação ou pendência.
+2. Exigir **vínculo autorizado e consentimento fotográfico vigente** para leitura administrativa de metadados e objetos e para operações fotográficas correspondentes. Usar a mesma regra de acesso em ambas as camadas, com permissões explícitas e funções privilegiadas restritas. Preservar o acesso próprio do aluno e os registros existentes, conforme a regra de retenção a aprovar.
+3. Definir o prazo aceitável para URLs assinadas já emitidas. A interface atualmente solicita validade de 300 segundos para a fotografia. A política proposta impediria novas assinaturas após a revogação, enquanto URLs emitidas antes da mudança de consentimento podem continuar válidas até expirar. Se o requisito for bloqueio imediato mesmo para links anteriores, será necessário avaliar entrega autenticada por requisição.
+4. Homologar a proposta com papéis fictícios, consentimento ativo, pendente e revogado, consultas de metadados, acesso ao Storage, relatórios publicados, rascunhos e fluxos de retenção. A migração deverá ser apresentada em etapa separada para aprovação.
+
+Esta rodada não aplicou políticas, esquema ou migrações. A regra de acesso após revogação é o bloqueio de segurança identificado para uma eventual publicação.
+
+### Consistência entre os perfis
+
+A leitura e a execução pertencem a papéis distintos no fluxo de prescrição, fotografia, avaliação física, parecer, notificações e contratos. O inventário foi cruzado com os resultados autenticados existentes de cada papel. O aluno vê seus treinos e pareceres publicados. O treinador prescreve, solicita fotos e medidas, valida avaliações e publica pareceres. Comparação e edição postural são recursos profissionais. Ficha, autorizações, envios, aceites e notificações do destinatário pertencem ao contexto do aluno.
+
+Os testes da rodada anterior de elegibilidade simulada da Saúde Feminina e confirmação visual do diálogo continuam classificados como simulações. Os avisos históricos sem referência exata continuam abrindo o destino contextual suportado. Envio real de e-mail e push, dispositivos físicos e as regressões remanescentes de WAND FORCE, cronômetro, duplicação, revisão de métodos e treinos assistidos seguem sem nova validação neste lote.
+
+### Evidências do lote e reteste
+
+O Chromium carregou duas datas reais do Storage de homologação na conta fictícia já preparada. Foram testadas as posições Frente, Lado e Costas, com duas imagens carregadas em cada seleção, a recarga dos filtros, os estados de datas iguais e invertidas e o retorno à central. A matriz passou em claro e escuro a 1280, 390 e 320 px. A outra conta fictícia, com uma data disponível, exibiu a orientação para aguardar um segundo registro. O ensaio usou consultas e URLs temporárias de leitura. Nenhum dado ou arquivo foi gravado.
+
+A galeria PDF consolida as capturas de rodadas anteriores e da comparação atual, com identificação da funcionalidade, do tema e do dispositivo. Para reproduzir o lote no Windows, na pasta de homologação execute `git fetch origin dev/design-system-global`, `git switch --detach FETCH_HEAD` e, com as variáveis de homologação configuradas, `py -3 scripts/homologacao-local.py`. Acesse a comparação usando a conta fictícia que tem duas datas. A aprovação visual pode ser feita em uma única revisão da galeria. A decisão de segurança sobre revogação, vínculos e validade de URLs é separada dessa aprovação.
