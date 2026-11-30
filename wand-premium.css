@@ -13,7 +13,7 @@ h1,h2,h3,.gold{color:#f2c65b}
 /* Somente ações explicitamente primárias recebem preenchimento dourado.
    Botões de navegação internos preservam fundo escuro e contraste. */
 button.primary,.btn.primary,.button.primary,.botao-link.primary,.btn:not(.secondary),a.button:not(.secondary),a.botao-link:not(.secundario){background:linear-gradient(120deg,#a97114,#e6af38 22%,#ffe6a0 48%,#e2ac33 80%,#ae7412);border:1px solid #ffe19a;border-radius:12px;color:#1b1307;box-shadow:inset 0 2px #fff9e5bb,inset 0 -3px 6px #92620c77,0 6px 14px #0008,0 0 15px #c99a3040;text-shadow:0 1px #fff1c47a}
-button:not(.primary):not(.nav-tile):not(.wc-tile):not(.danger):not(.perigo):not(.remover):not(.wand-excluir):not(.eye):not(:where(.wand-primary-row,.wc-row,[data-wand-back],[data-wand-route-card])),.wb-choice,.wb-icon-choice,.wand-overview-item button{background:linear-gradient(145deg,#302e2a,#181818 52%,#20190e)!important;border:1px solid #a5a9b1!important;color:#f5f1e8!important;text-shadow:none!important;box-shadow:inset 0 1px #f6f7fa78,inset 0 -2px 5px #c39a2929,0 6px 13px #0008!important}
+button:not(.primary):not(.nav-tile):not(.wc-tile):not(.danger):not(.perigo):not(.remover):not(.wand-excluir):not(.eye):not(:where(.wand-primary-row,.wc-row,[data-wand-back],[data-wand-route-card],.wand-appearance-auto button)),.wb-choice,.wb-icon-choice,.wand-overview-item button{background:linear-gradient(145deg,#302e2a,#181818 52%,#20190e)!important;border:1px solid #a5a9b1!important;color:#f5f1e8!important;text-shadow:none!important;box-shadow:inset 0 1px #f6f7fa78,inset 0 -2px 5px #c39a2929,0 6px 13px #0008!important}
 button:not(.primary) strong,button:not(.primary) small,button:not(.primary) .wand-overview-label,button:not(.primary) .wand-overview-note{color:#eee9de!important;text-shadow:none!important}
 button:not(.primary) .wand-overview-value{color:#f1c65d!important}
 .wb-choice strong,.wb-icon-choice strong{color:#f7e5bd!important}.wb-choice small,.wb-icon-choice small{color:#e3ded5!important}
@@ -486,6 +486,14 @@ body .wand-completion button.primary {
   min-height: 44px;
   margin: 0;
   padding: .5rem .9rem;
+}
+body[data-wand-level] .wand-appearance-auto button[data-wand-theme-toggle] {
+  border: 1px solid #a8abb2;
+  border-radius: 12px;
+  background: linear-gradient(145deg,#37383b,#222326 48%,#151618);
+  box-shadow: inset 0 1px #ffffff70,0 4px 10px #0007;
+  color: #f6f3ed;
+  cursor: pointer;
 }
 @media print {
   .wand-appearance { display: none; }

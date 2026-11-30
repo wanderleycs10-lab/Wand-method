@@ -210,9 +210,12 @@
       .button { width: 100%; text-align: center; }
     }
   </style>
-<link rel="stylesheet" href="./wand-premium.css?v=design-4">
-<style id="wand-voltar-premium">.wand-voltar,.back-btn,.actions a.button.secondary[href="admin.html"],.actions a.button.secondary[href="aluno.html"]{display:inline-flex!important;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:11px 17px!important;margin:10px 0 18px;text-decoration:none!important;color:#f4d28b!important;font-weight:650!important;font-size:14px!important;line-height:1.35;border:1px solid #a8adb5!important;border-radius:13px!important;background:linear-gradient(145deg,#3b3935 0%,#191919 55%,#292115 100%)!important;box-shadow:inset 0 2px 1px #ffffff69,inset 0 -3px 6px #bc933c40,0 6px 13px #000a!important;cursor:pointer;transition:transform .15s,filter .15s}.wand-voltar:hover,.back-btn:hover{filter:brightness(1.1);transform:translateY(-1px)}.wand-voltar:focus-visible,.back-btn:focus-visible{outline:2px solid #f4d28b;outline-offset:3px}@media(max-width:440px){.wand-voltar,.back-btn{font-size:13px!important}}@media print{.wand-voltar,.back-btn{display:none!important}}</style><link rel="stylesheet" href="./wand-navigation.css?v=1"></head>
-
+<link rel="stylesheet" href="./wand-premium.css?v=design-5">
+<style id="wand-voltar-premium">.wand-voltar,.back-btn,.actions a.button.secondary[href="admin.html"],.actions a.button.secondary[href="aluno.html"]{display:inline-flex!important;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:11px 17px!important;margin:10px 0 18px;text-decoration:none!important;color:#f4d28b!important;font-weight:650!important;font-size:14px!important;line-height:1.35;border:1px solid #a8adb5!important;border-radius:13px!important;background:linear-gradient(145deg,#3b3935 0%,#191919 55%,#292115 100%)!important;box-shadow:inset 0 2px 1px #ffffff69,inset 0 -3px 6px #bc933c40,0 6px 13px #000a!important;cursor:pointer;transition:transform .15s,filter .15s}.wand-voltar:hover,.back-btn:hover{filter:brightness(1.1);transform:translateY(-1px)}.wand-voltar:focus-visible,.back-btn:focus-visible{outline:2px solid #f4d28b;outline-offset:3px}@media(max-width:440px){.wand-voltar,.back-btn{font-size:13px!important}}@media print{.wand-voltar,.back-btn{display:none!important}}</style><link rel="stylesheet" href="./wand-navigation.css?v=1">
+<style>
+#anamneseEtapas[hidden]{display:none!important}
+html[data-wand-light] #conteudo :is(#nome_aluno,#status_anamnese,#estado_triagem,#estado_anamnese){color:#3c3426!important}
+</style></head>
 <body data-wand-level="1">
   <header>
 <img class="wand-brand-completa" src="wand-logo-completa-oficial.png" alt="WAND METHOD — Personal Training &amp; Consultoria Fitness">
@@ -228,11 +231,11 @@
 
     <div id="conteudo">
       <div class="actions" style="margin:0 0 18px">
-        <a class="button secondary" href="aluno.html" data-wand-back>Voltar ao painel</a>
+        <a id="anamneseVoltar" class="button secondary" href="aluno.html" data-wand-back>Voltar ao painel</a>
       </div>
 
-      <section class="card">
-        <h2>Avaliação inicial</h2>
+      <section class="card" id="anamneseIntroducao">
+        <h2 data-wand-heading>Avaliação inicial</h2>
         <p>
           Suas respostas ajudam seu treinador a
           planejar um acompanhamento individualizado.
@@ -241,8 +244,10 @@
         <p class="status" id="status_anamnese"></p>
       </section>
 
-      <details class="card" id="secao_triagem">
-        <summary>1. Triagem de saúde</summary>
+      <nav id="anamneseEtapas" class="wand-primary-menu" aria-label="Etapas da avaliação inicial"></nav>
+
+      <section class="card" id="secao_triagem" hidden>
+        <h2 data-wand-heading>Triagem de saúde</h2>
 
         <p class="small">
           Informe condições de saúde que possam
@@ -282,10 +287,10 @@
              role="status"
              aria-live="polite"></p>
         </form>
-      </details>
+      </section>
 
-      <details class="card" id="secao_anamnese">
-        <summary>2. Anamnese personalizada</summary>
+      <section class="card" id="secao_anamnese" hidden>
+        <h2 data-wand-heading>Anamnese personalizada</h2>
 
         <p class="small">
           Informe seus objetivos, histórico,
@@ -308,13 +313,7 @@
              role="status"
              aria-live="polite"></p>
         </form>
-      </details>
-
-      <div class="actions">
-        <a class="button secondary" href="aluno.html">
-          Voltar ao meu painel
-        </a>
-      </div>
+      </section>
     </div>
   </main>
 
@@ -1555,5 +1554,35 @@ body .wand-primary-row[aria-expanded="true"]{border-color:#ffe08a!important}
 .wand-dock button small{font-size:9px}
 
 .wand-dock button span svg{display:block;width:27px;height:27px;color:inherit}
-header .wand-brand-completa{width:min(80%,320px);height:auto}main{padding-bottom:125px!important}.wand-dock button{background:linear-gradient(145deg,#302e2a,#181818 52%,#20190e)!important;border:1px solid #a5a9b1!important;color:#e8e8e8!important;box-shadow:inset 0 1px #f6f7fa78,0 3px 8px #0009!important}.wand-dock button small{color:#eee!important}.wand-drawer[hidden]{display:none!important}.wand-drawer{max-height:65vh;overflow:auto}.wand-drawer .nav-tile{box-sizing:border-box}.wand-dock button span svg{width:27px;height:27px}</style><script>(()=>{const d=document.getElementById('wandDockDrawer'),m=document.getElementById('wandDockMenu');function toggle(v){d.hidden=!v;m.setAttribute('aria-expanded',String(v))}m.onclick=()=>toggle(d.hidden);document.getElementById('wandDockClose').onclick=()=>toggle(false);document.querySelector('[data-dock-home]').onclick=()=>location.href='aluno.html';document.querySelectorAll('.wand-dock [data-view],#wandDockDrawer [data-view]').forEach(b=>b.onclick=()=>location.href='aluno.html#'+b.dataset.view);d.querySelectorAll('.nav-tile').forEach(b=>b.classList.add('wand-primary-row'));})();</script><script src="./wand-navigation.js?v=design-3" data-profile="student"></script></body>
+header .wand-brand-completa{width:min(80%,320px);height:auto}main{padding-bottom:125px!important}.wand-dock button{background:linear-gradient(145deg,#302e2a,#181818 52%,#20190e)!important;border:1px solid #a5a9b1!important;color:#e8e8e8!important;box-shadow:inset 0 1px #f6f7fa78,0 3px 8px #0009!important}.wand-dock button small{color:#eee!important}.wand-drawer[hidden]{display:none!important}.wand-drawer{max-height:65vh;overflow:auto}.wand-drawer .nav-tile{box-sizing:border-box}.wand-dock button span svg{width:27px;height:27px}</style><script>(()=>{const d=document.getElementById('wandDockDrawer'),m=document.getElementById('wandDockMenu');function toggle(v){d.hidden=!v;m.setAttribute('aria-expanded',String(v))}m.onclick=()=>toggle(d.hidden);document.getElementById('wandDockClose').onclick=()=>toggle(false);document.querySelector('[data-dock-home]').onclick=()=>location.href='aluno.html';document.querySelectorAll('.wand-dock [data-view],#wandDockDrawer [data-view]').forEach(b=>b.onclick=()=>location.href='aluno.html#'+b.dataset.view);d.querySelectorAll('.nav-tile').forEach(b=>b.classList.add('wand-primary-row'));})();</script><script src="./wand-navigation.js?v=design-4" data-profile="student"></script>
+<script>
+(() => {
+  const etapas = document.getElementById('anamneseEtapas');
+  const voltar = document.getElementById('anamneseVoltar');
+  const inicio = new URLSearchParams(location.search).get('origem') === 'jornada' ? 'aluno.html#jornada' : 'aluno.html';
+  etapas.append(
+    window.wandCartaoRota(['Triagem de saúde', 'heart', '#triagem', 'Informe condições que exigem cuidados no exercício']),
+    window.wandCartaoRota(['Anamnese personalizada', 'clipboard', '#personalizada', 'Registre objetivos, histórico, rotina e preferências'])
+  );
+  function mostrarEtapa() {
+    const triagem = location.hash === '#triagem';
+    const personalizada = location.hash === '#personalizada';
+    const interna = triagem || personalizada;
+    document.body.dataset.wandLevel = interna ? '2' : '1';
+    document.getElementById('anamneseIntroducao').hidden = interna;
+    etapas.hidden = interna;
+    document.getElementById('secao_triagem').hidden = !triagem;
+    document.getElementById('secao_anamnese').hidden = !personalizada;
+    voltar.href = interna ? location.pathname + location.search : inicio;
+    voltar.textContent = interna ? 'Voltar à avaliação inicial' : inicio.endsWith('#jornada') ? 'Voltar à Minha jornada' : 'Voltar ao painel';
+  }
+  voltar.addEventListener('click', event => {
+    if (!['#triagem', '#personalizada'].includes(location.hash)) return;
+    event.preventDefault();
+    location.hash = '';
+  });
+  window.addEventListener('hashchange', mostrarEtapa);
+  mostrarEtapa();
+})();
+</script></body>
 </html>

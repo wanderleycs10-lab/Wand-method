@@ -83,3 +83,16 @@ test('O painel reúne o total mensal e usa apenas os dias prescritos para preenc
   assert.equal(elementos.get('wandMetricBarra').style.width, '20%');
   assert.doesNotMatch(aluno, /id="wandProgressoTitulo"/);
 });
+
+test('As centrais internas usam rotas próprias com cartões e controle de tema compartilhados', () => {
+  const anamnese = readFileSync('anamnese.html', 'utf8');
+  assert.match(aluno, /wandCartaoRota\(\['Histórico de treinos','history','#treinos\/historico'/);
+  assert.match(aluno, /wtHistorico\.find\(s=>String\(s\.id\)===wtRegistroSelecionado&&s\.finalizada_em\)/);
+  assert.match(aluno, /insigniasEmConquistas:true/);
+  assert.match(anamnese, /wandCartaoRota\(\['Triagem de saúde', 'heart', '#triagem'/);
+  assert.match(anamnese, /voltar\.href = interna \? location\.pathname \+ location\.search : inicio/);
+  assert.equal([...anamnese.matchAll(/data-wand-back>/g)].length, 1);
+  assert.match(menu, /if \(!themeToggle && document\.body\.hasAttribute\('data-wand-level'\)\)/);
+  assert.match(menu, /\['Meus contratos', 'contract'/);
+  assert.match(menu, /\['Minha jornada', 'journey'/);
+});

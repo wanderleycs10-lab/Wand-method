@@ -166,3 +166,17 @@ O reteste direcionado usa a conta fictícia Aluno B QA. A comparação do contad
 ### Acabamento final dos indicadores do aluno
 
 Os títulos em negrito passaram a ter os ícones à esquerda. O contador fica oculto quando não há avisos não lidos, inclusive após ler o último. O cartão Treinos no mês reúne a contagem do histórico e a barra. A meta exibida corresponde às ocorrências, no mês civil, dos dias configurados no programa ativo mais recente. Quando o programa não define dias, o cartão informa a ausência de meta e a barra permanece neutra. O cálculo de recompensas do WAND LEGACY fica independente dessa apresentação.
+
+## Centrais internas do aluno e alternância de tema
+
+Base visual `8db55e4`. O HTML do painel principal e da ilha inferior foi comparado com a base e permanece idêntico. A estrutura dos nove cartões do menu foi preservada. Meus contratos usa o ícone de documento e Minha jornada usa o de percurso, distintos de Minha Ficha e Avaliação Física. O retorno de Contratos respeita a entrada pelo menu ou pela ficha.
+
+- **Treinos.** Cartões dourados para prescrições e histórico. Lista, prescrição e sessão usam rotas próprias. O retorno é único e sobe para a lista de origem. A sessão usa apenas registros do histórico já consultado para o aluno autenticado. As operações de execução permanecem existentes.
+- **WAND LEGACY.** A central mantém a logo, o nível atual, XP, WAND ENERGY e a barra. Conquistas reúne as insígnias. Recompensas, missões e histórico têm destinos próprios. As funções de cálculo, resgate e atualização de missão conservam os mesmos dados e permissões.
+- **Evolução, Bem-estar e Minha Ficha.** A estrutura dos cartões existentes foi mantida. A ficha separa a central da seção selecionada. Privacidade recupera a seção após recarga e retorna ao gerenciamento da conta. Bem-estar mantém a regra atual de elegibilidade.
+- **Anamnese.** Triagem e anamnese personalizada são telas separadas, com cartões oficiais, um Voltar contextual e reconhecimento da entrada pela Minha jornada. A troca de tema e de etapa mantém os formulários no DOM. O fluxo de validação e gravação permanece existente.
+- **Tema global.** O componente compartilhado cria o botão nas páginas autenticadas que ainda não tinham controle. A preferência muda em memória e no armazenamento local sem recarregar o documento. As instâncias já presentes nos painéis foram reaproveitadas.
+
+Validação em homologação `kcusxtfvcwqdflszqjes`, com contas fictícias e sem operações de escrita. Node.js 22 com PGlite executou 55 testes. No Chromium, a matriz a 1280, 390 e 320 px, claro e escuro, verificou as centrais, os nove cartões, a presença da ilha e a alternância sem sair da rota. Os retestes de detalhe verificaram as quatro entradas de Evolução, os quatro destinos do Legacy, as origens de Contratos, a etapa de Anamnese e o retorno de Privacidade. O controle global foi operado em 16 páginas WandCoach. O aluno A abriu uma prescrição e uma sessão após recarregar. A outra conta recebeu a indicação de sessão indisponível ao abrir o mesmo endereço. A API também confirmou a separação dos perfis fictícios e de suas notificações.
+
+A abertura da Saúde Feminina para uma conta elegível foi simulada apenas na resposta de perfil do navegador. A ausência para a conta não elegível foi verificada em homologação. O diálogo global de confirmação foi verificado sem enviar formulário. Gravações de treino, alterações de senha, consentimentos, resgates e envio de respostas não foram repetidos nesta rodada. A aprovação visual permanece aberta.

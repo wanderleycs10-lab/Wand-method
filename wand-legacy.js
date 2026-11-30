@@ -97,7 +97,7 @@ function badgeIcon(document, code) {
   return icon;
 }
 
-export function renderLegacy(container, summary) {
+export function renderLegacy(container, summary, { insigniasEmConquistas = false } = {}) {
   const document = container.ownerDocument;
   container.classList.add('wand-legacy-summary');
   const shield = document.createElement('img');
@@ -142,7 +142,9 @@ export function renderLegacy(container, summary) {
   row.append(legacyLevelCard(document, progress.current, 'Nível atual'));
   levelsList.append(row);
   levels.append(levelsHeading, levelsList);
-  container.replaceChildren(shield, level, balances, label, bar, heading, badges.childElementCount ? badges : empty, levels);
+  const insignias = [heading, badges.childElementCount ? badges : empty];
+  if (insigniasEmConquistas) levels.append(...insignias);
+  container.replaceChildren(shield, level, balances, label, bar, ...(insigniasEmConquistas ? [] : insignias), levels);
   return progress;
 }
 

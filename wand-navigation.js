@@ -2,7 +2,21 @@
   const role = document.currentScript?.dataset.profile;
   if (!['coach', 'student'].includes(role)) return;
 
-  const themeToggle = document.querySelector('[data-wand-theme-toggle]');
+  let themeToggle = document.querySelector('[data-wand-theme-toggle]');
+  if (!themeToggle && document.body.hasAttribute('data-wand-level')) {
+    const placement = document.querySelector('main') || document.querySelector('header');
+    if (placement) {
+      const controls = document.createElement('div');
+      controls.className = 'wand-appearance wand-appearance-auto';
+      themeToggle = document.createElement('button');
+      themeToggle.type = 'button';
+      themeToggle.className = 'secondary';
+      themeToggle.setAttribute('data-wand-theme-toggle', '');
+      controls.append(themeToggle);
+      if (placement.matches('header')) placement.after(controls);
+      else placement.prepend(controls);
+    }
+  }
   const themeKey = 'wand-appearance';
   function applyTheme(light) {
     document.documentElement.toggleAttribute('data-wand-light', light);
@@ -74,6 +88,9 @@
     evolution: '<path d="M4 20v-5m5 5v-7m5 7v-9m5 9v-13M3 11l6-5 4 3 7-7m-5 0h5v5"/>',
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
     book: '<path d="M4 4h16v16H4zM8 4v16m3-12h6m-6 4h6"/>',
+    contract: '<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7m-7 3h7m-7 3h4"/>',
+    history: '<path d="M3 12a9 9 0 1 1 2 6m-2-1v-5h5m4-4v5l3 2"/>',
+    journey: '<path d="M5 21V3m0 1h13l-3 4 3 4H5"/>',
     clipboard: '<rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 12h6m-6 4h6"/>',
     activity: '<path d="M2 12h4l3-7 5 15 3-8h5"/>',
     camera: '<path d="M3 7h5l2-3h4l2 3h5v13H3z"/><circle cx="12" cy="13" r="3"/>',
@@ -109,8 +126,8 @@
     ['Avaliação Fotográfica', 'camera', route('fotografica'), 'Frente, perfil e costas'],
     ['WAND LEGACY', 'legacy', route('coins'), 'Conquistas e recompensas'],
     ['Meu Treinador', 'message', route('treinador'), 'Contato e suporte'],
-    ['Meus contratos', 'book', 'contratos-aluno.html', 'Contratos e aceites'],
-    ['Minha jornada', 'activity', route('jornada'), 'Acompanhamento inicial'],
+    ['Meus contratos', 'contract', 'contratos-aluno.html?origem=menu', 'Contratos e aceites'],
+    ['Minha jornada', 'journey', route('jornada'), 'Acompanhamento inicial'],
   ];
   const notices = ['Notificações', 'bell', route('notificacoes'), coach ? 'Avisos, pendências e histórico' : 'Avisos e solicitações'];
 
@@ -139,6 +156,19 @@
     link.append(figura, title, detail);
     return link;
   }
+
+  if (!coach) window.wandCartaoRota = item => {
+    const card = tile(item, true);
+    const glyph = card.querySelector('svg');
+    glyph.setAttribute('width', '24');
+    glyph.setAttribute('height', '24');
+    glyph.setAttribute('fill', 'none');
+    glyph.setAttribute('stroke', 'currentColor');
+    glyph.setAttribute('stroke-width', '1.8');
+    glyph.setAttribute('stroke-linecap', 'round');
+    glyph.setAttribute('stroke-linejoin', 'round');
+    return card;
+  };
 
   if (document.currentScript.dataset.root === 'true') {
     const dock = document.querySelector('.wand-dock');
@@ -226,8 +256,7 @@
       const title = document.createElement('span');
       title.className = 'nav-name';
       title.append(...button.childNodes);
-      const detail = document.createElement(rootAluno ? 'span' : 'small');
-    if (rootAluno) detail.className='nav-desc';
+      const detail = document.createElement('small');
       detail.className = 'nav-desc';
       detail.textContent = description;
       button.classList.add('wand-primary-row');
