@@ -59,3 +59,29 @@ Evolução corporal agora abre uma tela própria com dois cartões. **Gráficos 
 A notificação confirma a leitura no Supabase antes de abrir o destino. O reteste com as três contas fictícias verificou o relatório único, a recarga, a persistência da leitura, o retorno às notificações, a redução do contador e a retirada do item lido. A suíte Node.js 22 com PGlite passou 41 de 41. Nenhuma migração foi necessária. As pendências da homologação anterior continuam registradas acima.
 
 No Chromium com sessões reais, os dois painéis e a navegação de Evolução Corporal passaram a 1280 e 390 px, em claro e escuro. Em cada combinação, os gráficos abriram separados dos pareceres e o fim do relatório ficou acima da ilha após rolar até o final. Pela URL direta, o aluno A recebeu a mensagem de indisponibilidade para um parecer do aluno B. A verificação de 390 px usou emulação, e o reteste visual manual no aparelho e no Windows continua pendente.
+
+## Etapa 1 da revisão visual do WandCoach
+
+- A central de notificações usa cartões horizontais compactos, com ícone por categoria, título, aluno, horário quando disponível, estado pendente e ações separadas. O botão Marcar como lida tem rótulo acessível, tooltip e foco visível. Ele atualiza a lista e solicita nova contagem do painel. Nas atividades que exigem revisão, a ação permanece distinta da leitura.
+- O aviso de treino concluído vinha da tabela de avisos do Legacy e abria o Legacy. Agora usa o ID da sessão para abrir o histórico do aluno e mantém a sessão aberta após a recarga. O aviso de treino interrompido aproveita a referência da sessão disponível. A notificação fotográfica usa a solicitação original para abrir os registros enviados durante o pedido. O módulo não tem uma chave estrangeira por foto. O recorte usa os horários de abertura e conclusão e preserva as políticas existentes.
+- A migração `20261130150759_wand_coach_notificacoes_compactas.sql` foi aplicada somente a `kcusxtfvcwqdflszqjes`. A nova consulta exige papel administrativo e retorna apenas avisos do destinatário autenticado. Ela não muda a RPC usada pelo aluno. Para avisos antigos de treino, usa o horário de finalização da sessão. Há sete avisos antigos sem data ou sessão na base isolada e eles continuam sem data. Não foram encontrados avisos fotográficos duplicados pelo par destinatário/solicitação, nem avisos de treino duplicados por sessão no conjunto recebido no ensaio.
+- O menu Áreas do WandCoach adapta as superfícies ao tema, mantém o cabeçalho e o botão Fechar fora da região rolável, bloqueia a rolagem do painel quando aberto e devolve o foco no Escape. O menu Comunicação usa ícones distintos para WhatsApp, mensagens e notificações. A ilha mantém seus estilos, formato e ordem.
+- A suíte Node.js 22 com PGlite passou 41 de 41. No Chromium com conta real de homologação, painel, menu e notificações passaram em claro e escuro a 1280 e 390 px. O ensaio confirmou a sessão do treino, permanência após recarga, marcação por controle independente e persistência. Pela API, as contas de aluno não receberam resultados da consulta do coach.
+
+**Escopo pendente:** validar os destinos de eventos sem amostras testadas e os casos em que a origem não fornece um ID específico, incluindo histórico exato de alterações cadastrais, check-ins e resgates. Confirmar manualmente a apresentação em desktop e em aparelho móvel. As regras e pendências da rodada de homologação anterior permanecem registradas. O CSS compartilhado ganhou regras específicas para o componente compacto e para o menu do WandCoach. A visão do aluno não recebeu alterações nesta etapa.
+
+### Atualizar no Windows
+
+Na cópia usada para homologação, encerre o servidor anterior com Ctrl+C e execute:
+
+```powershell
+git fetch origin dev/design-system-global
+git switch --detach FETCH_HEAD
+$env:WAND_STAGING_REF = 'kcusxtfvcwqdflszqjes'
+$env:WAND_STAGING_PUBLIC_KEY = Read-Host 'Chave publicável do projeto de homologação'
+py -3 scripts/homologacao-local.py
+```
+
+Abra `http://127.0.0.1:4180/login.html` e entre como WandCoach fictício. Confira o menu em ambos os temas, role a lista de avisos até o final, abra uma notificação de treino e verifique a sessão após recarregar. Volte e use o ícone de leitura em outro aviso para confirmar que apenas o item e o contador mudam.
+
+A matriz de navegação abriu as 11 centrais a 1280 e 390 px, nos dois temas. Conferiu o botão Voltar, a ausência de rolagem horizontal e, na lista de avisos, o acesso ao controle final acima da ilha. Comunicação → Notificações manteve a rota após recarga e voltou à central de Comunicação. O aviso fotográfico de B abriu as três imagens da solicitação e voltou à central de notificações.

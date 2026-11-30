@@ -165,6 +165,22 @@ if(m==='autorizacoes'){
 }
 }
 
-async function init(){try{const {data:{user}}=await db.auth.getUser();if(!user)throw Error('Entre no WandCoach.');const {data:p,error:pe}=await db.from('profiles').select('role').eq('id',user.id).single();if(pe||p?.role!=='admin')throw Error('Acesso exclusivo do treinador.');if(!Number.isSafeInteger(id)||id<1)throw Error('Aluno inválido.');const {data:a,error}=await db.from('alunos').select('nome_completo').eq('id',id).single();if(error)throw error;name=a.nome_completo;$('student').textContent=name;await load();render()}catch(e){notice('Não foi possível carregar: '+e.message,true)}}
+async function abrirSolicitacaoNotificada(solicitacao){
+ const {data,error}=await db.from('wand_solicitacoes_fotograficas')
+  .select('criada_em,concluida_em').eq('id',solicitacao).eq('aluno_id',id)
+  .eq('status','concluida').maybeSingle();
+ root.replaceChildren();
+ $('title').textContent='Fotografias recebidas';
+ back(voltarOrigem);
+ if(error||!data?.concluida_em){notice('Não foi possível localizar esta solicitação fotográfica.',true);return;}
+ const inicio=Date.parse(data.criada_em),fim=Date.parse(data.concluida_em);
+ const registros=photos.filter(f=>{
+  const envio=Date.parse(f.criado_em);
+  return envio>=inicio && envio<=fim;
+ });
+ if(!registros.length){notice('As fotografias desta solicitação estão indisponíveis.',true);return;}
+ await gallery(root,registros);
+}
+async function init(){try{const {data:{user}}=await db.auth.getUser();if(!user)throw Error('Entre no WandCoach.');const {data:p,error:pe}=await db.from('profiles').select('role').eq('id',user.id).single();if(pe||p?.role!=='admin')throw Error('Acesso exclusivo do treinador.');if(!Number.isSafeInteger(id)||id<1)throw Error('Aluno inválido.');const {data:a,error}=await db.from('alunos').select('nome_completo').eq('id',id).single();if(error)throw error;name=a.nome_completo;$('student').textContent=name;await load();const solicitacao=qs.get('solicitacao');if(mode==='consultar'&&solicitacao)await abrirSolicitacaoNotificada(solicitacao);else render()}catch(e){notice('Não foi possível carregar: '+e.message,true)}}
 window.onpopstate=()=>render(new URLSearchParams(location.search).get('modo')||'fotos');init();
 </script><script>function wandAvisoFotografico(titulo,mensagem){return new Promise(resolve=>{const d=document.createElement('dialog');d.setAttribute('aria-label',titulo);d.style.cssText='position:fixed;margin:auto;width:min(90vw,420px);max-height:90vh;box-sizing:border-box;border:1px solid #b8bcc4;border-radius:20px;background:#191919;color:#fff;padding:28px;text-align:center;box-shadow:0 0 0 100vmax #000b;z-index:2147483647;font-family:inherit';const ic=document.createElement('div');ic.setAttribute('aria-hidden','true');ic.style.cssText='width:58px;height:58px;margin:0 auto 14px;border:2px solid #e8c674;border-radius:50%;display:grid;place-items:center;color:#e8c674;font-size:30px;box-shadow:0 0 15px #d4af3740';ic.textContent='!';const h=document.createElement('h2');h.textContent=titulo;h.style.cssText='color:#e8c674;font-size:24px;margin:8px 0 16px';const p=document.createElement('p');p.textContent=mensagem;p.style.cssText='color:#f3f3f3;line-height:1.55;margin:0 0 20px';const b=document.createElement('button');b.type='button';b.textContent='OK';b.style.cssText='display:block;width:100%!important;text-align:center!important;padding:14px!important;border:1px solid #f6d98e!important;border-radius:12px!important;background:linear-gradient(180deg,#fff0b0 0%,#e5bd58 35%,#b17d25 100%)!important;color:#171005!important;font-weight:700!important;font-size:16px!important;box-shadow:inset 0 2px 2px #fff9,inset 0 -3px 5px #70470c88,0 5px 12px #0009!important;cursor:pointer';d.append(ic,h,p,b);document.body.append(d);d.addEventListener('cancel',e=>e.preventDefault());b.onclick=()=>{d.close();d.remove();resolve()};d.showModal();b.focus()})}</script><script src="./wand-navigation.js?v=design-3" data-profile="coach"></script></body></html>

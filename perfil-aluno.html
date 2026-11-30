@@ -999,7 +999,7 @@ function configurarMenuPerfil(){
     if(orientacao)orientacao.classList.toggle('hidden',Boolean(atual));
   }
   const voltar=$('voltarSecoesPerfil');
-  if(voltar)voltar.addEventListener('click',()=>{if(veioDoPerfil||abaRetorno==='treinos'||parametrosRetorno.has('historico_execucao')){location.href=urlPerfil();return;}if(abaRetorno==='evolucao'){location.href='admin.html#wc/evolucao';return;}if(modoAnamneseExclusiva){location.href='admin.html#wc/anamnese';return;}location.hash='';});
+  if(voltar)voltar.addEventListener('click',()=>{if(parametrosRetorno.get('origem')==='#wc/notificacoes'&&parametrosRetorno.has('historico_execucao')){location.href='admin.html#wc/notificacoes';return;}if(veioDoPerfil||abaRetorno==='treinos'||parametrosRetorno.has('historico_execucao')){location.href=urlPerfil();return;}if(abaRetorno==='evolucao'){location.href='admin.html#wc/evolucao';return;}if(modoAnamneseExclusiva){location.href='admin.html#wc/anamnese';return;}location.hash='';});
   botoes.forEach(b=>b.addEventListener('click',()=>{if(modoAnamneseExclusiva||modoAvaliacaoExclusiva)return;
     const destino=b.dataset.painel;
     if(destino==='anamnese'||destino==='treinos'){location.assign(urlPerfil()+'&aba='+destino+'&origem='+encodeURIComponent('#wc/'+destino)+'&voltar_perfil=1');return;}
@@ -1134,7 +1134,9 @@ const soHora=v=>{if(!v)return '—';const d=new Date(v);return Number.isNaN(d.ge
 function duracao(inicio,fim){if(!inicio||!fim)return null;const ms=new Date(fim)-new Date(inicio);if(!Number.isFinite(ms)||ms<0)return null;const min=Math.floor(ms/60000),h=Math.floor(min/60),m=min%60;const sec=Math.floor(ms/1000)%60;return h?`${h}h ${String(m).padStart(2,'0')}min ${String(sec).padStart(2,'0')}s`:`${min}min ${String(sec).padStart(2,'0')}s`;}
 function duracaoSeg(seg){if(seg===null||seg===undefined||!Number.isFinite(Number(seg)))return null;const min=Math.floor(Math.max(0,Number(seg))/60);const h=Math.floor(min/60);const sec=Math.floor(Math.max(0,Number(seg)))%60;return h?`${h}h ${String(min%60).padStart(2,'0')}min ${String(sec).padStart(2,'0')}s`:`${min}min ${String(sec).padStart(2,'0')}s`;}
 function nomeMetodo(serie){const bruto=String(serie.metodo||serie.configuracao_metodo?.grupo_metodo_nome||serie.configuracao_metodo?.tipo||'Tradicional');if(bruto==='series')return 'TRADICIONAL';if(bruto==='exercicios_vinculados')return 'MÉTODO COMBINADO';return bruto.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase()==='SUPERSERIE'?'SUPERSÉRIE':bruto.toUpperCase();}
+const sessaoSolicitada=new URLSearchParams(location.search).get('sessao_id');
 function desenharHistorico(s,estados={}){
+ if(sessaoSolicitada)s=s.filter(x=>String(x.id)===sessaoSolicitada);
  if(!Array.isArray(s)||!s.length){historicoOut.innerHTML='<p class="wbc-muted">Sem sessões registradas.</p>';return;}
  const lista=document.createElement('div');lista.className='wand-hist-list';
  for(const x of s.slice(0,30)){
@@ -1145,7 +1147,7 @@ function desenharHistorico(s,estados={}){
   const tempo=duracao(x.iniciada_em,x.finalizada_em);
   const durSeg=Number.isFinite(Number(x.duracao_sessao_segundos))&&x.duracao_sessao_segundos!=null?Number(x.duracao_sessao_segundos):(x.finalizada_em&&x.iniciada_em?(new Date(x.finalizada_em)-new Date(x.iniciada_em))/1000:null);
   const alerta=Boolean(x.finalizada_em&&durSeg!==null&&Number.isFinite(durSeg)&&durSeg>150*60);
-  const item=document.createElement('details');item.className='wand-hist-item';
+  const item=document.createElement('details');item.className='wand-hist-item';item.open=Boolean(sessaoSolicitada);
   const summary=document.createElement('summary');const info=document.createElement('div');info.style.minWidth='0';
   const nome=document.createElement('div');nome.className='wand-hist-name';nome.textContent=x.treino||'Treino';
   const meta=document.createElement('div');meta.className='wand-hist-date';meta.textContent=[soData(x.iniciada_em),tempo||(x.finalizada_em?'Duração indisponível':'Em andamento')].join(' · ');
@@ -1213,7 +1215,7 @@ obs.observe(section,{attributes:true,attributeFilter:['class']});
 document.getElementById('wbcRecarregar').addEventListener('click',carregarBemEstar);
 document.getElementById('wandHistoricoAtualizar').addEventListener('click',carregarHistorico);
 const histCard=document.getElementById('wandHistoricoCard');
-if(new URLSearchParams(location.search).get('historico_execucao')==='1' && performance.getEntriesByType('navigation')[0]?.type!=='reload'){
+if(new URLSearchParams(location.search).get('historico_execucao')==='1' ){
  const abrir=()=>{const treinos=document.querySelector('[data-painel="treinos"]');if(treinos&&!treinos.classList.contains('ativo'))treinos.click();histCard.hidden=false;carregarHistorico()};
  if(!document.getElementById('conteudo').classList.contains('hidden'))abrir();
  else {const o=new MutationObserver(()=>{if(!document.getElementById('conteudo').classList.contains('hidden')){o.disconnect();abrir()}});o.observe(document.getElementById('conteudo'),{attributes:true,attributeFilter:['class']})}
