@@ -11,3 +11,9 @@ Use somente o Supabase `kcusxtfvcwqdflszqjes`, um frontend privado de homologaç
 5. **Verificação.** Enviar uma proposta fictícia exclusivamente para a caixa de teste e comprovar recebimento, destino do link e confirmação por código. Inscrever o dispositivo dedicado e disparar um descanso fictício, conferindo consumo único da fila, aviso recebido e navegação para Treinos na origem de homologação. Desativar a inscrição após a rodada. Se os dados da etapa 1 ou 3 ainda estiverem pendentes, executar somente as verificações isoladas que não façam entregas externas.
 
 Nenhuma credencial de produção, destinatário de aluno real ou serviço pago é necessário. Plano gratuito e permissões dos provedores devem ser confirmados no provisionamento.
+
+## Preparação do esquema de push
+
+O [ensaio SQL](../scripts/preparar-push-homologacao.sql) prepara inscrição por titular e fila vinculada a uma sessão remota própria e aberta. O script encerra com `ROLLBACK` de propósito. Em homologação, o titular inseriu e leu uma inscrição fictícia. Outra conta ficou impedida de ler ou assumir a inscrição. O agendador e o remetente seguem desativados.
+
+Antes de habilitar transporte real, o remetente deve usar somente a inscrição do dispositivo de teste autorizado, validar os destinos em uma lista de provedores Web Push permitidos e rejeitar redirecionamentos e endereços privados ou locais. A fila deve ser consumida atomicamente, com tratamento de cancelamentos. A prévia padrão usa service worker desativado. A rodada de push precisa de uma variante exclusiva de homologação com o service worker ativo e chave pública VAPID de teste.
