@@ -1,5 +1,5 @@
-create function public.wand_duplicar_treino(
-  p_treino_id uuid, p_aluno_destino_id bigint, p_nome_novo text
+create or replace function public.wand_duplicar_treino(
+  p_treino_id uuid, p_aluno_destino_id bigint, p_nome_novo text default null
 )
 returns uuid
 language plpgsql security invoker set search_path = ''
@@ -10,9 +10,6 @@ begin
   if not exists (select 1 from public.profiles where id = (select auth.uid()) and role = 'admin') then
     raise exception 'Acesso exclusivo ao treinador';
   end if;
-  if nullif(btrim(p_nome_novo), '') is null then
-    raise exception 'Informe o nome do novo treino';
-  end if;
   if not exists (select 1 from public.alunos where id = p_aluno_destino_id) then
     raise exception 'Aluno de destino indisponível';
   end if;
@@ -20,7 +17,7 @@ begin
   with treino as (
     insert into public.wand_treinos
       (aluno_id, treinador_id, nome, objetivo, observacoes, status, validade_inicio, validade_fim)
-    select p_aluno_destino_id, t.treinador_id, btrim(p_nome_novo), t.objetivo, t.observacoes,
+    select p_aluno_destino_id, t.treinador_id, coalesce(nullif(btrim(p_nome_novo), ''), t.nome || ' (cópia)'), t.objetivo, t.observacoes,
            'rascunho', t.validade_inicio, t.validade_fim
     from public.wand_treinos t
     where t.id = p_treino_id and t.treinador_id = (select auth.uid())

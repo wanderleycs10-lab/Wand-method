@@ -53,3 +53,15 @@ test('WAND FORCE mantém o cálculo e rejeita estimativa após mudança nos dado
   assert.equal(ctx.estimativa, null);
   assert.equal(elementos.salvar.disabled, true);
 });
+
+test('Migrações de duplicação preservam a RPC existente e o nome opcional', () => {
+  for (const nome of ['20261130230300_wand_duplicar_treino.sql', '20261130230400_wand_duplicar_treino_rls.sql']) {
+    const sql = readFileSync('supabase/migrations/' + nome, 'utf8');
+    assert.match(sql, /create or replace function public\.wand_duplicar_treino\(/i);
+    assert.match(sql, /p_nome_novo text default null\s*\)\s*returns uuid/i);
+    assert.match(sql, /coalesce\(nullif\(btrim\(p_nome_novo\), ''\), t\.nome \|\| ' \(cópia\)'\)/);
+    assert.match(sql, /security invoker/i);
+    assert.match(sql, /grant execute on function public\.wand_duplicar_treino\(uuid,bigint,text\) to authenticated/);
+    assert.doesNotMatch(sql, /drop function/i);
+  }
+});
