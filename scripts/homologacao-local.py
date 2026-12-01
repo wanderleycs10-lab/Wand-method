@@ -46,13 +46,16 @@ def verify_hosted_auth(api, key):
         raise ValueError("Desabilite o login anônimo no Auth do projeto de homologação.")
 
 
-def content_security_policy(api):
+def content_security_policy(api, *, contract_delivery=False):
+    if contract_delivery and api != f"https://{STAGING_REF}.supabase.co":
+        raise ValueError("O ensaio de contratos exige o Supabase exclusivo de homologação.")
     if api == LOCAL_API:
         connections = f"{api} ws://127.0.0.1:54321"
     else:
-        # A interface usa login por senha, sem acesso a rotas de envio de e-mail
-        # do Auth ou a funções de envio. As restrições também são exigidas no servidor.
+        # As rotas de e-mail do Auth ficam bloqueadas em ambas as variantes.
         paths = ("auth/v1/token", "auth/v1/user", "auth/v1/logout", "rest/v1/", "storage/v1/")
+        if contract_delivery:
+            paths += ("functions/v1/wand-enviar-contrato",)
         connections = " ".join(f"{api}/{path}" for path in paths)
     return (
         "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "

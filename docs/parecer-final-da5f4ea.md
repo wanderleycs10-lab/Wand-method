@@ -24,3 +24,20 @@ Data de referência 1º de dezembro de 2026. O Cloudflare Pages confirmou a impl
 | **3. Não impeditivas** | Push de descanso pode ficar para uma etapa posterior se a versão for liberada sem prometer entrega em segundo plano. O cronômetro e as notificações internas têm cobertura própria. A ronda conjunta Cloudflare Access + login do aplicativo continua útil para aceite do endereço privado; a barreira HTTPS e o formulário de login foram comprovados em ensaios separados. |
 
 A rodada detectou lacunas de configuração e de transição. Nenhuma alteração de código, política, migração ou reimplantação foi realizada. O plano de corte e rollback continua no [roteiro de publicação](encerramento-homologacao.md#plano-de-publicação-e-rollback). [Abrir homologação](https://wand-method-homologacao.pages.dev/login.html)
+
+## Lote final dos impeditivos
+
+A migração `20261201084652_wand_bloquear_urls_assinadas_fotografias.sql` foi aplicada exclusivamente em `kcusxtfvcwqdflszqjes`. A regra restritiva de SELECT filtra a emissão individual, em lote e por transformação para `avaliacoes-fotograficas`, em conjunto com a proteção de titularidade, vínculo e consentimento já instalada. As demais operações e buckets conservam as permissões anteriores. A regra se aplica a papéis sujeitos a RLS. O código versionado não tem emissor privilegiado de URLs fotográficas. Credenciais que ignoram RLS continuam fora do cliente e devem permanecer fora de qualquer rotina de assinatura antes do corte oficial.
+
+| Cenário | Evidência em homologação |
+| --- | --- |
+| Download autenticado | Titular e treinador vinculado HTTP 200. Outro aluno rejeitado. |
+| Nova assinatura | Individual rejeitada. Resposta em lote sem URL emitida. A rota de assinatura de transformação testada devolveu 404, sem geração de URL. |
+| Revogação | Ensaio transacional passou. Titular teve acesso preservado, treinador perdeu acesso após revogação e o administrador sem vínculo foi bloqueado. O cenário foi revertido. |
+| Interface | Comparação carregou duas fotos via GET autenticado com `cache: no-store`. A análise postural carregou vista e miniaturas privadas. |
+| Envio e limpeza | Um JPEG sintético foi enviado pelo titular com solicitação válida e baixado com os mesmos bytes. O objeto e a solicitação de teste foram removidos pelo identificador exclusivo. |
+| URLs anteriores | Um link sintético de 90 segundos, emitido antes da barreira, ainda funcionou logo após o bloqueio. Depois do vencimento, o Storage rejeitou seu uso. O maior TTL identificado no cliente legado foi de uma hora. Para esse fluxo, adotar 09:49 UTC de 01/12/2026 como limite conservador em homologação, contado da primeira verificação da barreira. A rodada não testemunhou a passagem desse limite. Em produção, a contagem deverá ser feita a partir do próprio corte autorizado. |
+
+A entrega de contratos continua pendente. Os secrets de origem, destino permitido e remetente precisam estar preenchidos na função de homologação, com a chave Resend exclusiva e remetente já verificado. Depois da confirmação, validar a função com proposta fictícia e endereço controlado. Para o ensaio pela interface HTTPS, usar a variante privada gerada com `content_security_policy(api, contract_delivery=True)`, que permite na CSP somente o endpoint `/functions/v1/wand-enviar-contrato` do projeto isolado. A prévia visual atual restringe os endpoints de entrega. Após habilitar a variante, comprovar recebimento do link e do código, aceite, status e negativa para outro destinatário. Links e códigos ficam fora do chat e do Git. O push fica para uma etapa posterior.
+
+A barreira de novas assinaturas está homologada nos caminhos autenticados exercitados. A entrega real de contratos continua impeditiva. Nenhuma alteração foi aplicada à produção e nenhum deploy de frontend foi realizado neste lote.
