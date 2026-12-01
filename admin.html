@@ -225,11 +225,14 @@ header .wc-brand-wordmark span{font-weight:300;color:#f0e9db}
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import {LEGACY_LEVELS, legacyLevelCard, legacyProgress, loadLegacy, renderLegacy, renderLegacyRewards, renderLegacyMissions, renderLegacyHistory} from './wand-legacy.js?v=legacy-avisos-1';
-const supabase=createClient('https://kvxdnreipuahoaostlle.supabase.co','sb_publishable_8DJWlBHFrh_cULSe3icwJg_t9ZqTBjo');
+const supabaseUrl='https://kvxdnreipuahoaostlle.supabase.co';
+const supabaseKey='sb_publishable_8DJWlBHFrh_cULSe3icwJg_t9ZqTBjo';
+const supabase=createClient(supabaseUrl,supabaseKey);
 const status=document.getElementById('status'),painel=document.getElementById('painel');let alunosCarregados=[],pedidosCarregados=[];
 const $=id=>document.getElementById(id);
 
 const wcIcons={
+lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>',
 bell:'<path d="M4 17h16l-2-3V9a6 6 0 0 0-12 0v5zm6 3h4"/>',
 whatsapp:'<path d="M20 11.8a8 8 0 0 1-11.9 7L4 20l1.2-4A8 8 0 1 1 20 11.8Z"/><path d="M9 8c-.9 1.3.5 4.4 3.6 5.6 1.3.5 2.1-.1 2.4-1.1l-2-.9-.8.7a5 5 0 0 1-2.4-2.4l.6-.7-.8-1.4Z"/>',
 
@@ -261,6 +264,8 @@ const wcIcon=k=>'<span class="wc-icon" aria-hidden="true"><svg viewBox="0 0 24 2
 for(const holder of document.querySelectorAll('.wc-kpi-icon')){const k=holder.dataset.icon;holder.innerHTML='<svg viewBox="0 0 24 24">'+(wcIcons[k]||wcIcons.chart)+'</svg>'}
 
 const wcMenus={
+conta:{name:'Minha Conta',desc:'Identificação e segurança da conta',icon:'lock',items:[['Alterar senha','Atualizar a senha de acesso ao WandCoach','lock','conta-senha']]},
+
 treinos:{name:'Treinos',desc:'Prescrição e gestão',icon:'dumbbell',items:[['Prescrever Treino','Criar programas para alunos','clipboard','students'],['Gerenciar Treinos','Ativos, rascunhos e arquivados','book','gerenciar-treinos.html'],['Biblioteca de Exercícios','Consultar e cadastrar exercícios','dumbbell','biblioteca-exercicios.html'],['Modelos de Treino','Programas reutilizáveis','book','gerenciar-treinos.html'],['Iniciar Treino Assistido','Acompanhar sessão presencial','play','treino-presencial.html'],['Histórico de Treinos','Execuções e interrupções','history','students']]},
 contratos:{name:'Contratos',desc:'Propostas, aceites e pagamentos',icon:'book',items:[['Contrato por aluno','Propostas criadas e aguardando envio','users','contratos-admin.html?view=aluno&v=20261123b'],['Nova proposta','Criar um novo contrato','plus','contratos-admin.html?view=nova&v=20261123b'],['Todos os contratos','Somente contratos enviados por e-mail','book','contratos-admin.html?view=lista&v=20261123b']]},
 alunos:{name:'Meus Alunos',desc:'Cadastros e status',icon:'users',items:[['Solicitações de Cadastro','Interessados aguardando aprovação','plus','solicitacoes'],['Novos Alunos','Contratação e integração inicial','users','novos'],['Alunos Ativos','Alunos em acompanhamento','check','ativos'],['Alunos Inativos','Cadastros desativados','archive','inativos'],['Alunos Excluídos','Registros excluídos','trash','excluidos'],['Cadastrar Aluno','Novo cadastro','plus','cadastro-aluno.html']]},
@@ -933,7 +938,111 @@ async function wcDetalhePendenciaAnamnese(tipo){
   }
  }catch(e){console.error(e);area.textContent='Não foi possível consultar as avaliações pendentes.';}
 }
-function wcAction(item,parent,index,modalidade){const dest=item[3];if(dest==='notificacoes'){wcCentralNotificacoes(true);return}if(dest==='legacy-niveis'){wcLegacyNiveis();return}if(dest==='legacy-catalogo'||dest==='legacy-regras'){wcLegacyConfig(dest);return}if(dest==='pendencias-anamnese'){wcPendenciasAnamnese(parent,index);return}if(dest==='solicitacoes'){wcSolicitacoesCadastro(parent,index);return}if(dest==='novos'){wcNovosAlunos(parent,index);return}if(parent==='bemestar'){location.href='bem-estar-coach.html?modo='+['aluno','checkins','feminina','historico'][index]+'&origem='+encodeURIComponent(location.hash);return}if(dest==='students'){wcStudents(item[0],'ativos',parent,index,modalidade);return}if(dest==='fotografica-alunos'&&index>0){location.href='avaliacao-fotografica-central.html?modo='+['fotos','postural','comparar','autorizacoes'][index]+'&origem='+encodeURIComponent(location.hash);return}if(dest==='avaliacao-alunos'||dest==='fotografica-alunos'){wcStudents(item[0],'ativos',parent,index,modalidade);return}if(['ativos','inativos','excluidos','novos'].includes(dest)){wcStudents(item[0],dest,parent,index,modalidade);return}if(dest==='historico-notificacoes'){wcSetRoute([parent,'item',String(index)]);wcOpen('Histórico de Acompanhamentos','Alterações e solicitações anteriores');wcMostrarHistoricoAcompanhamentos();return}if(dest==='adaptacoes'){wcSetRoute([parent,'item',String(index)]);wcOpen('Solicitações de Adaptação','Aprovações e acompanhamento');wcLegacy.classList.add('wc-open');wcContent.append($('adaptacoes'));$('adaptacoes').style.display='block';return}window.location.href=dest}
+function wcPerfilConta() {
+ const card=criar('section','card');
+ card.append(criar('h3','','Conta WandCoach'));
+ const email=criar('p','muted','Consultando e-mail da conta…');
+ email.setAttribute('role','status');
+ card.append(email);
+ wcContent.prepend(card);
+ supabase.auth.getUser().then(({data,error})=>{
+  if(email.isConnected)email.textContent=error||!data?.user?.email?'E-mail indisponível.':data.user.email;
+ }).catch(()=>{if(email.isConnected)email.textContent='E-mail indisponível.'});
+}
+
+function wcAlterarSenha() {
+ wcSetRoute(['conta','item','0']);
+ wcOpen('Alterar senha','Confirme sua senha atual para proteger a conta.');
+ const form=criar('form','card');
+ const campos=[
+  ['senha-atual','Senha atual','current-password'],
+  ['senha-nova','Nova senha','new-password'],
+  ['senha-confirmacao','Confirme a nova senha','new-password']
+ ];
+ const inputs=campos.map(([id,titulo,autocomplete])=>{
+  const label=criar('label','',titulo);
+  label.htmlFor=id;
+  const input=criar('input');
+  input.id=id;
+  input.type='password';
+  input.autocomplete=autocomplete;
+  input.required=true;
+  form.append(label,input);
+  return input;
+ });
+ const [atual,nova,confirmacao]=inputs;
+ nova.minLength=8;
+ const dica=criar('p','muted','Use pelo menos 8 caracteres.');
+ dica.id='wc-senha-requisitos';
+ nova.setAttribute('aria-describedby',dica.id);
+ const feedback=criar('p','muted');
+ feedback.setAttribute('role','status');
+ const salvar=criar('button','primary','Salvar nova senha');
+ salvar.type='submit';
+ form.append(dica,feedback,salvar);
+ wcContent.append(form);
+
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(salvar.disabled)return;
+  const informarSenha=(mensagem,erro=true)=>{
+   feedback.className=erro?'error':'muted';
+   feedback.textContent=mensagem;
+  };
+  if(nova.value.length<8){informarSenha('Use pelo menos 8 caracteres na nova senha.');nova.focus();return;}
+  if(nova.value!==confirmacao.value){informarSenha('A confirmação precisa ser igual à nova senha.');confirmacao.focus();return;}
+  if(atual.value===nova.value){informarSenha('Escolha uma senha diferente da atual.');nova.focus();return;}
+
+  const senhaAtual=atual.value;
+  const senhaNova=nova.value;
+  form.reset();
+  salvar.disabled=true;
+  inputs.forEach(input=>{input.disabled=true;});
+  informarSenha('Atualizando sua senha…',false);
+  let verificacao;
+  let sessaoTemporaria=false;
+  let alterada=false;
+  try{
+   const {data,error}=await supabase.auth.getUser();
+   if(!form.isConnected)return;
+   if(error||!data?.user?.email){informarSenha('Sua sessão expirou. Entre novamente para alterar a senha.');return;}
+   verificacao=createClient(supabaseUrl,supabaseKey,{auth:{
+    storageKey:'wand-coach-verificacao-senha',persistSession:false,autoRefreshToken:false,detectSessionInUrl:false
+   }});
+   const acesso=await verificacao.auth.signInWithPassword({email:data.user.email,password:senhaAtual});
+   sessaoTemporaria=Boolean(acesso.data?.session);
+   if(!form.isConnected)return;
+   if(acesso.error?.code==='invalid_credentials'){informarSenha('A senha atual está incorreta.');return;}
+   if(acesso.error||!sessaoTemporaria||acesso.data?.user?.id!==data.user.id){
+    informarSenha('Não foi possível confirmar sua identidade. Tente novamente.');return;
+   }
+   const {error:falha}=await verificacao.auth.updateUser({password:senhaNova});
+   if(falha){
+    const mensagens={
+     weak_password:'A nova senha não atende aos requisitos de segurança. Escolha outra senha.',
+     same_password:'Escolha uma senha diferente da atual.',
+     reauthentication_needed:'Sua conta exige uma nova confirmação de segurança. Entre novamente e tente de novo.'
+    };
+    informarSenha(mensagens[falha.code]||'Não foi possível alterar a senha. Se o erro persistir, verifique o acesso antes de tentar novamente.');
+    return;
+   }
+   alterada=true;
+  }catch{
+   informarSenha('Não foi possível confirmar a alteração. Verifique sua conexão e tente entrar com a nova senha antes de repetir.');
+  }finally{
+   if(sessaoTemporaria)await verificacao.auth.signOut({scope:'local'}).catch(()=>{});
+   salvar.disabled=false;
+   inputs.forEach(input=>{input.disabled=false;});
+  }
+  if(alterada&&form.isConnected){
+   salvar.disabled=true;
+   await window.wandMostrarConclusao('Sua senha foi atualizada.',{fullscreen:true});
+   if(form.isConnected)wcMenu('conta');
+  }
+ });
+}
+
+function wcAction(item,parent,index,modalidade){const dest=item[3];if(dest==='conta-senha'){wcAlterarSenha();return}if(dest==='notificacoes'){wcCentralNotificacoes(true);return}if(dest==='legacy-niveis'){wcLegacyNiveis();return}if(dest==='legacy-catalogo'||dest==='legacy-regras'){wcLegacyConfig(dest);return}if(dest==='pendencias-anamnese'){wcPendenciasAnamnese(parent,index);return}if(dest==='solicitacoes'){wcSolicitacoesCadastro(parent,index);return}if(dest==='novos'){wcNovosAlunos(parent,index);return}if(parent==='bemestar'){location.href='bem-estar-coach.html?modo='+['aluno','checkins','feminina','historico'][index]+'&origem='+encodeURIComponent(location.hash);return}if(dest==='students'){wcStudents(item[0],'ativos',parent,index,modalidade);return}if(dest==='fotografica-alunos'&&index>0){location.href='avaliacao-fotografica-central.html?modo='+['fotos','postural','comparar','autorizacoes'][index]+'&origem='+encodeURIComponent(location.hash);return}if(dest==='avaliacao-alunos'||dest==='fotografica-alunos'){wcStudents(item[0],'ativos',parent,index,modalidade);return}if(['ativos','inativos','excluidos','novos'].includes(dest)){wcStudents(item[0],dest,parent,index,modalidade);return}if(dest==='historico-notificacoes'){wcSetRoute([parent,'item',String(index)]);wcOpen('Histórico de Acompanhamentos','Alterações e solicitações anteriores');wcMostrarHistoricoAcompanhamentos();return}if(dest==='adaptacoes'){wcSetRoute([parent,'item',String(index)]);wcOpen('Solicitações de Adaptação','Aprovações e acompanhamento');wcLegacy.classList.add('wc-open');wcContent.append($('adaptacoes'));$('adaptacoes').style.display='block';return}window.location.href=dest}
 async function wcCountSolicitacoes(badge){try{const {data,error}=await supabase.rpc('wand_coach_solicitacoes_cadastro');if(error)throw error;if(!badge.isConnected)return;badge.textContent=String((data||[]).filter(p=>!['recusada','aprovada'].includes(String(p.status||'').toLowerCase())).length)}catch(e){console.warn('Contagem de solicitações indisponível:',e);if(badge.isConnected)badge.textContent='—'}}
 async function wcCountNovos(badge){const base=wcFiltered('novos').length;try{const {data,error}=await supabase.rpc('wand_coach_solicitacoes_cadastro');if(error)throw error;if(badge.isConnected){const aprovadas=(data||[]).filter(p=>String(p.status||'').toLowerCase()==='aprovada');badge.textContent=String(base+aprovadas.filter(p=>!wcFiltered('novos').some(a=>wcMesmoInteressado(p,a))).length)}}catch(e){console.warn('Contagem de novos interessados indisponível:',e);if(badge.isConnected)badge.textContent=String(base)+'+'}}
 function wcRevisadas(){try{const x=JSON.parse(localStorage.getItem('wandcoach_notificacoes_revisadas')||'[]');return new Set(Array.isArray(x)?x:[])}catch{return new Set()}}
@@ -1200,7 +1309,7 @@ async function wcCentralNotificacoes(daComunicacao=false,filtro='nao_lidas'){
   if(posicao!==null){sessionStorage.removeItem(chave);requestAnimationFrame(()=>scrollTo(0,Number(posicao)));}
  }catch{}
 }
-function wcMenu(key){wcToggleDrawer(false);const m=wcMenus[key];if(!m)return;wcSetRoute([key]);wcOpen(m.name,m.desc);const list=document.createElement('div');list.className='wc-list wand-primary-menu';m.items.forEach((item,index)=>{const tipo=item[3],count=['solicitacoes','novos'].includes(tipo)?'…':['ativos','inativos','excluidos'].includes(tipo)?wcFiltered(tipo).length:undefined;const row=wcRow(item,()=>wcAction(item,key,index),count);list.append(row);if(tipo==='solicitacoes')wcCountSolicitacoes(row.querySelector('.wc-count'));if(tipo==='novos')wcCountNovos(row.querySelector('.wc-count'))});wcContent.append(list)}
+function wcMenu(key){wcToggleDrawer(false);const m=wcMenus[key];if(!m)return;wcSetRoute([key]);wcOpen(m.name,m.desc);const list=document.createElement('div');list.className='wc-list wand-primary-menu';m.items.forEach((item,index)=>{const tipo=item[3],count=['solicitacoes','novos'].includes(tipo)?'…':['ativos','inativos','excluidos'].includes(tipo)?wcFiltered(tipo).length:undefined;const row=wcRow(item,()=>wcAction(item,key,index),count);list.append(row);if(tipo==='solicitacoes')wcCountSolicitacoes(row.querySelector('.wc-count'));if(tipo==='novos')wcCountNovos(row.querySelector('.wc-count'))});wcContent.append(list);if(key==='conta')wcPerfilConta()}
 function wcRestore(){const hash=location.hash;if(!hash.startsWith(wcRoutePrefix)){document.body.dataset.wandLevel='0';wcInner.hidden=true;wcHome.hidden=false;return;}if(!hash.startsWith(wcRoutePrefix))return;const parts=hash.slice(wcRoutePrefix.length).split('/').map(decodeURIComponent);const [key,kind,value]=parts;if(key==='comunicacao'&&kind==='notificacoes'){wcCentralNotificacoes(true,value);return;}if(key==='notificacoes'){if(kind==='solicitacoes')wcSolicitacoesCadastro('notificacoes',0,value,parts[3]);else wcCentralNotificacoes(false,kind);return;}if(!wcMenus[key]){wcInner.hidden=true;wcHome.hidden=false;return;}wcRestoring=true;try{if(key==='coins'&&kind==='niveis'){wcLegacyNiveis(value);}else if(key==='coins'&&(kind==='legacy-catalogo'||kind==='legacy-regras')){wcLegacyConfig(kind);}else if(key==='coins'&&kind==='item'&&(value==='2'||value==='3')){if(value==='2')wcLegacyNiveis();else wcLegacyConfig('legacy-regras');}else if(key==='coins'&&kind==='conquistas'&&value){wcConquistasAluno(value,parts[3],undefined,parts[4],parts[5]);}else if(key==='anamnese'&&kind==='pendencias'){if(value==='pedidos'||value==='avaliacoes')wcDetalhePendenciaAnamnese(value);else wcPendenciasAnamnese();}else if(kind==='item'){const index=Number(value),item=wcMenus[key].items[index];if(item)wcAction(item,key,index,parts[3]);else wcMenu(key)}else if(kind==='students'){wcStudents('Selecionar Aluno',value||'ativos',key,null,parts[3])}else wcMenu(key)}finally{wcRestoring=false}}
 $('wcAtualizarNotificacoes').onclick=()=>wcCentralNotificacoes();
 let wcUltimaConsultaNotificacoes=0;

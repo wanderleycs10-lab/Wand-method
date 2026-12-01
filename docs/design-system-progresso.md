@@ -195,3 +195,10 @@ O aluno titular acessa os pareceres publicados na Evolução corporal. A políti
 ### Retorno consolidado da homologação manual
 
 O [relatório da rodada](retorno-homologacao-global.md) registra os defeitos confirmados, as correções do editor e dos avisos internos, os testes reais e a matriz pendente. A aprovação manual global continua aberta.
+
+### WandCoach — Minha Conta em homologação
+
+- O menu de áreas ganhou a central Minha Conta, com identificação pelo e-mail da sessão autenticada e acesso a Alterar senha. A central usa o nível 1 dourado e o formulário usa o nível 2 prateado, com retorno contextual e confirmação global de sucesso.
+- A atualização só é solicitada depois da confirmação da senha atual no Supabase Auth e da conferência do ID da mesma conta. O cliente auxiliar mantém a sessão apenas em memória e encerra somente essa sessão. Os campos são limpos ao iniciar o envio. Sem alterações de esquema, RLS ou dados de produção.
+- Regressões automatizadas cobrem entradas inválidas, falha de reautenticação, identidade divergente, rejeição do servidor e gravação bem-sucedida simulada. Chromium com Auth simulado em 1280, 390 e 320 px cobre os dois temas, navegação, recarga e retorno após sucesso. A troca efetiva de credencial ainda depende de um teste com conta descartável em homologação, independente das contas compartilhadas de QA.
+- A triagem de produção foi somente leitura. Os marcadores e as contas QA conhecidas retornaram zero candidatos a exclusão. Nenhum identificador pessoal foi incorporado ao repositório.
