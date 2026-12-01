@@ -38,6 +38,7 @@ function montarFormulario({ usuario = 'coach-qa', erroAcesso, erroGravacao } = {
     },
     wcSetRoute: partes => { assert.equal(partes.join('/'), 'conta/item/0'); },
     wcOpen: () => {},
+    wcIcon: () => '',
     wcContent: { append() {} },
     wcMenu: chave => { chamadas.push(['retornar', chave]); },
     window: { wandMostrarConclusao: async texto => { chamadas.push(['confirmar', texto]); } },
@@ -64,7 +65,7 @@ function montarFormulario({ usuario = 'coach-qa', erroAcesso, erroGravacao } = {
 }
 
 test('Minha Conta registra a rota no menu protegido e mantém o retorno contextual', () => {
-  assert.match(admin, /conta:\{name:'Minha Conta'.*'conta-senha'/);
+  assert.match(admin, /conta:\{name:'Minha Conta'[\s\S]*?'conta-senha'/);
   assert.match(admin, /dest==='conta-senha'\)\{wcAlterarSenha\(\);return\}/);
   assert.match(admin, /data\?\.role!=='admin'/);
   assert.match(admin, /partes\.length>1&&wcMenus\[partes\[0\]\].*wcMenu\(partes\[0\]\)/);
