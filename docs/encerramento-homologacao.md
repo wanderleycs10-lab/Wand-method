@@ -1,27 +1,30 @@
 # WAND METHOD — Encerramento da homologação técnica
 
-Referência `64dfada`, branch `dev/design-system-global`. Ambiente de validação `kcusxtfvcwqdflszqjes`. A publicação e o rollback descritos abaixo estão preparados para revisão e aguardam autorização.
+Referência `e99e17d`, branch `dev/design-system-global`. Ambiente de validação `kcusxtfvcwqdflszqjes`. A publicação e o rollback descritos abaixo estão preparados para revisão e aguardam autorização.
 
 ## Catálogo oficial de métodos
 
-| Método | Evidência recuperada | Resultado |
-| --- | --- | --- |
-| Tradicional | O perfil usa “Tradicional” como rótulo para séries simples. A prescrição tem um modelo editável “Sem método”, com 3 séries de 12, descanso de 60 s e carga em aberto. | Modelo de conveniência já disponível. O código não comprova que esses parâmetros pertencem a uma linha oficial “Tradicional”. |
-| Bi-set, Tri-set, Supersérie e Pré-exaustão | `cdae6e9` cita os nomes. `da90986` traz o agrupamento e carrega a configuração de `wand_metodos.estrutura`. O ensaio real em `64dfada` confirmou o agrupamento e a duplicação de um Bi-set fictício. | Nomes e mecanismo confirmados. Os parâmetros oficiais por método continuam sem fonte versionada. |
-| Drop set, pirâmides e Rest-pause | A prescrição tem suporte genérico a etapas, reduções, pausas internas, cadência, descansos e blocos. | Nenhuma linha oficial com parâmetros por método localizada. O suporte genérico não comprova a definição aprovada. |
+A exportação autorizada consultou exclusivamente `public.wand_metodos` em produção numa transação confirmada como somente leitura. O filtro selecionou as linhas globais, com `criado_por IS NULL` e `personalizado IS FALSE`. A projeção incluiu somente ID, nome, descrição, estrutura e situação ativa. O lote foi importado em transação exclusiva de homologação, sem colisões de ID ou nome. As 11 linhas coincidiram com a origem campo por campo, incluindo a estrutura JSON. O único método particular de homologação foi preservado. A exportação não foi registrada no GitHub.
 
-Consultei o histórico das refs locais sincronizadas do GitHub, as migrações e os SQLs versionados, a documentação, o cliente atual e os arquivos históricos de prescrição. O histórico mostra a leitura das definições em `wand_metodos`; o esquema isolado exportado contém a tabela, as políticas e a referência da prescrição, sem registros de catálogo. A consulta ao Supabase de homologação encontrou **zero definições oficiais e um método personalizado**. Nenhum método oficial foi inserido. A evidência funcional com o método fictício permanece separada da validação do catálogo oficial.
+| Tipo | Definições oficiais recuperadas |
+| --- | --- |
+| Séries | Tradicional, Tempo Controlado, Piramide Crescente e Piramide Decrescente |
+| Etapas | Drop Set e Rest-pause |
+| Cluster | Cluster Set |
+| Exercícios vinculados | Bi-set, Tri-set, Superserie e Pré-exaustão |
 
-A fonte necessária é uma exportação aprovada apenas do catálogo global de métodos, com identificador, nome, descrição, estrutura, estado ativo e origem da versão. Deve excluir métodos particulares, alunos e credenciais. Após receber o artefato, comparar identificadores e estruturas, preservar os vínculos existentes, importar exclusivamente em homologação e validar cada modelo no editor e na montagem. A aprovação de um nome isolado não autoriza completar parâmetros ausentes.
+A conferência anterior de fontes versionadas havia localizado o leitor de métodos e a montagem, deixando o catálogo dependente de uma fonte oficial. A consulta restrita à produção supriu essa lacuna. Nenhuma definição foi calculada a partir dos parâmetros genéricos do editor.
 
 ## E-mail e push isolados
 
 | Canal | Componentes reaproveitáveis | Configuração e destino mínimos |
 | --- | --- | --- |
-| E-mail de contratos | Edge Function `wand-enviar-contrato`, fluxo de link e código, tabelas de proposta e verificação, testes de contrato com provedor simulado. Em homologação a função ainda não está implantada. | `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` do próprio projeto de homologação, fornecidos pelo ambiente da função. Chave Resend exclusiva de teste no cofre, remetente `WAND_EMAIL_FROM` validado pelo provedor e uma caixa de teste autorizada ou destino do sandbox do provedor. O destinatário deve estar na ficha fictícia e numa lista de permissão do ambiente de teste. O código atual referencia o domínio oficial em links e imagens. Antes de um envio real de teste, separar a origem dos links e recursos de homologação, sem reaproveitar configuração de produção. |
+| E-mail de contratos | Edge Function `wand-enviar-contrato`, fluxo de link e código, tabelas de proposta e verificação, testes de contrato com provedor simulado. Em homologação a função ainda não está implantada. | `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` do próprio projeto de homologação, fornecidos pelo ambiente da função. Chave Resend exclusiva de teste no cofre, remetente `WAND_EMAIL_FROM` validado pelo provedor e uma caixa de teste autorizada ou destino do sandbox do provedor. O destinatário deve estar na ficha fictícia e numa lista de permissão do ambiente de teste. A candidata exige `WAND_QA_APP_ORIGIN` e `WAND_QA_EMAIL_DESTINO` no projeto isolado. O teste simulado confirmou o bloqueio do domínio oficial e de destinatário divergente. A função ainda aguarda implantação de homologação. |
 | Push de descanso | Registro no cliente, solicitação de permissão, contrato do agendamento e service worker `sw.js` para `wand_descanso`. | Par VAPID exclusivo de homologação, chave pública no cliente e privada só no remetente, contato VAPID e um navegador/dispositivo de teste com permissão explícita. As tabelas `wand_push_inscricoes` e `wand_descansos_push` precisam de esquema com RLS por titular, fila de cancelamento e remetente/agendador já autorizado a usar somente assinaturas de teste. A inscrição gera endpoint e chaves do navegador. Esses dados ficam na homologação e fora dos relatórios. |
 
 O catálogo remoto confirmou ausência das duas tabelas de push, das Edge Functions e das extensões de agendamento/rede consultadas. Não foi encontrada implementação versionada do remetente Web Push. Uma chave VAPID pública existente no PWA não permite recuperar a chave privada. Os testes simulados de ambos os canais continuam válidos. Nenhuma entrega externa foi disparada e nenhum serviço foi contratado. Se entrega real for requisito de lançamento, ela passa a integrar o critério de bloqueio até homologação em destino controlado.
+
+Consulte o [roteiro único para disponibilizar credenciais e autorizações](configuracao-entregas-homologacao.md).
 
 ## Fotografias e janela de transição
 
@@ -29,7 +32,9 @@ As galerias, a ampliação, a comparação e o editor postural usam download aut
 
 O fluxo antigo solicitava 300 segundos nas galerias e até 3.600 segundos no editor postural. Um link emitido antes da revogação pode permanecer válido até o vencimento. O prazo de uma hora é o maior TTL encontrado no cliente legado, contado **a partir da última emissão**, inclusive se um cliente antigo ainda estiver aberto. Arquivos já obtidos por um destinatário ficam fora do alcance da revogação. Nenhum objeto deve ser movido em massa para antecipar o vencimento.
 
-Para uma transição futura autorizada, preparar janela controlada, disponibilizar o cliente sem assinatura e cortar o acesso ao cliente legado durante a troca. Solicitar fechamento ou atualização de abas antigas da área de fotografias e validar a versão e as chamadas no navegador. Medir uma hora a partir da última emissão possível no fluxo antigo. Não declarar a janela encerrada se houver cliente legado ativo ou se o horário do corte não puder ser confirmado. Se for obrigatório garantir no servidor a inexistência de novas assinaturas inclusive fora do cliente auditado, tratar isso como decisão separada de arquitetura de entrega e mudança de permissões.
+Para o corte aprovado em planejamento, bloquear a **emissão no servidor antes de iniciar a contagem**. Fechar abas antigas e trocar o frontend ajudam na transição, mas o controle determinante é uma política restritiva de SELECT para `avaliacoes-fotograficas` no Storage, que preserve somente as operações necessárias à aplicação e exclua assinatura individual e em lote. O Supabase documenta `storage.allow_any_operation`; o catálogo de homologação confirma sua disponibilidade. A definição final deverá ser validada com o SDK efetivo e preservar download autenticado, envio, limpeza de envio parcial e exclusão autorizada. Políticas permissivas em paralelo ficam sujeitas ao mesmo bloqueio restritivo. Outros buckets ficam fora do escopo.
+
+Antes do corte em produção, ensaiar em homologação as negativas de assinatura pelo cliente antigo e pela API autenticada, preservando os downloads do titular e do treinador vinculado. Rotinas privilegiadas que possam contornar RLS também devem interromper a emissão pelo bucket. O horário zero é a ativação confirmada do bloqueio efetivo, depois de terminar qualquer requisição de assinatura em andamento. Se um caminho disponível ainda emitir uma URL, o relógio não começa. Manter a barreira durante a janela de uma hora e após ela. A volta do frontend deve manter a barreira. O plano foi aprovado e ainda aguarda autorização de execução em produção.
 
 ## Matriz final
 
@@ -43,7 +48,7 @@ Para uma transição futura autorizada, preparar janela controlada, disponibiliz
 | Treino assistido, presença, registro e Próximo Treino Inteligente | Aprovada tecnicamente | Chromium autenticado, presença, carga, conclusão, histórico, próxima ficha e reuso da sessão aberta. |
 | Cronômetro e WAND FORCE | Aprovada tecnicamente | Cronômetro com relógio controlado, cálculo da carga e invalidação da estimativa antiga. Validação funcional restrita ao escopo desses cenários. |
 | Interface de Métodos | Pendente de validação visual | Lista, busca, detalhe e cópia de dados no catálogo fictício. |
-| Catálogo oficial de métodos | Bloqueadora de publicação | Falta fonte autorizada que comprove a equivalência dos modelos oficiais na versão candidata. |
+| Catálogo oficial de métodos | Aprovada tecnicamente | 11 definições globais equivalentes campo a campo e aplicadas à montagem no Chromium. As quatro combinações preservaram a quantidade prevista de exercícios. |
 | Avaliação física, Evolução e relatórios | Aprovada tecnicamente | SQL/API autenticada de solicitação, envio, revisão e leitura. Navegação de gráficos validada em Chromium. |
 | Avaliação fotográfica, Storage privado e comparação | Aprovada tecnicamente | Envio sintético, duas datas e três posições, downloads autenticados, isolamento e revogação. |
 | Análise postural e pareceres | Aprovada tecnicamente | Rascunho privado, publicação, acesso do titular, negativa para outra conta e abertura contextual. |
@@ -54,18 +59,17 @@ Para uma transição futura autorizada, preparar janela controlada, disponibiliz
 | Minha Ficha, gestão de alunos, privacidade e consentimento | Aprovada tecnicamente | API de perfil e gestão, consentimento e RLS. Recarga e retorno de Privacidade no Chromium. |
 | Notificações internas, contador e pendências | Aprovada tecnicamente | Leitura, resolução separada, histórico, paginação, contagem e rotas testadas. Avisos históricos sem identificador usam o destino contextual existente. |
 | E-mail de contratos e push de descanso | Pendente de configuração externa | Simulações aprovadas. Entrega real exige isolamento e os componentes descritos. |
-| Corte definitivo para produção | Bloqueadora de publicação | Requer aprovação expressa do escopo, verificação do catálogo e execução do período de transição de fotografias. |
+| Corte definitivo para produção | Bloqueadora de publicação | Requer autorização expressa e comprovação do bloqueio de novas assinaturas antes da janela de transição. |
 
 As evidências detalhadas estão no [relatório consolidado](retorno-homologacao-global.md), no [inventário de homologação](inventario-homologacao.md) e nas galerias anteriores. “Aprovada tecnicamente” aplica-se aos cenários registrados, inclusive quando há simulação indicada. Ela não comprova envio externo nem substitui a autorização de publicação.
 
-## Aprovação humana em até 20 minutos
+## Aprovação humana em até 15 minutos
 
 | Tempo | Decisão ou verificação |
 | ---: | --- |
-| 7 min | Conferir nas galerias a apresentação das centrais internas e as telas novas de comparação e treino assistido. Registrar somente divergências do acabamento aprovado. |
-| 5 min | Indicar a fonte oficial de métodos e confirmar que a versão candidata precisa preservar o catálogo publicado. |
-| 4 min | Decidir se e-mail e push reais são pré-requisitos de publicação e, se forem, indicar destinos e remetente de teste. Segredos devem seguir pelo cofre. |
-| 4 min | Aprovar ou ajustar o corte de fotografia, a janela de uma hora e os critérios de rollback. A autorização de publicação deve ser explícita e posterior à resolução dos bloqueios. |
+| 7 min | Conferir nas galerias as centrais internas e as telas novas de comparação e treino assistido. Registrar divergências do acabamento aprovado. |
+| 5 min | Disponibilizar a caixa e o remetente dedicados de teste, a chave pelo cofre e autorizar a inscrição de um navegador ou dispositivo controlado. |
+| 3 min | Decidir se os envios reais integram o critério de publicação e dar autorização expressa de publicação após resolução dos bloqueios. |
 
 Os fluxos que o Chromium, a API ou os testes automatizados já cobrem ficam fora desse roteiro.
 

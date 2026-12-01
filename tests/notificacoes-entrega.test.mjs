@@ -37,7 +37,7 @@ test('E-mail de proposta usa só o destinatário da ficha e salva a confirmaçã
   };
   runInNewContext(stripTypeScriptTypes(fonte), {
     Deno: { env: { get: nome => env[nome] }, serve: fn => { handler = fn; } },
-    createClient: () => banco, Response, TextEncoder, crypto, console,
+    createClient: () => banco, Response, TextEncoder, crypto, console, URL,
     fetch: async (url, options) => {
       assert.equal(url, 'https://api.resend.com/emails');
       chamadas.push(['entrega simulada', JSON.parse(options.body)]);
@@ -61,6 +61,23 @@ test('E-mail de proposta usa só o destinatário da ficha e salva a confirmaçã
   chamadas.length = 0;
   assert.equal((await handler(requisicao())).status, 503);
   assert.equal(chamadas.length, 0);
+
+  env.SUPABASE_URL = 'https://kcusxtfvcwqdflszqjes.supabase.co';
+  env.RESEND_API_KEY = 'simulado';
+  env.WAND_QA_APP_ORIGIN = 'https://www.wandmethod.com.br';
+  env.WAND_QA_EMAIL_DESTINO = aluno.email;
+  assert.equal((await handler(requisicao())).status, 503);
+  assert.equal(chamadas.length, 0);
+
+  env.WAND_QA_APP_ORIGIN = 'https://preview.wand.test';
+  env.WAND_QA_EMAIL_DESTINO = 'outro@wand.test';
+  assert.equal((await handler(requisicao())).status, 403);
+  assert.equal(chamadas.length, 0);
+
+  env.WAND_QA_EMAIL_DESTINO = aluno.email;
+  assert.equal((await handler(requisicao())).status, 200);
+  assert.match(chamadas[1][1].html, /https:\/\/preview\.wand\.test\/contrato-aceite\.html/);
+  assert.doesNotMatch(chamadas[1][1].html, /wandmethod\.com\.br/);
 });
 
 test('Push simulado exibe o aviso de descanso e abre Treinos na origem da homologação', async () => {

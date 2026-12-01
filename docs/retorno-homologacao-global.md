@@ -260,3 +260,9 @@ A lista, a busca e o detalhe do método fictício também passaram no Chromium e
 ## Encerramento das pendências técnicas
 
 A [matriz final, o roteiro de aprovação e o plano de publicação e rollback](encerramento-homologacao.md) consolidam as decisões desta etapa. A investigação do histórico e a consulta em homologação não localizaram parâmetros oficiais aprovados do catálogo de métodos. O Chromium confirmou duas requisições diretas autenticadas com `cache: 'no-store'` e sem assinatura na comparação, além dos downloads no editor postural. O teste SQL com rollback confirmou as negativas após revogação e o acesso preservado do titular. A janela residual documentada é de até 3.600 segundos a partir da última emissão pelo editor antigo.
+
+## Resolução do catálogo e preparação das entregas
+
+Consulta autorizada no catálogo global de produção em transação somente leitura. A importação de homologação preservou 11 métodos oficiais, com zero diferenças em ID, nome, descrição, estrutura e estado ativo. O único método particular da base de QA foi preservado. O Chromium abriu e aplicou os 11 modelos na montagem local, incluindo grupos de dois e três exercícios, sem salvar prescrições. A matriz foi atualizada.
+
+A candidata da Edge Function de e-mail passou em teste simulado com bloqueio de destinatário divergente e do domínio oficial, além de links exclusivos à origem de teste quando configurada. A implantação e o envio real aguardam a configuração pelo [roteiro único de e-mail e push](configuracao-entregas-homologacao.md). O [plano de corte de fotografias](encerramento-homologacao.md#fotografias-e-janela-de-transição) condiciona o início da janela residual ao bloqueio no servidor das assinaturas individuais e em lote. Nenhuma mudança de produção foi executada.
