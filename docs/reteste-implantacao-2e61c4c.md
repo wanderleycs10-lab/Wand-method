@@ -26,3 +26,11 @@ A origem verificada para a configuração de entregas é `https://wand-method-ho
 - A autorização de publicação é separada. O procedimento de transição das fotografias e o plano de rollback continuam registrados na matriz de encerramento.
 
 [Abrir o login protegido de homologação](https://wand-method-homologacao.pages.dev/login.html)
+
+## Reteste dirigido após revisão da galeria
+
+As mensagens em Meus Treinos, Contratos do personal e Central Fotográfica do personal foram causadas pela lista de RPCs permitidas no navegador de teste. A lista omitira consultas específicas desses módulos. Com as consultas de leitura habilitadas, o Supabase de homologação devolveu HTTP 200 e a interface exibiu a área de treinos disponíveis, a lista de contratos ou seu estado vazio, e os cartões da Análise Postural. A nova verificação espera conteúdo renderizado e rejeita avisos de integração.
+
+Na Avaliação Fotográfica do aluno, o tema claro misturava os painéis locais escuros com as cores globais de texto do tema. Os componentes afetados agora usam as superfícies prateadas e os tokens de contraste do Design System. O escopo da folha de estilos é o módulo do aluno no tema claro.
+
+As quatro telas passaram em Chromium a 1280, 390 e 320 px, nos dois temas, com as sessões fictícias e respostas reais do Supabase de homologação. O teste rolou até o último elemento renderizado e comparou sua posição com o topo da ilha fixa. Em fotografia do aluno, abriu também Privacidade e autorizações e conferiu a superfície clara e a cor do título. O ensaio reaproveitou o pacote implantado com a nova folha de estilos. As evidências deste reteste são independentes da sessão real do Cloudflare Access.

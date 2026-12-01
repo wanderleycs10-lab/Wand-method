@@ -622,6 +622,35 @@ body[data-wand-level] .wand-appearance-auto button[data-wand-theme-toggle] {
 
 /* Avaliações fotográficas e posturais usam os mesmos tokens da navegação. */
 @media screen {
+  html[data-wand-light] #view-fotografica #wand-fotos {
+    --ouro: var(--wand-light-gold);
+    --fundo: var(--wand-light-surface);
+    --painel: var(--wand-light-surface);
+    --borda: var(--wand-light-silver);
+    color: var(--wand-light-text);
+  }
+  html[data-wand-light] #view-fotografica #wand-fotos :is(.wf-disclosure, .wf-compact-status, .wf-card, .wf-term) {
+    background: var(--wand-light-surface);
+    border-color: var(--wand-light-silver);
+    box-shadow: var(--wand-light-shadow);
+    color: var(--wand-light-text);
+  }
+  html[data-wand-light] #view-fotografica #wand-fotos :is(h2, .wf-muted, .wf-small) {
+    color: var(--wand-light-text);
+  }
+  html[data-wand-light] #view-fotografica #wand-fotos .wf-disclosure > summary,
+  html[data-wand-light] #view-fotografica #wand-fotos .wf-disclosure > summary::after {
+    color: var(--wand-light-gold);
+  }
+  html[data-wand-light] #view-fotografica #wand-fotos .wf-warning {
+    background: #fff2d6;
+  }
+  html[data-wand-light] #view-fotografica #wand-fotos .wf-button:not(.secondary) {
+    background: #e7ba5a;
+  }
+  html[data-wand-light] #view-fotografica #wand-fotos .wf-error { color: #8c2424; }
+  html[data-wand-light] #view-fotografica #wand-fotos .wf-success { color: #17633d; }
+
   html[data-wand-light] body.wand-avaliacao main :is(
     .student-person, .person, .filter-action, .wf-card, .record, .status,
     #editor details:not(.report-preview), #photos button, #students button,
