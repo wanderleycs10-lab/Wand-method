@@ -47,3 +47,10 @@ test('Botao de leitura nao confirma sucesso quando RPC falha',()=>{
  assert.match(admin,/if\(data!==true\)throw new Error/);
  assert.match(admin,/done\.disabled=false/);
 });
+
+test('Abrir a notificação aguarda o mesmo registro de leitura do botão', () => {
+ const cartao=admin.slice(admin.indexOf('function wcCriarCartaoNotificacao'),admin.indexOf('async function wcCentralNotificacoes'));
+ assert.match(cartao,/done\.onclick=confirmarLeitura/);
+ assert.match(cartao,/if\(await confirmarLeitura\(\)\)location\.assign\(destino\)/);
+ assert.doesNotMatch(cartao,/acaoPendente\s*=/);
+});

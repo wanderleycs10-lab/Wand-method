@@ -88,28 +88,44 @@
     link.addEventListener('click', async event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       guardarOrigem(item.vista, item.pendente ? item.fonte : null);
-      if (item.marcar && naoLida(item) && !item.pendente) {
-        event.preventDefault();
-        try {
-          await registrarLeitura(item);
-          item.lida = true;
-          atualizarContador();
-        } catch (error) { console.warn('[WAND] Falha ao registrar visualização.', error); }
-        if (item.abrir) item.abrir();
-        else location.assign(link.href);
-        return;
-      }
       if (item.vista==='avaliacao-fisica') {
         const destino=new URL(link.href);destino.searchParams.set('origem',rotaFiltro(filtroAtual()));
         link.href=destino.href;
+      }
+      if (item.marcar && naoLida(item)) {
+        event.preventDefault();
+        if (botao?.disabled) return;
+        if (!await confirmarLeitura()) return;
+        atualizarContador();
+        if (item.abrir) item.abrir();
+        else location.assign(link.href);
+        return;
       }
       if (item.abrir) {
         event.preventDefault();
         item.abrir();
       }
     });
+    let botao;
+    async function confirmarLeitura() {
+      botao.disabled = true;
+      try {
+        await registrarLeitura(item);
+        item.lida = true;
+        return true;
+      } catch (error) {
+        console.warn('[WAND] Falha ao marcar leitura.', error);
+        const msg = card.querySelector('[role="status"]') || elementos('p', '', card);
+        msg.className = 'error';
+        msg.setAttribute('role', 'status');
+        msg.textContent = 'Não foi possível registrar a leitura. Tente novamente.';
+        return false;
+      } finally {
+        botao.disabled = false;
+      }
+    }
     if (item.marcar && naoLida(item)) {
-      const botao = elementos('button', '', card);
+      botao = elementos('button', '', card);
       botao.type = 'button';
       botao.className = 'wand-notificacao-ler';
       botao.title = 'Marcar como lida';
@@ -117,20 +133,10 @@
       const check = window.wandIconeNavegacao?.('check');
       if (check) botao.append(check);
       botao.onclick = async () => {
-        botao.disabled = true;
-        try {
-          await registrarLeitura(item);
-          item.lida = true;
+        if (await confirmarLeitura()) {
           render();
           (lista.querySelector('a') || nav.querySelector('[aria-current]'))?.focus();
           atualizar();
-        } catch (error) {
-          console.warn('[WAND] Falha ao marcar leitura.', error);
-          const msg = card.querySelector('[role="status"]') || elementos('p', '', card);
-          msg.className = 'error';
-          msg.setAttribute('role', 'status');
-          msg.textContent = 'Não foi possível registrar a leitura. Tente novamente.';
-          botao.disabled = false;
         }
       };
     }

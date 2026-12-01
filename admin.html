@@ -1131,12 +1131,25 @@ function wcCriarCartaoNotificacao(n, aoLer) {
   const rotulo='Marcar como lida';
   done.title=rotulo;done.setAttribute('aria-label',rotulo+': '+n.title);
   done.innerHTML=wcIcon('check');
-  done.onclick=async()=>{
+  const confirmarLeitura=async()=>{
+   if(done.disabled)return false;
    done.disabled=true;
-   try{if(await ler()!==false)aoLer(card);}
-   catch(error){console.warn('Falha ao registrar atividade:',error);const aviso=card.querySelector('[role="status"]')||document.createElement('p');aviso.className='error';aviso.setAttribute('role','status');aviso.textContent='Não foi possível registrar a leitura. Tente novamente.';card.append(aviso);}
+   try{
+    if(await ler()===false)return false;
+    aoLer(card);
+    return true;
+   }
+   catch(error){console.warn('Falha ao registrar atividade:',error);const aviso=card.querySelector('[role="status"]')||document.createElement('p');aviso.className='error';aviso.setAttribute('role','status');aviso.textContent='Não foi possível registrar a leitura. Tente novamente.';card.append(aviso);return false;}
    finally{done.disabled=false;}
   };
+  done.onclick=confirmarLeitura;
+  link.addEventListener('click',async event=>{
+   if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+   event.preventDefault();
+   if(done.disabled)return;
+   const destino=link.href;
+   if(await confirmarLeitura())location.assign(destino);
+  });
   card.append(done);
  }
  return card;

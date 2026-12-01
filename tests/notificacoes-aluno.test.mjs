@@ -96,3 +96,9 @@ test('As centrais internas usam rotas próprias com cartões e controle de tema 
   assert.match(menu, /\['Meus contratos', 'contract'/);
   assert.match(menu, /\['Minha jornada', 'journey'/);
 });
+
+test('Abrir uma solicitação registra a leitura sem resolver a pendência', () => {
+  assert.match(js, /if \(item\.marcar && naoLida\(item\)\) \{/);
+  assert.match(js, /if \(!await confirmarLeitura\(\)\) return;/);
+  assert.doesNotMatch(js, /item\.(pendente|resolvida)\s*=/);
+});

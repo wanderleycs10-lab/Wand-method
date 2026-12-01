@@ -34,3 +34,17 @@ As mensagens em Meus Treinos, Contratos do personal e Central Fotográfica do pe
 Na Avaliação Fotográfica do aluno, o tema claro misturava os painéis locais escuros com as cores globais de texto do tema. Os componentes afetados agora usam as superfícies prateadas e os tokens de contraste do Design System. O escopo da folha de estilos é o módulo do aluno no tema claro.
 
 As quatro telas passaram em Chromium a 1280, 390 e 320 px, nos dois temas, com as sessões fictícias e respostas reais do Supabase de homologação. O teste rolou até o último elemento renderizado e comparou sua posição com o topo da ilha fixa. Em fotografia do aluno, abriu também Privacidade e autorizações e conferiu a superfície clara e a cor do título. O ensaio reaproveitou o pacote implantado com a nova folha de estilos. As evidências deste reteste são independentes da sessão real do Cloudflare Access.
+
+## Homologação funcional complementar das notificações
+
+O cartão do WandCoach abria o destino sem executar a ação de leitura. Na visão do aluno, a abertura registrava apenas itens informativos e não registrava solicitações pendentes. Os dois perfis agora compartilham, dentro de cada cartão, a ação de leitura entre o link e o botão de confirmação. A navegação padrão aguarda a confirmação da gravação, mantém a origem e permite tentar novamente se a gravação falhar. Status de atendimento e de resolução continuam sob responsabilidade das ações de negócio. Nenhuma alteração de esquema, política ou Design System foi necessária.
+
+| Ensaio executado nesta rodada | Resultado |
+| --- | --- |
+| WandCoach, aviso de treino concluído | Clique em aviso fictício não lido, abertura da sessão correspondente, leitura confirmada pela API, retorno a Não lidas, redução de uma unidade no contador e aviso presente no Histórico após recarregar. |
+| Aluno, solicitação de avaliação física | Abertura do formulário pelo aviso, leitura persistida, contador reduzido e solicitação mantida em Pendências após a abertura e em nova sessão. A outra conta fictícia recebeu negativa ao tentar registrar a leitura. |
+| Aluno, conclusão do formulário | Preenchimento e envio de medida fictícia pelo botão da interface, confirmação, retorno ao filtro original e retirada da pendência apenas após o envio, com status confirmado pela API. |
+| Segurança | As duas contas de aluno permaneceram isoladas em consultas cruzadas de treinos, pareceres, fotos e notificações. |
+| Regressão | 64 testes passaram com Node.js 22 e PGlite descartável. O Chromium serviu o pacote candidato localmente com sessões reais do Supabase de homologação. |
+
+O [inventário funcional anterior](inventario-homologacao.md) e a [matriz consolidada](encerramento-homologacao.md#matriz-final) mantêm as evidências de prescrição, execução, duplicação, treino assistido, fotografia, postural, anamnese, consentimentos, bem-estar, saúde feminina, contratos e WAND LEGACY. Os demais formulários e gravações desses módulos não foram reexecutados integralmente neste lote. Os testes de entrega real por e-mail, push e login duplo na origem protegida permanecem separados. A aprovação profissional do conteúdo e a autorização de publicação continuam com o responsável.
