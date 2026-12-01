@@ -102,3 +102,17 @@ Arquivos fixados para eventual autorização:
 - ZIP de rollback fotográfico SHA-256 `1f92013ed7b18efedaf33de0758eebc078e9cb4b15f5920d86e96a2bc29d69eb`.
 
 Nenhuma publicação, migração ou mudança de configuração ocorreu neste fechamento.
+
+## Contingência pós-commit comprovada
+
+A primeira rota de contingência substitui o status de espera acima para o corte planejado. O ensaio executou as 17 migrações reconciliadas de `8bc13f1` em PostgreSQL descartável PGlite, com o recorte reconstruído do esquema e dados fictícios. Foram feitas três transações confirmadas, com verificações entre elas.
+
+1. **Lote saudável.** Após o commit, as assinaturas e permissões das RPCs conferiram. O aluno titular recuperou o histórico com carga de 18,5 kg e o outro aluno não recebeu esse histórico. Titular e treinador vinculado leram a fotografia segundo a RLS. O anônimo e o outro aluno foram bloqueados. A simulação das operações de assinatura individual, em lote e transformação não retornou o objeto.
+2. **Falha após publicação do esquema.** Uma transação diferente introduziu defeito na implementação da duplicação e retirou EXECUTE do histórico para autenticados. As duas falhas foram reproduzidas com os papéis efetivos. A proteção fotográfica continuou ativa. Uma proposta sintética foi registrada por um treinador enquanto a falha estava em vigor.
+3. **Correção progressiva.** Em uma transação nova, foram reaplicadas somente as duas definições revisadas: `20261130230400_wand_duplicar_treino_rls.sql` e `20261130230600_wand_historico_modalidade_execucao.sql`. O lote de 17 arquivos não foi reaplicado como correção. O estado de todas as RLS, grants, funções, usuários fictícios e perfis do recorte voltou a coincidir com o estado saudável. Os identificadores das RPCs e os registros anteriores e posteriores ao primeiro commit, incluindo a proposta criada durante o incidente, permaneceram consistentes. Histórico, duplicação e isolamento voltaram a funcionar. Um teste de revogação em transação descartável confirmou acesso preservado do titular e revogação para o treinador, sem restabelecer assinatura.
+
+O banco local representou a identidade por JWT e as operações do Storage por contexto SQL. Uma verificação independente com o Auth e o Storage reais de homologação autenticou as três contas fictícias, confirmou download para os usuários autorizados e bloqueou o outro aluno e novas assinaturas. O serviço remoto não recebeu a falha nem a correção. Nenhum backup real foi restaurado novamente.
+
+**Parecer definitivo.** O impedimento de recuperação pós-commit para o cenário ensaiado está encerrado. Não foi identificado impedimento técnico restante para a janela planejada, condicionada à autorização expressa. O procedimento é fotografar o catálogo, validar os pré-requisitos na janela e aplicar o lote reconciliado. Em caso de regressão, pausar, identificar exatamente as funções ou permissões afetadas e aplicar correção pontual em uma nova transação. Para a falha ensaiada, usar apenas as duas definições acima, depois de conferir o destino e as dependências. O rollback de frontend disponível mantém os downloads autenticados. Em nenhum caso retirar a barreira de assinaturas ou sobrepor gravações pós-corte.
+
+O ensaio comprova a contingência da migração no cenário reproduzido. A recuperação integral após perda catastrófica do projeto gerenciado continua uma operação separada, com o backup criptografado existente e preparação específica de Auth e Storage. Não foi apresentado como se estivesse ensaiado. A produção permaneceu intacta.
