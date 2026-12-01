@@ -84,3 +84,21 @@ As 17 migrações foram executadas em um banco descartável PGlite com o recorte
 O rollback `wand-method-rollback-717abd1-fotos-privadas.zip` combina o frontend anterior com os módulos de download privado e o componente de navegação exigido pelo editor. SHA-256 `1f92013ed7b18efedaf33de0758eebc078e9cb4b15f5920d86e96a2bc29d69eb`. O primeiro ensaio revelou a dependência de navegação. Após incluí-la, o Chromium carregou as duas imagens da comparação e as miniaturas da análise postural com sessões reais de homologação e downloads autenticados, sem assinaturas. O reteste usou uma cópia do pacote direcionada exclusivamente à homologação. O ZIP candidato anterior permanece byte a byte idêntico, pois a reconciliação mudou somente SQL, testes e documentação. O rollback é de frontend e deve manter a política restritiva e os dados gravados após o corte.
 
 Em produção, os conectores confirmaram Supabase saudável e deploy Cloudflare `d579282f-6e88-4afd-8694-0c66ddcad1a1` ativo com os domínios oficiais. A integração disponível não expõe pontos de restauração, retenção/PITR, a cópia recuperável dos objetos ou a verificação do remetente no Resend. A confirmação desses itens nos painéis e a autorização expressa da janela continuam pendentes. A candidata não foi publicada e o lote não foi executado no Supabase de produção.
+
+## Fechamento da verificação do backup real
+
+O responsável informou que o ensaio no Windows retornou **APROVADO** para o backup real. O pacote foi cifrado, teve a integridade verificada e possui segunda cópia restrita no Google Drive. O ensaio comprova a recuperação dos valores das oito tabelas essenciais e a correspondência entre as fotografias do pacote, os metadados e as referências. As evidências foram registradas sem receber o backup, credenciais ou registros individuais.
+
+O ensaio recupera o recorte em tabelas de texto. A tentativa de restauração com os tipos originais encontrou a dependência gerenciada `storage.buckettype`; o ensaio parcial contorna essa dependência sem instalar serviços. O ensaio não comprova a retomada operacional de Auth e Storage nem a reposição das políticas, funções, tipos, permissões e extensões do projeto gerenciado. O backup é útil para recuperação lógica e não estabelece um tempo de recuperação integral.
+
+A candidata conserva a homologação de Treinos, notificações, fotografias e contratos, os 65 testes de regressão e o lote de 17 migrações ensaiado com dados sintéticos. A evidência de backup passou de pendente para verificada no recorte. O rollback de frontend fotográfico segue conferido por SHA-256 e foi ensaiado em homologação. Ele preserva downloads autenticados e permite manter a barreira e as gravações posteriores no banco existente. Uma falha antes do commit de um lote transacional pode ser revertida na própria transação. Uma falha de banco após o commit não é resolvida pelo rollback de frontend.
+
+**Parecer para a publicação completa: aguardar a comprovação da recuperação operacional do banco.** O controle pode ser fechado por um ensaio privado de restauração com tipos originais, Auth, políticas e Storage, ou por um plano de reversão ou correção pós-commit ensaiado para este lote que demonstre a preservação dos dados e das proteções fotográficas. Uma contingência pós-commit comprovada pode sustentar este corte sem exigir que a restauração integral seja o rollback principal. Nenhuma das duas rotas está comprovada até esta conferência. Não é necessário repetir a homologação funcional nem o ensaio parcial aprovado.
+
+Arquivos fixados para eventual autorização:
+
+- Frontend fonte `57145cf`, ZIP candidato SHA-256 `bef9443fd4a40371a51e443b237464f47d0770a4efadc83222ede4b04920e09a`.
+- Lote reconciliado `8bc13f1`.
+- ZIP de rollback fotográfico SHA-256 `1f92013ed7b18efedaf33de0758eebc078e9cb4b15f5920d86e96a2bc29d69eb`.
+
+Nenhuma publicação, migração ou mudança de configuração ocorreu neste fechamento.
