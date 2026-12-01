@@ -1,0 +1,28 @@
+# Reteste consolidado da implantação de homologação
+
+A implantação ativa do projeto `wand-method-homologacao` é `b6c3dad0-bb21-4023-bc08-14136a4b0df6`, criada com o commit `2e61c4c` da branch `dev/design-system-global`. O frontend usa o Supabase `kcusxtfvcwqdflszqjes`. O reteste de 1º de dezembro de 2026 preservou o pacote, as regras de negócio, o banco e as políticas de segurança.
+
+| Camada | Resultado deste lote | Limite da evidência |
+| --- | --- | --- |
+| Suíte Node.js 22 | 62 de 62 passaram com PGlite descartável, incluindo Treinos, Design System, fotografia, notificações e WAND LEGACY. | A primeira execução passou 61 e pulou o ensaio SQL. O reteste com o banco descartável executou os 62. |
+| HTTPS e Cloudflare Access | Oito requisições sem sessão redirecionaram para o Access. Foram verificados a raiz, o login, a folha de estilos e o service worker nos endereços principal e imutável da implantação. | O login do Cloudflare seguido do login interno na origem remota não foi automatizado. |
+| Auth e permissão de leitura | As três contas fictícias autenticaram. Cadastro público e login anônimo estavam desativados. As consultas cruzadas nas duas direções retornaram vazio para treinos, pareceres posturais, fotos e notificações. | As consultas testam leitura de registros. Escritas, revogação e downloads têm evidências anteriores separadas. |
+| Chromium, visão do aluno | 36 combinações de rota e largura passaram, com ambos os temas. Treinos, Evolução, Bem-estar, Ficha, Avaliações, Fotografia, WAND LEGACY, Treinador, Jornada, Notificações, Contratos e Anamnese. | Verificação de abertura, presença do controle de tema, preservação da rota e ausência de rolagem horizontal no nível da página. |
+| Chromium, WandCoach | 18 combinações de rota e largura passaram, com ambos os temas. Alunos, Fotografia, Contratos, biblioteca de exercícios, Avaliação Física e Bem-estar. | Mesmas verificações do aluno. Rotas com seletor genérico receberam cobertura de abertura, tema e largura, sem asserção de cada conteúdo interno. |
+| Chromium, formulário de Anamnese | Em 1280, 390 e 320 px, a alternância preservou a etapa, a URL e o preenchimento local. O único Voltar retornou à seleção de etapas, com o próximo destino apontando para Minha Jornada. | O preenchimento não foi enviado. |
+
+O Chromium serviu os arquivos do ZIP implantado com os cabeçalhos de homologação, fora do Cloudflare Access. As sessões vieram do Auth real de homologação, e as consultas permitidas foram encaminhadas ao Supabase isolado. Não houve envio externo ou gravações deliberadas no banco. A galeria da rodada contém 36 capturas agrupadas em 18 páginas, com temas claro e escuro e comparação entre 1280 e 390 px. A largura de 320 px integra as verificações automatizadas. O primeiro ensaio de tema procurava o atributo `aria-label` em botões que usam texto como nome acessível. O ensaio foi corrigido para verificar o nome acessível efetivo. Nenhuma regressão confirmada exigiu alteração no aplicativo neste lote.
+
+## Evidência reaproveitada e pendências
+
+O [relatório consolidado anterior](retorno-homologacao-global.md) e a [matriz de encerramento](encerramento-homologacao.md#matriz-final) registram os ensaios com gravação e as exceções. Foram reaproveitadas as evidências de prescrição, execução remota, duplicação, treino presencial, histórico, catálogo oficial, privacidade e revogação das fotos, comparação fotográfica, publicação postural, notificações, consentimentos, WAND LEGACY, contratos e módulos complementares. Os fluxos de gravação desses módulos não foram reexecutados neste lote.
+
+A origem verificada para a configuração de entregas é `https://wand-method-homologacao.pages.dev`. O pacote de aprovação visual mantém o service worker desativado e a política de conteúdo restringe as rotas de envio externo. E-mail real depende da configuração da função isolada e do teste com destinatário controlado. Push real depende de variante com service worker, remetente e dispositivo de teste. Veja o [roteiro de entregas](configuracao-entregas-homologacao.md). Os testes podem seguir em lote após essas condições.
+
+## Aprovação humana
+
+- Conferir na galeria contraste, hierarquia dourada/prateada, legibilidade e acabamento nos dois temas, com atenção à ilha inferior em mobile.
+- Validar profissionalmente o conteúdo e a apresentação dos pareceres, das comparações e dos métodos nas evidências consolidadas.
+- A autorização de publicação é separada. O procedimento de transição das fotografias e o plano de rollback continuam registrados na matriz de encerramento.
+
+[Abrir o login protegido de homologação](https://wand-method-homologacao.pages.dev/login.html)
