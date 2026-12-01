@@ -114,6 +114,37 @@ def inspect_archive(encrypted, root):
         raise SystemExit('Falha de integridade no conteúdo descriptografado.')
     check_dump(data / 'banco.dump')
     print('Integridade confirmada, incluindo leitura de todo o dump.')
+    return data
+
+
+def check_recovered_photos(data, database, port, user):
+    if not re.fullmatch(r'wand_recuperacao_[a-z0-9_]+', database) or not 1 <= port <= 65535:
+        raise SystemExit('Use uma porta local e um banco descartável chamado wand_recuperacao_*.')
+    env = {k: v for k, v in os.environ.items() if not k.upper().startswith('PG')}
+    sql = """
+    SELECT json_build_object(
+      'objetos', coalesce((select json_agg(json_build_array(bucket_id,name))
+        from storage.objects
+        where bucket_id in ('avaliacoes-fotograficas','fotos-alunos','fotos-treinadores')), '[]'::json),
+      'referencias', coalesce((select json_agg(caminho) from public.fotos_avaliacao), '[]'::json)
+    );
+    """
+    result = json.loads(run(['psql', '-XAt', '--set', 'ON_ERROR_STOP=1',
+                             '--host', '127.0.0.1', '--port', str(port),
+                             '--dbname=' + database, '--username=' + user,
+                             '--command', sql], capture=True, env=env))
+    rows = json.loads((data / 'inventario-storage.json').read_text(encoding='utf-8'))
+    indexed = {(row['bucket'], row['key']) for row in rows}
+    restored = {tuple(row) for row in result['objetos']}
+    missing_references = sum(('avaliacoes-fotograficas', key) not in indexed
+                             for key in result['referencias'])
+    if len(rows) != len(indexed) or restored != indexed or missing_references:
+        raise SystemExit(
+            f'Conferência falhou: {len(restored-indexed)} metadados sem cópia, '
+            f'{len(indexed-restored)} cópias sem metadados, '
+            f'{missing_references} referências sem arquivo e '
+            f'{len(rows)-len(indexed)} chaves repetidas.')
+    print(f'Restauração conferida: {len(indexed)} objetos correspondem ao inventário fotográfico.')
 
 
 def main():
@@ -124,7 +155,12 @@ def main():
     backup.add_argument('--aws-profile', required=True)
     verify = modes.add_parser('verificar')
     verify.add_argument('--arquivo', type=Path, required=True)
-    for mode in (backup, verify):
+    recovered = modes.add_parser('conferir-restauracao')
+    recovered.add_argument('--arquivo', type=Path, required=True)
+    recovered.add_argument('--banco', required=True)
+    recovered.add_argument('--porta', type=int, required=True)
+    recovered.add_argument('--usuario', default='postgres')
+    for mode in (backup, verify, recovered):
         mode.add_argument('--volume-criptografado', type=Path, required=True,
                           help='Pasta privada existente, em volume criptografado e fora de qualquer sincronização.')
     args = parser.parse_args()
@@ -133,8 +169,10 @@ def main():
         raise SystemExit('Use uma pasta privada em volume criptografado, fora de um repositório Git.')
     with tempfile.TemporaryDirectory(prefix='wand-privado-', dir=volume) as temp:
         root = Path(temp)
-        if args.mode == 'verificar':
-            inspect_archive(args.arquivo.resolve(strict=True), root)
+        if args.mode != 'backup':
+            data = inspect_archive(args.arquivo.resolve(strict=True), root)
+            if args.mode == 'conferir-restauracao':
+                check_recovered_photos(data, args.banco, args.porta, args.usuario)
             return
         data = root / 'conteudo'
         data.mkdir()

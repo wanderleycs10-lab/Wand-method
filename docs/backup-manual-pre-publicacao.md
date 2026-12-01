@@ -45,3 +45,21 @@ Credenciais de login do PostgreSQL, segredos das Edge Functions, SMTP, configura
 ## Evidência disponível
 
 O Codex ensaiou PostgreSQL 17.12 em instância local descartável sem escuta de rede. Foram verificadas restauração de registros sintéticos de Auth e identidades, propostas, RLS, grants e metadados do Storage, mais round trip GnuPG AES-256 e SHA-256. A resposta S3 fotográfica foi simulada no ensaio. O teste não comprovou a conectividade S3 e o pooler de produção ou a restauração integral do projeto gerenciado. O backup real e a conferência da restauração privada dependem da execução pelo responsável com as credenciais locais e volume criptografado.
+
+### Conferência automática após o restore
+
+Dê ao banco restaurado local um nome iniciado por `wand_recuperacao_`. Após importar o dump em ambiente isolado, execute:
+
+```powershell
+py -3.12 .\scripts\backup-manual.py conferir-restauracao --volume-criptografado "$volumeBackup" --arquivo "$arquivoBackup" --banco wand_recuperacao_qa --porta 55471 --usuario postgres
+```
+
+Informe a porta do seu PostgreSQL descartável. O verificador só conecta em `127.0.0.1`. Ele valida o pacote e cruza as chaves do inventário dos três buckets com `storage.objects` e `fotos_avaliacao` do banco restaurado. A saída mostra somente contagens. Os testes sintéticos em PostgreSQL 17.12 confirmaram a correspondência e detectaram a remoção proposital de um metadado. A conferência de chaves complementa o teste de recuperação binária no Storage isolado descrito acima.
+
+## Prontidão atual
+
+O domínio Resend verificado e a presença de `RESEND_API_KEY` e `WAND_EMAIL_FROM` no cofre de produção foram confirmados pelo responsável. A Edge Function de produção v11 estava ativa, o preflight retornou HTTP 204 e uma chamada sem proposta retornou HTTP 400 antes de qualquer tentativa de envio. O banco registrava, em agregado, duas propostas com envio e um aceite eletrônico ligado a um envio. Essa evidência é histórica. Nenhuma mensagem foi disparada nesta rodada para atestar a chave atual. A consulta de metadados encontrou quatro objetos de avaliação e nenhuma referência sem objeto. Isso não substitui a cópia dos bytes.
+
+O corte permanece bloqueado até a realização do backup real, a conferência do SHA-256 em mídia separada e o ensaio privado de restauração do banco e de um objeto. O responsável precisa da senha vigente do Session pooler, de acesso S3 autorizado e de um volume privado criptografado. Informe apenas o resultado das verificações, sem compartilhar arquivos ou credenciais. Se a senha do pooler ainda estiver indisponível, a decisão sobre a recuperação de acesso deve ocorrer antes do corte.
+
+O rollback do frontend com downloads autenticados sem URL assinada permanece disponível e ensaiado. Em eventual regressão, preservar a barreira das fotografias e os aceites e sessões posteriores ao corte. A restauração do banco exige decisão separada. [Plano de publicação e rollback](parecer-final-da5f4ea.md#plano-autorizado-em-etapa-separada)
