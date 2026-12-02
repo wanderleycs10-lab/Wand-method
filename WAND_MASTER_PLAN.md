@@ -1,0 +1,122 @@
+# WAND METHOD — Plano mestre oficial
+
+A prioridade é receber alunos reais com segurança e estabilizar a operação profissional. Trabalhar em lotes independentes de implementação, testes, homologação, documentação e publicação autorizada. Este documento é a referência de continuidade. Registrar checkpoints intermediários em tarefas extensas e atualizar o estado ao fechar cada lote. Manter credenciais, segredos, dados pessoais e inventários nominativos fora do repositório.
+
+## Estado inicial verificado em 02/12/2026
+
+| Estado | Entrega e evidência |
+| --- | --- |
+| Publicado | Cloudflare Pages e domínio oficial. Implantação oficial `784f846a-53ff-440e-8de8-f26b90aa1b43`, commit `c37558c`, confirmada pelo conector. |
+| Publicado | PWA com identidade oficial, manifesto e Service Worker (`ab72c88`), ícone homologado em Android físico. Cadastro e Turnstile corrigidos (`99ba861`, Edge Function v5), incluindo origens oficiais, CORS e recuperação da verificação. Recebimento e aprovação da primeira solicitação real confirmados em leitura. |
+| Publicado | Minha Conta do WandCoach com alteração de senha. Release de `c37558c` limitada a `admin.html`, com 217 assets da base conferidos e 14 testes proporcionais ao impacto. |
+| Concluído | Backup de produção criptografado de 02/12/2026 às 07h11 de Brasília. Integridade, segunda cópia privada e correspondência dos seis objetos confirmadas pelo responsável. Ensaio anterior comprovou recuperação parcial. |
+| Homologado anteriormente | Principais módulos internos e correções visuais. Preservar essas evidências e execuções na [matriz de encerramento](docs/encerramento-homologacao.md) e no [relatório de publicação](docs/relatorio-publicacao-57145cf.md). |
+| Em homologação | Pages privado com Cloudflare Access, implantação `0b3b5980-dd37-4959-b95e-de910fc56260`, commit `67e3e44`, 73 testes automatizados registrados. Jornada integral do primeiro acesso ainda aberta. |
+| Em desenvolvimento | Etapa 1. Revalidação pré-exclusão, encaminhamento operacional da primeira matrícula e retomada da jornada fictícia. |
+| Pendente | Etapas 2 a 8 conforme escopo abaixo. Confirmar em painel a Site URL, allowlist efetiva, templates e SMTP. A validação física de iPhone segue aberta. |
+
+Produção Supabase `kvxdnreipuahoaostlle`, homologação `kcusxtfvcwqdflszqjes`. Origens oficiais: `https://wandmethod.com.br` e `https://www.wandmethod.com.br`. Trabalhar na branch `dev/design-system-global`, preservando as correções em produção.
+
+## 1. Pendências operacionais
+
+### 1.1 Limpeza seletiva
+
+A autorização prévia limita a limpeza aos três alunos fictícios do inventário privado. Inventário de referência: 253 registros em 44 tabelas e seis objetos, sendo quatro fotografias e dois avatares. Antes de executar, cruzar identidades, IDs, vínculos, dependências diretas e indiretas, referências sem FK e objetos com o inventário e o backup já conferido. Interromper se houver divergência sem explicação.
+
+Remover contas Auth, fichas, treinos e prescrições, exercícios, séries, cargas, sessões e históricos, avaliações físicas e posturais, fotografias e avatares, propostas, contratos e aceites, notificações, anamneses, bem-estar e check-ins, saúde feminina, adaptações, autorizações, gamificação e demais registros exclusivamente associados. Preservar conta administrativa, alunos reais, novas solicitações, contratos reais, arquivos do personal, biblioteca, modelos, métodos, configurações e todos os recursos compartilhados.
+
+Remover os objetos pelo Storage e reconciliar banco/Auth com verificação de órfãos e de preservação dos registros protegidos. Excluir metadados por SQL não remove o arquivo. Manter a exceção de avaliação física circunscrita ao conjunto autorizado e preservar gatilhos e políticas. O navegador integrado abriu a autenticação do projeto de produção. Aguardando sessão autenticada do responsável. Se a interface não aparecer no celular, acessar o painel oficial no navegador do telefone e coordenar os seis objetos individualmente pelo inventário privado. Registrar a contagem efetivamente excluída e o resultado das verificações.
+
+### 1.2 Primeira contratação real
+
+Consulta somente leitura confirmou solicitação aprovada, sem ficha vinculada ou encontrada e sem conta Auth. Sem ficha não foi encontrada contratação vinculada. No fluxo atual, o personal abre **Meus Alunos → Novos Alunos → Iniciar contratação** na solicitação já aprovada. A aplicação prepara a ficha e abre **Nova proposta**. Conferir, preparar e enviar a proposta/contrato pelo aplicativo, acompanhar aceite e condições comerciais e liberar acesso conforme as regras existentes. Sem duplicar solicitações, fichas, propostas ou contratos. Consultas não autorizam escrita nem comunicações ao aluno. A entrada pode prosseguir no fluxo atual independentemente das etapas futuras.
+
+### 1.3 Jornada fictícia de ponta a ponta
+
+Reaproveitar a solicitação QA Jornada Turnstile enviada em Android físico, aprovada e vinculada à proposta em homologação. A etapa de e-mail esbarrou na lista de destinatários permitidos. Usar uma caixa de teste controlada e acessível, autorizada e sem conta naquele ambiente. Prosseguir com o envio real do contrato, recebimento, abertura do link, aceite, condições de liberação, criação de conta, definição segura da senha, primeiro login e painel. Não reutilizar conta já existente para comprovar primeiro acesso nem reenviar a solicitação inicial sem necessidade comprovada.
+
+## 2. Push e e-mail
+
+Auditar e reutilizar infraestrutura, preservar manifesto, Service Worker e identidade do PWA. Validar push real em Android e iOS compatíveis com o app fechado. Simulação mede integração e comportamento, mas não comprova entrega real.
+
+- **Personal.** Nova solicitação de cadastro, preferências preenchidas, orçamento aceito ou alteração solicitada, contrato aceito, pagamento confirmado por fonte válida, primeiro acesso, jornada inicial concluída, anamnese preenchida, check-in solicitado e enviado, treino iniciado quando relevante, concluído ou interrompido, adaptação solicitada, fotos enviadas, avaliações preenchidas, alterações relevantes no perfil, autorizações concedidas/revogadas, mensagens e pendências. Auditar módulos para complementar eventos relevantes.
+- **Aluno.** Solicitação recebida e aprovada, pedido de preferências, orçamento novo ou atualizado, contrato disponível e confirmação de aceite, acesso liberado, treino novo ou atualizado, check-in solicitado ou respondido, avaliação disponível, relatório publicado, pedido de fotos, mensagens e ações relevantes do personal. Para destinatários sem conta ou inscrição válida, usar canais externos autorizados, principalmente e-mail.
+- **Regras.** Integrar com a central, abrir registro e etapa exatos, preservar destino pelo login e diferenciar informação de ação. Leitura não resolve pendência. Isolar usuários, evitar duplicidades e excesso de alertas, registrar envio e falhas e tratar inscrições vencidas. Oferecer gerenciamento e ativação posterior sem repetir pedidos após recusa. Omitir conteúdo clínico/sensível da tela bloqueada.
+- **E-mail.** Reutilizar infraestrutura e domínio oficial. Automatizar recebimento e aprovação da solicitação, convite para preferências, disponibilização e mudanças do orçamento, contrato e confirmação de aceite, instruções de pagamento quando aplicáveis, liberação, definição e recuperação de senha. Links temporários vinculados a destinatário e finalidade. Retentativas idempotentes e trilha que distinga aceitação pelo provedor de entrega efetiva. Preservar privacidade e segurança.
+
+## 3. Pré-contratação, orçamento e continuidade
+
+A aprovação passa a confirmar interesse e iniciar a pré-contratação. O contrato vem depois do orçamento aceito. Fluxo:
+
+1. Aluno solicita atendimento e o personal é notificado.
+2. Personal aprova. Aluno recebe e-mail automático com link seguro para preferências, sem conta ativa.
+3. Aluno preenche preferências. Personal recebe alerta e analisa.
+4. Personal define e envia orçamento. Aluno aceita, recusa ou solicita ajustes e o personal recebe a comunicação.
+5. Aceite direciona o personal à geração do contrato com dados e valores acordados. Aluno recebe e aceita.
+6. Cumpridas condições comerciais e de pagamento, personal libera o acesso. Aluno recebe instruções de senha, faz primeiro login e o personal recebe confirmação.
+
+Cada etapa tem status, ação e comunicação. Presencial coleta frequência semanal, dias, horários e flexibilidade, tipo de local (academia, condomínio, residência ou outro), estabelecimento, bairro, endereço necessário e observações. Semipresencial coleta frequência, disponibilidade, preferências e local de encontros, estrutura e observações. Consultoria online coleta frequência, disponibilidade, local habitual, equipamentos/estrutura e observações. Informações clínicas ficam em anamnese/avaliações sob as autorizações correspondentes.
+
+Personal define mensalidade, frequência contratada, duração, descontos, condições, pagamento, vigência e particularidades; considerar deslocamento, localização, frequência, disponibilidade e serviço. Nenhum preço ou horário confirmado automaticamente. Independente do WAND AGENDA, com integração futura prevista. Em negociação externa ou de aluno antigo, personal pode preencher preferências e condições já acordadas e avançar à contratação respeitando o aceite.
+
+Orçamento admite criação, rascunho, edição antes de enviar, envio, acompanhamento, ajustes, contraproposta, aceite e recusa. Preservar versões e valores; alterações de condições aceitas devem ficar explícitas; evitar duplicar propostas ou contratos. Retomar na etapa exata e manter pendência enquanto houver ação. Estados incluem aguardar preferências, preparar/continuar orçamento, aguardar aceite, revisar contraproposta, gerar/continuar contrato, aguardar aceite contratual/pagamento, liberar acesso e aguardar primeiro login. Solicitação aprovada não oferece nova aprovação.
+
+## 4. Padrão global
+
+Ações intermediárias continuam para a etapa lógica com feedback. Ações definitivas exibem confirmação global após o sucesso efetivo e retornam ao destino contextual. Diferenciar confirmação prévia, processamento, conclusão, erro e informação intermediária. Evitar confirmações e etapas redundantes. Preservar progresso, etapa, destino após atualização e retorno contextual em ambos os perfis. Notificações e pendências abrem registro e etapa correspondentes. Evitar retorno automático à central se houver próxima ação conhecida.
+
+Preservar fundo preto no tema escuro, centrais douradas, interiores prateados, ícones funcionais oficiais dourados sem emojis, ilha inferior fixa com ícones prateados, logo oficial, cartões e botões premium, cabeçalhos, tipografia e espaçamentos uniformes, apenas um Voltar contextual e temas claro/escuro. Navegar por cartões/ícones e abrir formulários e detalhes em telas próprias. Auditar divergências sem redesenhar o sistema aprovado.
+
+## 5. Infraestrutura, segurança e backups
+
+- **Migração de domínio.** Verificar Site URL, allowlist efetiva, templates, SMTP, recuperação, criação de conta, contratação, CORS, CSP, Edge Functions, Turnstile, referências GitHub Pages, Service Worker, manifesto e as duas origens oficiais. Avaliar impacto antes de remover compatibilidade legada e preservar segurança. [Auditoria existente](docs/auditoria-origens-cadastro.md)
+- **iPhone físico.** Validar instalação Safari, ícone, abertura, login, cadastro, atualização, push em versões compatíveis, permissões, navegação, links externos e recuperação. Registrar limitações e distinguir emulação de aparelho físico.
+- **Repositório privado.** Verificar impacto no Pages, integrações, publicação e automações. Confirmar acesso público ao app e apresentar procedimento e riscos. Visibilidade só muda com autorização específica.
+- **Código e exposição.** Auditar arquivos públicos excedentes, fontes, source maps, segredos, tokens, chaves, configurações internas, documentação, regras estratégicas, dependências, permissões Supabase, RLS, Edge Functions e dados expostos. Separar o necessário no navegador do que deve permanecer no servidor. Minificação/ofuscação não protegem acesso. Preservar operação e apresentar propostas antes de mudanças arquiteturais extensas.
+- **Backups automáticos.** Propor solução para aprovação, com banco, Auth necessário à recuperação, Storage (fotos/avatares), configurações, inventários, criptografia, integridade, guarda privada, retenção, monitoramento e ensaios periódicos. Preservar cópias atuais, eliminar etapas manuais repetitivas e manter segredos fora do Git. Distinguir backup validado, recuperação parcial e restauração completa. Apresentar custos e limitações antes de contratação. [Procedimento atual](docs/backup-manual-pre-publicacao.md)
+
+## 6. Expansão após estabilização
+
+- **WAND AGENDA.** Recuperar requisitos prévios. Agenda, disponibilidade ao aluno, preferências semanais, confirmações, remarcação, aprovação/recusa com justificativa quando necessária, disponibilidade dinâmica, histórico, presença automática e notificações. Personal mantém controle final. Sem cálculo obrigatório de deslocamento, fila de preferência ou duplicação de presença e início de atendimento.
+- **Google Agenda.** Fonte principal. Eventos pessoais, profissionais e compartilhados, bloqueio quando aplicável, opção de ignorar compartilhados que não ocupam horário, privacidade familiar, disponibilidade sem detalhes e sincronização com prevenção de conflitos. Aluno usa só o WAND METHOD.
+- **WhatsApp.** Recuperar planejamento. Cada personal configura número profissional próprio. Confirmações preferencialmente 8–12 horas antes, opção de confirmar/remarcar, mensagens por aluno, regras para alunos que treinam juntos e avaliação de grupos pela API oficial. Integrar respostas à agenda, rastrear entregas/respostas, evitar duplicidade e respeitar autorizações, consentimentos e políticas. Projetar o isolamento entre profissionais/números. Avaliar custos, limitações, confiabilidade e segurança de alternativas oficiais antes de contratar/conectar número real, sem expor contas a bloqueios indevidos.
+
+## 7. Protocolo permanente de homologação
+
+- **Aluno.** Link oficial, abertura, instalação/identidade PWA, solicitação com Turnstile real, recebimento e aprovação pelo personal, comunicação, pré-contratação, orçamento e negociação, contrato, aceite, condições de liberação, senha, primeiro login, painel, notificações e funcionalidades internas.
+- **Personal.** Login, Minha Conta, alteração de senha, push, caixa de adesão, aprovação, pré-contratação, orçamento, contrato, liberação, gestão de alunos, prescrição, acompanhamento, avaliações, relatórios, retorno contextual e retomada de processos.
+- **Por impacto.** Android, iOS compatível, desktop, claro/escuro, atualização da página, instalação nova pelas diferentes entradas incluindo login, atualização de instalação existente, isolamento, preservação de dados, integrações reais, notificações, links externos, autenticação e identidade visual. Separar testes automatizados, simulados, hospedados e físicos. Quantidade de testes não substitui jornada comprovada.
+
+## 8. Execução e continuidade
+
+Executar análise, correções, regressões, homologação e documentação em lotes autônomos. Concluir dependências antes de avançar e seguir em tarefas independentes se houver bloqueio. Pedir intervenção indispensável em linguagem simples para uso por celular. Não usar dados reais em testes sem autorização e não alterar contas reais para simular fluxos. Escritas de teste só em homologação privada, com isolamento e segurança preservados.
+
+Publicações prontas e autorizadas são independentes. Verificar compatibilidade com produção e preservação de dados, rodar testes proporcionais, preparar reversão e registrar arquivos e commits. Nova publicação, mudança sensível, exclusão fora do escopo autorizado ou serviço pago exige autorização específica. Confirmar publicação no destino antes de declarar implantada.
+
+A cada checkpoint registrar etapa, última ação, arquivos, commit, testes, resultados, pendências, autorizações, bloqueios e próxima ação. Retomar deste ponto sem repetir trabalho comprovado. Relatar separadamente execução, testes, homologação e publicação, com pendências reais.
+
+## Ordem de execução
+
+1. Exclusão seletiva autorizada.
+2. Entrada do primeiro aluno real.
+3. Contratação e primeiro acesso em homologação.
+4. Push real.
+5. E-mail automático.
+6. Pré-contratação e orçamento.
+7. Jornada inteligente de contratação.
+8. Navegação e confirmações globais.
+9. Auditoria de Auth e domínios.
+10. PWA em iPhone físico.
+11. Preparação da privatização.
+12. Proteção do código e auditoria de exposição.
+13. Backups automatizados.
+14. WAND AGENDA.
+15. Google Agenda.
+16. WhatsApp.
+
+## Checkpoint 02/12/2026
+
+- **Base e evidências.** `c37558c` em produção. `67e3e44` em homologação. Consulta de produção confirmou solicitação real aprovada, sem ficha e sem Auth. Nenhum teste anterior foi repetido para esta alteração documental.
+- **Arquivos.** `WAND_MASTER_PLAN.md`, versionado no commit que introduz este checkpoint.
+- **Autorizações.** Exclusão seletiva previamente autorizada e backup validado. Matrícula real somente em leitura neste lote. Mudanças de escopo futuro aguardam autorizações aplicáveis.
+- **Próxima ação.** Após login no Storage, conferir os seis objetos e as dependências atuais antes da exclusão. Em paralelo, o primeiro aluno pode ser encaminhado pelo fluxo comercial atual. Para concluir a jornada fictícia, confirmar destinatário controlado permitido e sem conta na homologação.
