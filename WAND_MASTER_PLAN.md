@@ -25,7 +25,7 @@ A autorização prévia limita a limpeza aos três alunos fictícios do inventá
 
 Remover contas Auth, fichas, treinos e prescrições, exercícios, séries, cargas, sessões e históricos, avaliações físicas e posturais, fotografias e avatares, propostas, contratos e aceites, notificações, anamneses, bem-estar e check-ins, saúde feminina, adaptações, autorizações, gamificação e demais registros exclusivamente associados. Preservar conta administrativa, alunos reais, novas solicitações, contratos reais, arquivos do personal, biblioteca, modelos, métodos, configurações e todos os recursos compartilhados.
 
-Remover os objetos pelo Storage e reconciliar banco/Auth com verificação de órfãos e de preservação dos registros protegidos. Excluir metadados por SQL não remove o arquivo. Manter a exceção de avaliação física circunscrita ao conjunto autorizado e preservar gatilhos e políticas. O navegador integrado abriu a autenticação do projeto de produção. Aguardando sessão autenticada do responsável. Se a interface não aparecer no celular, acessar o painel oficial no navegador do telefone e coordenar os seis objetos individualmente pelo inventário privado. Registrar a contagem efetivamente excluída e o resultado das verificações.
+Remover os objetos pelo Storage e reconciliar banco/Auth com verificação de órfãos e de preservação dos registros protegidos. Excluir metadados por SQL não remove o arquivo. Manter a exceção de avaliação física circunscrita ao conjunto autorizado e preservar gatilhos e políticas. O navegador integrado permaneceu no login. A sessão autenticada no navegador particular do celular é separada. Uma nova consulta somente leitura confirmou os três alvos e os seis objetos exatos. Aguardar confirmação da remoção desses objetos no painel antes da limpeza transacional do banco e do Auth. Se a interface não aparecer no celular, acessar o painel oficial no navegador do telefone e coordenar os seis objetos individualmente pelo inventário privado. Registrar a contagem efetivamente excluída e o resultado das verificações.
 
 ### 1.2 Primeira contratação real
 
@@ -33,7 +33,11 @@ Consulta somente leitura confirmou solicitação aprovada, sem ficha vinculada o
 
 ### 1.3 Jornada fictícia de ponta a ponta
 
-Reaproveitar a solicitação QA Jornada Turnstile enviada em Android físico, aprovada e vinculada à proposta em homologação. A etapa de e-mail esbarrou na lista de destinatários permitidos. Usar uma caixa de teste controlada e acessível, autorizada e sem conta naquele ambiente. Prosseguir com o envio real do contrato, recebimento, abertura do link, aceite, condições de liberação, criação de conta, definição segura da senha, primeiro login e painel. Não reutilizar conta já existente para comprovar primeiro acesso nem reenviar a solicitação inicial sem necessidade comprovada.
+Reaproveitar as evidências do [parecer final sobre o aceite](docs/parecer-final-da5f4ea.md). No contrato fictício já aceito, o recebimento via Resend, link, código de seis dígitos, aceite único, invalidação do código, auditoria e estado no painel foram comprovados. Não repetir envio nem aceite para comprovar essas etapas.
+
+A solicitação QA Jornada Turnstile preserva a evidência distinta de envio e aprovação em Android físico. Em leitura, sua ficha 7 ainda aguardava contrato e não tinha conta. Para o teste restante, usar o contrato já aceito da ficha 5: o Auth foi provisionado, o convite consta como enviado e ainda não há configuração de senha nem primeiro login registrados. O ensaio SQL em homologação comprovou, com rollback, a exigência de pagamento e a gravação da ativação e do estado ativo. Esse ensaio não comprova acesso pela interface.
+
+Próximo teste real: usar o convite de acesso já emitido para a ficha 5. Se expirado, avaliar reemissão somente do convite no mesmo destinatário controlado. Conferir definição da senha, condição de acesso, ativação conforme aceite, pagamento e vínculo Auth, primeiro login e painel. Novo destinatário só se for comprovado que o convite atual não pode ser utilizado ou reemitido com segurança.
 
 ## 2. Push e e-mail
 
@@ -119,4 +123,4 @@ A cada checkpoint registrar etapa, última ação, arquivos, commit, testes, res
 - **Base e evidências.** `c37558c` em produção. `67e3e44` em homologação. Consulta de produção confirmou solicitação real aprovada, sem ficha e sem Auth. Nenhum teste anterior foi repetido para esta alteração documental.
 - **Arquivos.** `WAND_MASTER_PLAN.md`, versionado no commit que introduz este checkpoint.
 - **Autorizações.** Exclusão seletiva previamente autorizada e backup validado. Matrícula real somente em leitura neste lote. Mudanças de escopo futuro aguardam autorizações aplicáveis.
-- **Próxima ação.** Após login no Storage, conferir os seis objetos e as dependências atuais antes da exclusão. Em paralelo, o primeiro aluno pode ser encaminhado pelo fluxo comercial atual. Para concluir a jornada fictícia, confirmar destinatário controlado permitido e sem conta na homologação.
+- **Próxima ação.** Após login no Storage, conferir os seis objetos e as dependências atuais antes da exclusão. Em paralelo, o primeiro aluno pode ser encaminhado pelo fluxo comercial atual. Para concluir o teste de primeiro acesso, reaproveitar o convite já registrado da ficha fictícia com contrato aceito.
