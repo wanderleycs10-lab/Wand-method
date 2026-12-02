@@ -1,0 +1,84 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import { cadastroHandler } from '../supabase/functions/wand-cadastro-seguro/handler.mjs';
+
+const official = 'https://www.wandmethod.com.br';
+const legacy = 'https://wanderleycs10-lab.github.io';
+const qa = 'https://wand-method-homologacao.pages.dev';
+const prodDB = 'https://kvxdnreipuahoaostlle.supabase.co';
+const qaDB = 'https://kcusxtfvcwqdflszqjes.supabase.co';
+const data = { nome: 'Pessoa fictícia', email: ' Pessoa@wand.test ', whatsapp: '11900000000', modalidade: 'online', turnstileToken: 'fixture' };
+function submit(origin, method = 'POST', body = data) {
+  return new Request('https://edge.invalid/cadastro', {
+    method, headers: origin ? { Origin: origin, 'Content-Type': 'application/json' } : {},
+    body: method === 'POST' ? JSON.stringify(body) : undefined,
+  });
+}
+function fixture({ projectUrl = prodDB, result, failure, registerError } = {}) {
+  const calls = [];
+  return { calls, execute: cadastroHandler({
+    projectUrl, secret: 'test-only',
+    async verify(form) {
+      calls.push(['verify', form.get('response')]);
+      if (failure) throw new Error('timeout');
+      return result ?? { success: true, hostname: 'www.wandmethod.com.br', action: 'solicitar_cadastro' };
+    },
+    async register(values) {
+      calls.push(['register', values]);
+      return { error: registerError };
+    },
+  }) };
+}
+test('preflight responde exclusivamente às origens autorizadas de cada ambiente', async () => {
+  for (const [db, origin, foreign] of [[prodDB, official, qa], [qaDB, qa, official]]) {
+    const { execute, calls } = fixture({ projectUrl: db });
+    const ok = await execute(submit(origin, 'OPTIONS'));
+    assert.equal(ok.status, 204);
+    assert.equal(ok.headers.get('access-control-allow-origin'), origin);
+    assert.equal(ok.headers.get('vary'), 'Origin');
+    for (const disallowed of [foreign, null, 'https://www.wandmethod.com.br.example.test']) {
+      const blocked = await execute(submit(disallowed));
+      assert.equal(blocked.status, 403);
+      assert.equal(blocked.headers.has('access-control-allow-origin'), false);
+    }
+    assert.deepEqual(calls, []);
+  }
+});
+
+test('grava apenas com token válido, ação esperada e hostname da origem', async () => {
+  for (const result of [
+    { success: false, 'error-codes': ['timeout-or-duplicate'] },
+    { success: true, hostname: 'other.test', action: 'solicitar_cadastro' },
+    { success: true, hostname: 'www.wandmethod.com.br', action: 'outro' },
+    { success: true, hostname: 'www.wandmethod.com.br' },
+  ]) {
+    const { execute, calls } = fixture({ result });
+    assert.equal((await execute(submit(official))).status, 403);
+    assert.deepEqual(calls, [['verify', 'fixture']]);
+  }
+  const { execute, calls } = fixture();
+  assert.equal((await execute(submit(official, 'POST', { ...data, turnstileToken: '' }))).status, 400);
+  assert.deepEqual(calls, []);
+  assert.equal((await execute(submit(official))).status, 200);
+  assert.equal(calls[1][1].p_email, 'pessoa@wand.test');
+});
+
+test('preserva compatibilidade com a origem legada e limita repetição de pedidos', async () => {
+  const { execute } = fixture({
+    result: { success: true, hostname: 'wanderleycs10-lab.github.io' },
+    registerError: { message: 'Já existe uma solicitação recente' },
+  });
+  const response = await execute(submit(legacy));
+  assert.equal(response.status, 429);
+  assert.equal((await response.json()).code, 'duplicate');
+  assert.equal((await fixture({ failure: true }).execute(submit(official))).status, 503);
+});
+
+test('formulário restringe script, frame e conexões às dependências do cadastro', () => {
+  const html = readFileSync(new URL('../solicitar-cadastro.html', import.meta.url), 'utf8');
+  assert.match(html, /script-src 'self' https:\/\/challenges\.cloudflare\.com;/);
+  assert.match(html, /frame-src https:\/\/challenges\.cloudflare\.com;/);
+  assert.match(html, /connect-src 'self' https:\/\/challenges\.cloudflare\.com https:\/\/kvxdnreipuahoaostlle\.supabase\.co\/functions\/v1\/wand-cadastro-seguro;/);
+  assert.match(html, /id="enviar" type="submit" disabled/);
+});
