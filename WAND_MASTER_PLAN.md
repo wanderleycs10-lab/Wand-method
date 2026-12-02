@@ -12,7 +12,8 @@ A prioridade é receber alunos reais com segurança e estabilizar a operação p
 | Concluído | Backup de produção criptografado de 02/12/2026 às 07h11 de Brasília. Integridade, segunda cópia privada e correspondência dos seis objetos confirmadas pelo responsável. Ensaio anterior comprovou recuperação parcial. |
 | Homologado anteriormente | Principais módulos internos e correções visuais. Preservar essas evidências e execuções na [matriz de encerramento](docs/encerramento-homologacao.md) e no [relatório de publicação](docs/relatorio-publicacao-57145cf.md). |
 | Em homologação | Pages privado com Cloudflare Access, implantação `0b3b5980-dd37-4959-b95e-de910fc56260`, commit `67e3e44`, 73 testes automatizados registrados. Jornada integral do primeiro acesso ainda aberta. |
-| Em desenvolvimento | Etapa 1. Revalidação pré-exclusão, encaminhamento operacional da primeira matrícula e retomada da jornada fictícia. |
+| Concluído | Exclusão seletiva de três contas fictícias em produção, com verificação pós-commit. |
+| Em desenvolvimento | Primeiro acesso em homologação e inventário da infraestrutura de push. |
 | Pendente | Etapas 2 a 8 conforme escopo abaixo. Confirmar em painel a Site URL, allowlist efetiva, templates e SMTP. A validação física de iPhone segue aberta. |
 
 Produção Supabase `kvxdnreipuahoaostlle`, homologação `kcusxtfvcwqdflszqjes`. Origens oficiais: `https://wandmethod.com.br` e `https://www.wandmethod.com.br`. Trabalhar na branch `dev/design-system-global`, preservando as correções em produção.
@@ -25,7 +26,7 @@ A autorização prévia limita a limpeza aos três alunos fictícios do inventá
 
 Remover contas Auth, fichas, treinos e prescrições, exercícios, séries, cargas, sessões e históricos, avaliações físicas e posturais, fotografias e avatares, propostas, contratos e aceites, notificações, anamneses, bem-estar e check-ins, saúde feminina, adaptações, autorizações, gamificação e demais registros exclusivamente associados. Preservar conta administrativa, alunos reais, novas solicitações, contratos reais, arquivos do personal, biblioteca, modelos, métodos, configurações e todos os recursos compartilhados.
 
-Remover os objetos pelo Storage e reconciliar banco/Auth com verificação de órfãos e de preservação dos registros protegidos. Excluir metadados por SQL não remove o arquivo. Manter a exceção de avaliação física circunscrita ao conjunto autorizado e preservar gatilhos e políticas. O navegador integrado permaneceu no login. A sessão autenticada no navegador particular do celular é separada. Uma nova consulta somente leitura confirmou os três alvos e os seis objetos exatos. Aguardar confirmação da remoção desses objetos no painel antes da limpeza transacional do banco e do Auth. Se a interface não aparecer no celular, acessar o painel oficial no navegador do telefone e coordenar os seis objetos individualmente pelo inventário privado. Registrar a contagem efetivamente excluída e o resultado das verificações.
+Remover os objetos pelo Storage e reconciliar banco/Auth com verificação de órfãos e de preservação dos registros protegidos. Excluir metadados por SQL não remove o arquivo. Manter a exceção de avaliação física circunscrita ao conjunto autorizado e preservar gatilhos e políticas. O responsável removeu os seis objetos pelo painel. A ausência dos caminhos exatos foi confirmada antes e depois da transação de limpeza do banco e do Auth. Se a interface não aparecer no celular, acessar o painel oficial no navegador do telefone e coordenar os seis objetos individualmente pelo inventário privado. Registrar a contagem efetivamente excluída e o resultado das verificações.
 
 ### 1.2 Primeira contratação real
 
@@ -118,7 +119,15 @@ A cada checkpoint registrar etapa, última ação, arquivos, commit, testes, res
 15. Google Agenda.
 16. WhatsApp.
 
-## Checkpoint 02/12/2026
+## Checkpoint 02/12/2026 às 19h02 UTC
+
+- **Limpeza concluída.** Seis objetos removidos pelo painel e 247 registros de banco/Auth em 43 tabelas removidos na transação, incluindo as três fichas e as três contas. Total reconciliado com o inventário: 253.
+- **Integridade.** Todos os predicados do inventário retornaram zero antes do commit. As restrições referenciais foram verificadas e os checksums de registros fora do escopo em tabelas inventariadas e descendentes por FK permaneceram iguais. Duas tentativas abortaram integralmente por ordem de dependências entre sessões, adaptações e protocolos. A ordem foi corrigida sem alterar as constraints.
+- **Pós-commit.** Zero fichas, zero objetos nos seis caminhos, uma conta Auth com perfil administrativo, uma solicitação real aprovada preservada e gatilho de proteção de avaliações liberadas habilitado. Nenhuma implantação foi realizada.
+- **Próxima frente.** Reaproveitar o convite fictício existente para comprovar senha e primeiro acesso. Na auditoria independente de push, foram localizados handlers de recebimento e clique no service worker, configuração pública VAPID e ensaio SQL de inscrição e fila. A regressão dirigida de entrega passou (1/1). Ainda é necessário confirmar transporte e agendamento efetivos em homologação e testar entrega real em dispositivo autorizado.
+- **Arquivos.** Apenas este plano foi atualizado no commit deste checkpoint.
+
+## Checkpoint anterior de 02/12/2026
 
 - **Base e evidências.** `c37558c` em produção. `67e3e44` em homologação. Consulta de produção confirmou solicitação real aprovada, sem ficha e sem Auth. Nenhum teste anterior foi repetido para esta alteração documental.
 - **Arquivos.** `WAND_MASTER_PLAN.md`, versionado no commit que introduz este checkpoint.
