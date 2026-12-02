@@ -64,3 +64,18 @@ as $$
 $$;
 revoke all on function public.wand_qa_push_destino(text) from public,anon,authenticated,service_role;
 grant execute on function public.wand_qa_push_destino(text) to service_role;
+
+create or replace function public.wand_qa_destinatario_autorizado(p_email text)
+returns boolean language sql stable security definer set search_path = ''
+as $$
+  select case when count(*) = 0 then null else
+    bool_or(decrypted_secret=encode(extensions.digest(lower(trim(p_email)),'sha256'),'hex')) end
+  from vault.decrypted_secrets where name='wand_qa_email_destino_hash';
+$$;
+revoke all on function public.wand_qa_destinatario_autorizado(text) from public,anon,authenticated,service_role;
+grant execute on function public.wand_qa_destinatario_autorizado(text) to service_role;
+
+-- O gateway lê somente os campos usados para conferir o destinatário e o estado.
+grant select (id,email,status) on public.wand_solicitacoes_cadastro to service_role;
+grant select (solicitacao_id,treinador_id) on public.wand_precontratacoes to service_role;
+grant select (id,destinatario_id,lida_em,atendida_em,criada_em) on public.wand_notificacoes_internas to service_role;

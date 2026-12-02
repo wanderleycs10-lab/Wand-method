@@ -53,8 +53,8 @@ Deno.serve(async (request) => {
   let publica = Deno.env.get('WAND_QA_VAPID_PUBLIC_KEY');
   let privada = Deno.env.get('WAND_QA_VAPID_PRIVATE_KEY');
   const email = Deno.env.get('WAND_QA_EMAIL_DESTINO')?.trim().toLowerCase();
-  if ((!titular || !endpoint) && email) {
-    const { data } = await db.rpc('wand_qa_push_destino', { p_email: email });
+  if (!titular || !endpoint) {
+    const { data } = await db.rpc('wand_qa_push_destino', { p_email: email || '' });
     if (data?.length === 1) ({ endpoint, user_id: titular } = data[0]);
   }
   if (!(publica && privada)) {
@@ -62,9 +62,9 @@ Deno.serve(async (request) => {
     publica = data?.publicKey;
     privada = data?.privateKey;
   }
-  const contato = Deno.env.get('WAND_QA_VAPID_CONTATO') || (email ? 'mailto:' + email : '');
+  const contato = Deno.env.get('WAND_QA_VAPID_CONTATO') || (email ? 'mailto:' + email : origem);
   if (!titular || !uuid.test(titular) || !endpoint || !endpointPermitido(endpoint)
-      || !publica || !privada || !contato.startsWith('mailto:')) {
+      || !publica || !privada || !(contato.startsWith('mailto:') || contato === origem)) {
     return new Response(null, { status: 503 });
   }
 

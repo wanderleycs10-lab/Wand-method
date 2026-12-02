@@ -83,7 +83,11 @@ Deno.serve(async req => {
 
   const { data: pedido } = await banco.from('wand_solicitacoes_cadastro').select('email,status').eq('id', id).maybeSingle();
   const email = pedido?.email?.trim().toLowerCase();
-  if (!email || email !== Deno.env.get('WAND_QA_EMAIL_DESTINO')?.trim().toLowerCase()) return responder({}, 403);
+  if (!email) return responder({}, 403);
+  const destino = await banco.rpc('wand_qa_destinatario_autorizado', { p_email: email });
+  const permitido = !destino.error && (destino.data === true ||
+    (destino.data === null && email === Deno.env.get('WAND_QA_EMAIL_DESTINO')?.trim().toLowerCase()));
+  if (!permitido) return responder({}, 403);
   const resend = Deno.env.get('RESEND_API_KEY');
   const from = Deno.env.get('WAND_EMAIL_FROM');
   if (!resend || !from) return responder({}, 503);
