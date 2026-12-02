@@ -275,6 +275,9 @@
     const { data: { user }, error } = await db.auth.getUser();
     if (error || !user) return;
     usuarioId = user.id;
+    const permissoes = document.createElement('div');
+    nav.after(permissoes);
+    window.wandMontarPermissoesPush(permissoes, db).catch(() => {});
     document.dispatchEvent(new Event('wand:notificacoes-identificadas'));
     const { data: aluno } = await db.from('alunos').select('id').eq('user_id', usuarioId).single();
     if (aluno) { alunoId = aluno.id; await atualizar(); }

@@ -1,0 +1,139 @@
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const qa = 'https://kcusxtfvcwqdflszqjes.supabase.co';
+const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const encoder = new TextEncoder();
+const receber = { titulo: 'Recebemos sua solicitação', texto: 'O WandCoach vai analisar seu pedido de atendimento.' };
+const aprovar = { titulo: 'Sua solicitação foi aprovada', texto: 'Informe suas preferências para o WandCoach preparar o orçamento.', botao: 'Informar preferências' };
+const orcamento = { titulo: 'Seu orçamento está disponível', texto: 'Consulte as condições e informe sua decisão ao WandCoach.', botao: 'Consultar orçamento' };
+
+function resposta(req: Request, origem: string, dados: unknown, status = 200) {
+  const headers = new Headers({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store', Vary: 'Origin' });
+  if (req.headers.get('Origin') === origem) {
+    headers.set('Access-Control-Allow-Origin', origem);
+    headers.set('Access-Control-Allow-Headers', 'authorization, apikey, content-type, x-client-info');
+    headers.set('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  }
+  return new Response(status === 204 ? null : JSON.stringify(dados), { status, headers });
+}
+
+async function chaveHmac(segredo: string) {
+  return crypto.subtle.importKey('raw', encoder.encode(segredo), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
+}
+const mensagem = (id: string) => encoder.encode('wand:comercial:v1:' + id);
+
+Deno.serve(async req => {
+  const origem = Deno.env.get('WAND_QA_APP_ORIGIN') ?? '';
+  const responder = (valor: unknown, status = 200) => resposta(req, origem, valor, status);
+  if (Deno.env.get('SUPABASE_URL') !== qa || origem !== 'https://wand-method-homologacao.pages.dev') return responder({}, 503);
+  if (req.headers.has('Origin') && req.headers.get('Origin') !== origem) return responder({}, 403);
+  if (req.method === 'OPTIONS') return responder(null, 204);
+  if (req.method !== 'POST') return responder({}, 405);
+
+  const acesso = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  const segredo = Deno.env.get('WAND_QA_LINK_COMERCIAL_SECRET');
+  if (!acesso || !segredo || segredo.length < 32) return responder({}, 503);
+  const banco = createClient(qa, acesso, { auth: { persistSession: false, autoRefreshToken: false } });
+  let body;
+  try { body = JSON.parse((await req.text()).slice(0, 12000)); } catch { return responder({}, 400); }
+  const acao = body?.acao;
+  const match = typeof body?.token === 'string' && body.token.match(/^([a-f0-9-]{36})\.([a-f0-9]{64})$/i);
+  if (acao === 'responder') {
+    if (!match || !uuid.test(match[1])) return responder({}, 404);
+    const bytes = Uint8Array.from(match[2].match(/../g)!, x => parseInt(x, 16));
+    const chave = await chaveHmac(segredo);
+    if (!await crypto.subtle.verify('HMAC', chave, bytes, mensagem(match[1]))) return responder({}, 404);
+    const { data, error } = await banco.rpc('wand_responder_link_comercial', {
+      p_link: match[1], p_acao: body.operacao, p_dados: body.dados ?? {},
+    });
+    return error ? responder({ erro: 'Convite ou ação indisponível. Confira os campos e tente novamente.' }, 409) : responder(data);
+  }
+  if (!['enviar', 'processar'].includes(acao) || !Number.isSafeInteger(body.solicitacao_id) || body.solicitacao_id < 1)
+    return responder({}, 400);
+  const bearer = req.headers.get('Authorization')?.match(/^Bearer (.+)$/i)?.[1];
+  if (!bearer) return responder({}, 401);
+  const id = body.solicitacao_id;
+  const automatico = acao === 'processar';
+  if (automatico) {
+    if (bearer !== acesso || !['recebimento','preferencias'].includes(body.finalidade)) return responder({}, 403);
+  } else {
+    const { data: auth } = await banco.auth.getUser(bearer);
+    if (!auth.user) return responder({}, 401);
+    const { data: pre } = await banco.from('wand_precontratacoes').select('treinador_id')
+      .eq('solicitacao_id', id).eq('treinador_id', auth.user.id).maybeSingle();
+    if (!pre) return responder({}, 403);
+    const { data: perfil } = await banco.from('profiles').select('role').eq('id', auth.user.id).maybeSingle();
+    if (perfil?.role !== 'admin') return responder({}, 403);
+  }
+
+  const { data: pedido } = await banco.from('wand_solicitacoes_cadastro').select('email,status').eq('id', id).maybeSingle();
+  const email = pedido?.email?.trim().toLowerCase();
+  if (!email || email !== Deno.env.get('WAND_QA_EMAIL_DESTINO')?.trim().toLowerCase()) return responder({}, 403);
+  const resend = Deno.env.get('RESEND_API_KEY');
+  const from = Deno.env.get('WAND_EMAIL_FROM');
+  if (!resend || !from) return responder({}, 503);
+
+  let modelo: { titulo: string; texto: string; botao?: string };
+  let registro: { id: string; email_aceito_em: string | null } | null = null;
+  let evento: string | null = null;
+  const finalidade = body.finalidade;
+  if (finalidade === 'recebimento') {
+    evento = 'solicitacao_recebida';
+    modelo = receber;
+  } else if (finalidade === 'preferencias' || finalidade === 'orcamento') {
+    if (automatico && finalidade === 'preferencias') {
+      const { data, error } = await banco.rpc('wand_preparar_convite_adesao_fila', { p_solicitacao_id: id });
+      if (error) return responder({}, 502);
+      if (data !== true) return responder({}, 409);
+      evento = 'solicitacao_aprovada';
+    }
+    modelo = finalidade === 'preferencias' ? aprovar : orcamento;
+    const versao = finalidade === 'preferencias' ? 0 : body.versao;
+    if (!Number.isSafeInteger(versao) || (finalidade === 'orcamento' && versao < 1)) return responder({}, 400);
+    const resultado = await banco.from('wand_links_comerciais').select('id,email_aceito_em')
+      .eq('solicitacao_id', id).eq('finalidade', finalidade).eq('versao', versao)
+      .gt('expira_em', new Date().toISOString()).is('usado_em', null).maybeSingle();
+    registro = resultado.data;
+    if (!registro) return responder({}, 404);
+    if (registro.email_aceito_em) return responder({ estado: 'aceita' });
+  } else return responder({}, 400);
+  if (evento) {
+    const { data } = await banco.from('wand_fila_adesao').select('estado')
+      .eq('solicitacao_id', id).eq('evento', evento).maybeSingle();
+    if (!data) return responder({}, 404);
+    if (data.estado === 'aceita' || data.estado === 'entregue') return responder({ estado: data.estado });
+  }
+
+  let link = '';
+  if (registro) {
+    const assinatura = await crypto.subtle.sign('HMAC', await chaveHmac(segredo), mensagem(registro.id));
+    const token = Array.from(new Uint8Array(assinatura), b => b.toString(16).padStart(2, '0')).join('');
+    link = origem + '/preferencias-atendimento.html#' + registro.id + '.' + token;
+  }
+  const botao = link ? '<p><a style="display:inline-block;background:#e9c15b;color:#18130b;padding:14px 22px;border-radius:12px;font-weight:bold" href="' + link + '">' + modelo.botao + '</a></p>' : '';
+  const html = '<div style="background:#101010;color:#f4e8d1;font:16px Arial,sans-serif;padding:32px;max-width:580px">'
+    + '<img width="220" alt="WAND METHOD" src="' + origem + '/wand-logo-completa-oficial.png">'
+    + '<h1 style="color:#f2d48f">' + modelo.titulo + '</h1><p>' + modelo.texto + '</p>' + botao
+    + (link ? '<p>O link é pessoal e expira. Não o encaminhe.</p>' : '') + '</div>';
+  let aceito = false;
+  try {
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST', redirect: 'error', signal: AbortSignal.timeout(8000),
+      headers: { Authorization: 'Bearer ' + resend, 'Content-Type': 'application/json',
+        'Idempotency-Key': 'wand-comercial-' + (registro?.id ?? id + ':' + evento) },
+      body: JSON.stringify({ from, to: [email], subject: 'WAND METHOD — ' + modelo.titulo, html }),
+    });
+    aceito = response.ok;
+  } catch { /* O estado da tentativa é registrado sem divulgar detalhes do provedor. */ }
+  const agora = new Date().toISOString();
+  if (evento) {
+    const { error } = await banco.from('wand_fila_adesao').update({ estado: aceito ? 'aceita' : 'falhou' })
+      .eq('solicitacao_id', id).eq('evento', evento).in('estado', ['pendente','falhou']);
+    if (error) return responder({}, 500);
+  }
+  if (registro && aceito) {
+    const { error } = await banco.from('wand_links_comerciais').update({ email_aceito_em: agora }).eq('id', registro.id);
+    if (error) return responder({}, 500);
+  }
+  return responder({ estado: aceito ? 'aceita' : 'falhou' }, aceito ? 202 : 502);
+});

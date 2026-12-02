@@ -42,6 +42,8 @@ O nível 0 é o painel do perfil. O nível 1 é a central principal da funcional
 | `cadastro-aluno.html` | Nível 2 | Integrada ao tema e à ilha |
 | `contrato-aceite.html` | Pública | Inventariada |
 | `contratos-admin.html` | Nível 2 | Integrada ao tema e à ilha |
+| `precontratacao-coach.html` | Nível 2 | Subpágina comercial do WandCoach |
+| `preferencias-atendimento.html` | Pública | Convite externo protegido, sem sessão de aluno |
 | `contratos-aluno.html` | Nível 1 | Integrada ao tema e à ilha |
 | `criar-senha.html` | Pública | Inventariada |
 | `gerenciar-treinos.html` | Nível 2 | Integrada ao tema e à ilha |

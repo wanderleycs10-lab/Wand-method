@@ -242,6 +242,8 @@ header .wc-brand-wordmark span{font-weight:300;color:#f0e9db}
 <div class="card"><h2>Avaliações e acompanhamento</h2><p class="descricao">Acesse os dados e avaliações de cada aluno pelo respectivo perfil. As ferramentas permanecem nas páginas já existentes.</p></div>
 <div class="card"><h2>Planejamento de adaptações por ficha</h2><p class="descricao">Cada treino A, B, C, D ou Full Body deve ter uma alternativa correspondente, criada a partir da prescrição vigente. Nesta etapa, o painel sinaliza vencimentos e impede selecionar fichas fora da validade. A montagem das fichas adaptadas é realizada separadamente, com aprovação somente após solicitação da aluna.</p><p class="aviso">Treinos adaptados vencidos devem ser substituídos por versões do programa atual. Não prolongue fichas antigas apenas para liberar uma sessão.</p></div><div class="card" id="adaptacoes"><h2>Solicitações de Adaptação</h2><p class="descricao">Analise pedidos de adaptação de treino e acompanhe as decisões registradas.</p><div class="linha linha-solicitacoes"><div><label for="filtroPedidos">Visualizar solicitações</label><select id="filtroPedidos"><option value="" selected disabled>Selecione o status das solicitações</option><option value="pendente">Pendentes</option><option value="atendida">Atendidas</option><option value="recusada">Recusadas</option><option value="cancelada">Canceladas</option><option value="todas">Todas</option></select></div><div><button id="atualizarPedidos" type="button">Atualizar solicitações</button></div></div><p id="mensagemPedidos" role="status" aria-live="polite"></p><div id="listaPedidos" hidden><p>Carregando solicitações...</p></div></div>
 </div><section id="wcAlteracoesSaude" class="card" hidden style="margin:18px 0;padding:12px;border:1px solid #a88748;border-radius:16px"><h3><button type="button" id="wcAbrirNotificacoes" aria-expanded="false">🔔 Acompanhamento <span id="wcNotificacoesContador"></span></button></h3><div id="wcNotificacoesDetalhes" hidden><p>Pendências dos alunos para revisar.</p><p id="wcAlteracoesEstado">Carregando alterações...</p><div id="wcAlteracoesLista"></div><button type="button" id="wcAtualizarAlteracoes">Atualizar</button></div></section><button id="sair" type="button">Sair da conta</button></section></main><footer>WAND METHOD · WandCoach</footer>
+<script src="./wand-push-config.js"></script>
+<script src="./wand-push-permissoes.js"></script>
 <script src="./wand-push-rota.js"></script>
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
@@ -429,7 +431,11 @@ async function wcNovosAlunos(parent='alunos',index=1){
    const actions=document.createElement('div');actions.className='wc-onboard-actions';
    const contato=document.createElement('a');contato.className='botao-link secundario';contato.textContent='Conversar no WhatsApp';contato.target='_blank';contato.rel='noopener noreferrer';contato.href='https://wa.me/'+String(pedido.whatsapp||'').replace(/\\D/g,'')+'?text='+encodeURIComponent('Olá! Seu interesse no WAND METHOD foi aprovado. Vamos conversar sobre os próximos passos da contratação?');
    const contratar=document.createElement('button');contratar.type='button';contratar.className='botao-link wc-onboard-contract';contratar.textContent='Iniciar contratação';contratar.onclick=async()=>{if(!pedido.id){alert('Solicitação sem identificador. Atualize a página.');return}contratar.disabled=true;contratar.textContent='Preparando contratação...';try{const {data,error}=await supabase.rpc('wand_coach_iniciar_contratacao',{p_solicitacao_id:pedido.id});if(error)throw error;const id=Number(data);if(!Number.isSafeInteger(id)||id<=0)throw Error('A função não retornou um identificador válido de aluno.');location.href='contratos-admin.html?view=nova&aluno='+encodeURIComponent(id)}catch(e){alert('Não foi possível iniciar a contratação: '+(e.message||e));contratar.disabled=false;contratar.textContent='Iniciar contratação'}};
+   const precontratacao=document.createElement('a');precontratacao.className='botao-link secundario';
+   precontratacao.textContent='Pré-contratação e orçamento';
+   precontratacao.href='precontratacao-coach.html?solicitacao='+encodeURIComponent(pedido.id);
    actions.append(contato,contratar);
+   if(location.hostname==='wand-method-homologacao.pages.dev')actions.insertBefore(precontratacao,contratar);
    const nota=document.createElement('p');nota.className='wc-onboard-note';nota.textContent='A conta ainda não foi criada. Conclua a contratação antes de liberar acesso.';
    const cadastrar=document.createElement('a');cadastrar.className='wc-onboard-register';cadastrar.href='cadastro-aluno.html';cadastrar.textContent='Cadastrar aluno após contratação →';
    card.append(header,info,fase,actions,nota,wcNotificacoesCadastro(pedido),cadastrar);area.append(card);
@@ -1459,6 +1465,8 @@ async function wcCentralNotificacoes(daComunicacao=false,filtro='nao_lidas'){
   filtros.append(link);
  }
  wcContent.append(filtros);
+ const permissoes=document.createElement('div');wcContent.append(permissoes);
+ window.wandMontarPermissoesPush(permissoes,supabase).catch(()=>{});
  const area=document.createElement('div');area.className='wand-notificacoes-compactas';area.setAttribute('aria-live','polite');
  area.textContent='Carregando notificações…';wcContent.append(area);
  const {entries,falhas}=await wcBuscarNotificacoes();

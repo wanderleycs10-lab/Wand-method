@@ -1,0 +1,9 @@
+.wand-comercial main{width:min(100% - 32px,720px);margin:32px auto;padding-bottom:36px}
+.wand-comercial-logo{display:block;width:min(220px,65vw);margin:0 0 24px}
+.wand-comercial form:not([hidden]){display:grid;gap:14px;padding:clamp(16px,4vw,26px);border:1px solid var(--wand-silver,#a9a9ad);border-radius:18px}
+.wand-comercial label{display:grid;gap:6px}
+.wand-comercial input,.wand-comercial textarea,.wand-comercial select{width:100%;box-sizing:border-box}
+.wand-comercial-acoes{display:flex;flex-wrap:wrap;gap:8px}
+.wand-comercial dt{font-weight:700}
+.wand-comercial dd{margin:2px 0 12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.wand-comercial [hidden]{display:none!important}
