@@ -55,6 +55,8 @@ Pelo Cloud é possível executar testes, revisar alterações e abrir PR no GitH
 
 ## Homologação automatizada em lotes
 
+Para mudanças no PWA ou no pacote de deploy, siga o [protocolo de instalação por rota e atualização de instalações existentes](pwa-identidade.md#protocolo-de-homologação).
+
 1. Registre a branch, o commit de referência e o que já foi aprovado nos documentos existentes. Reaproveite evidência válida e reexecute somente o que foi afetado pelo lote, além da suíte integrada no encerramento.
 2. Use Node.js 22, Chromium ou Playwright e o projeto isolado `kcusxtfvcwqdflszqjes`. Use contas fictícias, artefatos sintéticos, identificadores únicos e isolamento entre perfis. Priorize operações de leitura e use transações com rollback para cenários de política sempre que possível. Segredos ficam no cofre e não aparecem em comandos exibidos, logs, capturas ou commits.
 3. Agrupe as correções pelo fluxo. Para uma mudança visual, confira tema claro e escuro, 1280, 390 e 320 px, destino, Voltar contextual, recarga e formulários em andamento. Para autorização, confronte titular, usuário sem vínculo e treinador autorizado, incluindo API e Storage quando aplicáveis.
