@@ -91,7 +91,11 @@ test('Push simulado exibe o aviso de descanso e abre Treinos na origem da homolo
     location: { origin },
     clients: { matchAll: async () => [], openWindow: async url => destinos.push(url) },
   };
-  runInNewContext(readFileSync('sw.js', 'utf8'), { self, URL });
+  const contexto = { self, URL, URLSearchParams };
+  runInNewContext([
+    readFileSync('wand-push-rota.js', 'utf8'),
+    readFileSync('sw.js', 'utf8').replace(/^importScripts\(.*\);$/m, ''),
+  ].join('\n'), contexto);
   let resultado;
   const waitUntil = promise => { resultado = promise; };
   handlers.get('push')({ data: { json: () => ({ type: 'outro' }) }, waitUntil });
@@ -103,4 +107,107 @@ test('Push simulado exibe o aviso de descanso e abre Treinos na origem da homolo
   handlers.get('notificationclick')({ notification: { close() {} }, waitUntil });
   await resultado;
   assert.deepEqual(destinos, [origin + '/aluno.html#treinos']);
+});
+
+test('Push da central preserva o destino contextual sem divulgar conteúdo na tela bloqueada', async () => {
+  const listeners = new Map();
+  const avisos = [];
+  const navegacoes = [];
+  const scope = 'https://qa.wand.test/';
+  const id = '00000000-0000-4000-8000-000000000001';
+  const self = {
+    addEventListener: (nome, fn) => listeners.set(nome, fn),
+    registration: { scope, showNotification: async (...args) => avisos.push(args) },
+    location: { origin: new URL(scope).origin },
+    clients: { matchAll: async () => [], openWindow: async url => navegacoes.push(url) },
+  };
+  const contexto = { self, URL, URLSearchParams };
+  runInNewContext([
+    readFileSync('wand-push-rota.js', 'utf8'),
+    readFileSync('sw.js', 'utf8').replace(/^importScripts\(.*\);$/m, ''),
+  ].join('\n'), contexto);
+  let tarefa;
+  const waitUntil = p => { tarefa = p; };
+  listeners.get('push')({
+    data: { json: () => ({ type: 'wand_aviso', perfil: 'coach', aviso_id: id, titulo: 'Dado clínico' }) },
+    waitUntil,
+  });
+  await tarefa;
+  assert.equal(avisos.length, 1);
+  assert.equal(avisos[0][0], 'WAND METHOD');
+  assert.equal(avisos[0][1].body, 'Você tem uma nova notificação.');
+  assert.doesNotMatch(JSON.stringify(avisos), /Dado clínico/);
+  listeners.get('notificationclick')({ notification: { close() {}, data: avisos[0][1].data }, waitUntil });
+  await tarefa;
+  assert.deepEqual(navegacoes, [scope + 'admin.html?push_perfil=coach&push_aviso=' + id + '#wc/notificacoes']);
+  assert.equal(contexto.wandPushRota.destino('https://fora.test', id), null);
+  assert.equal(contexto.wandPushRota.destino('aluno', '../admin.html'), null);
+  assert.match(contexto.wandPushRota.destino('aluno', id), /^aluno\.html\?.*#notificacoes$/);
+});
+
+test('Transporte QA limita o envio à inscrição autorizada e registra apenas aceite do provedor', async () => {
+  const fonte = readFileSync('supabase/functions/wand-push-homologacao/index.ts', 'utf8')
+    .replace(/^import .*;$/gm, '');
+  const aviso = '10000000-0000-4000-8000-000000000001';
+  const titular = '00000000-0000-4000-8000-000000000001';
+  const endpoint = 'https://fcm.googleapis.com/fcm/send/ficticio';
+  const env = {
+    SUPABASE_URL: 'https://kcusxtfvcwqdflszqjes.supabase.co',
+    SUPABASE_SERVICE_ROLE_KEY: 'somente-teste',
+    WAND_QA_PUSH_USUARIO: titular,
+    WAND_QA_PUSH_ENDPOINT: endpoint,
+    WAND_QA_VAPID_PUBLIC_KEY: 'publica-teste',
+    WAND_QA_VAPID_PRIVATE_KEY: 'privada-teste',
+    WAND_QA_VAPID_CONTATO: 'mailto:qa@wand.test',
+  };
+  let handler, tentativas = 0, estado = 'pendente';
+  const envios = [];
+  const db = {
+    from(tabela) {
+      const filtros = {};
+      let alteracao;
+      const q = {
+        select: () => q, is: () => q, gte: () => q, lte: () => q,
+        eq: (k, v) => { filtros[k] = v; return q; },
+        update: dados => { alteracao = dados; return q; },
+        async maybeSingle() {
+          if (tabela === 'wand_notificacoes_internas')
+            return { data: filtros.id === aviso && filtros.destinatario_id === titular ? { id: aviso } : null };
+          if (tabela === 'wand_push_inscricoes')
+            return { data: filtros.user_id === titular && filtros.endpoint === endpoint
+              ? { endpoint, p256dh: 'qa', auth_key: 'qa' } : null };
+          assert.equal(filtros.aviso_id, aviso);
+          if (tentativas !== filtros.tentativas) return { data: null };
+          tentativas = alteracao.tentativas;
+          return { data: { perfil: 'aluno' } };
+        },
+        then(resolve) {
+          estado = alteracao.estado;
+          resolve({ error: null });
+        },
+      };
+      return q;
+    },
+  };
+  runInNewContext(stripTypeScriptTypes(fonte), {
+    Deno: { env: { get: k => env[k] }, serve: fn => { handler = fn; } },
+    createClient: () => db,
+    webPush: { async sendNotification(inscricao, dados) { envios.push([inscricao, JSON.parse(dados)]); } },
+    URL, Response,
+  });
+  const chamada = (id = aviso, bearer = env.SUPABASE_SERVICE_ROLE_KEY) => handler(new Request(env.SUPABASE_URL, {
+    method: 'POST', headers: { Authorization: 'Bearer ' + bearer }, body: JSON.stringify({ aviso_id: id }),
+  }));
+  assert.equal((await chamada(aviso, 'aluno-qa')).status, 401);
+  assert.equal((await chamada(titular)).status, 404);
+  env.WAND_QA_PUSH_ENDPOINT = 'https://fcm.googleapis.com.atacante.invalid/';
+  assert.equal((await chamada()).status, 503);
+  env.WAND_QA_PUSH_ENDPOINT = endpoint;
+  const resultado = await chamada();
+  assert.equal(resultado.status, 202);
+  assert.deepEqual(await resultado.json(), { estado: 'aceita' });
+  assert.equal(estado, 'aceita');
+  assert.equal((await chamada()).status, 409);
+  assert.equal(envios.length, 1);
+  assert.deepEqual(envios[0][1], { type: 'wand_aviso', perfil: 'aluno', aviso_id: aviso });
 });

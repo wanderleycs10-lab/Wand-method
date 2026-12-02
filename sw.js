@@ -2,6 +2,8 @@
 // WAND METHOD — Service Worker existente + Web Push.
 // Sem cache de dados do aluno.
 
+importScripts('./wand-push-rota.js');
+
 const BRAND_ICON = new URL('./icons/pwa-v2/wand-oficial-192.png', self.registration.scope).href;
 
 self.addEventListener('install', event => {
@@ -36,6 +38,18 @@ self.addEventListener('push', event => {
     data = event.data?.json() || {};
   } catch (e) {}
 
+  if (data.type === 'wand_aviso') {
+    const rota = globalThis.wandPushRota.destino(data.perfil, data.aviso_id);
+    if (!rota) return;
+    event.waitUntil(self.registration.showNotification('WAND METHOD', {
+      body: 'Você tem uma nova notificação.',
+      icon: BRAND_ICON,
+      badge: BRAND_ICON,
+      tag: 'wand-aviso-' + data.aviso_id,
+      data: { tipo: 'wand_aviso', perfil: data.perfil, id: data.aviso_id }
+    }));
+    return;
+  }
   if (data.type !== 'wand_descanso') return;
 
   const title = 'WAND METHOD · Descanso finalizado!';
@@ -61,10 +75,13 @@ self.addEventListener('push', event => {
 self.addEventListener('notificationclick', event => {
   event.notification.close();
 
-  const url = new URL(
-    './aluno.html#treinos',
-    self.registration.scope
-  ).href;
+  const aviso = event.notification.data;
+  const rota = aviso?.tipo === 'wand_aviso'
+    ? globalThis.wandPushRota.destino(aviso.perfil, aviso.id)
+    : './aluno.html#treinos';
+  if (!rota) return;
+  const destino = new URL(rota, self.registration.scope);
+  const url = destino.href;
 
   event.waitUntil((async () => {
     const list = await self.clients.matchAll({
@@ -74,7 +91,7 @@ self.addEventListener('notificationclick', event => {
 
     const existing = list.find(c =>
       new URL(c.url).origin === self.location.origin &&
-      new URL(c.url).pathname.endsWith('/aluno.html')
+      new URL(c.url).pathname === destino.pathname
     );
 
     if (existing) {

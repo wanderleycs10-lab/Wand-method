@@ -170,7 +170,13 @@
       atual === 'pendencias' ? item.pendente : naoLida(item));
     if (!pronto) elementos('p', 'Carregando notificações…', lista);
     else if (!visiveis.length) elementos('p', falhas ? 'Alguns avisos estão indisponíveis.' : 'Nenhuma notificação neste filtro.', lista).className = 'muted';
+    const push = location.hash.startsWith('#notificacoes') && window.wandPushRota.ler(location.search);
+    const avisoPush = push?.perfil === 'aluno' && avisos.find(item => item.interna && item.id === push.id);
+    if (avisoPush && !visiveis.includes(avisoPush)) visiveis.unshift(avisoPush);
     for (const item of visiveis) criarCartao(item);
+    if (avisoPush && window.wandPushRota.consumir('aluno', avisoPush.id)) {
+      lista.querySelectorAll('.wand-notificacao-destino')[visiveis.indexOf(avisoPush)]?.click();
+    }
     if (pronto) restaurarRolagem();
   }
 
@@ -225,7 +231,7 @@
       const itens = (historico.data || []).map(montarAviso);
       for (const p of internas.data || []) {
         const tipo = tipos[p.tipo];
-        const item = { ...tipo, id: p.id, data: p.criada_em, lida: !!p.lida_em, marcar: true, pendente: tipo.pendente && !p.atendida_em };
+        const item = { ...tipo, interna: true, id: p.id, data: p.criada_em, lida: !!p.lida_em, marcar: true, pendente: tipo.pendente && !p.atendida_em };
         if (p.tipo === 'parecer_postural_publicado') {
           if (!p.referencia_id) continue;
           item.href = '#evolucao/postural/' + encodeURIComponent(p.referencia_id) + '/notificacoes';
