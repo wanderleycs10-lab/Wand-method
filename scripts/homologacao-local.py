@@ -18,7 +18,7 @@ STAGING_REF = "kcusxtfvcwqdflszqjes"
 PRODUCTION_REF = "kvxdnreipuahoaostlle"
 PUBLIC_KEY = re.compile(r"sb_publishable_[A-Za-z0-9_-]+")
 PRODUCTION = re.compile(r"kvxdnreipuahoaostlle|wandmethod\.com\.br|wa\.me", re.I)
-ASSETS = {".gif", ".jpg", ".png", ".pdf", ".webp"}
+ASSETS = {".ico", ".gif", ".jpg", ".png", ".pdf", ".webp"}
 
 
 def target(ref, key):

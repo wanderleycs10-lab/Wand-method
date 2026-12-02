@@ -2,7 +2,7 @@
 // WAND METHOD — Service Worker existente + Web Push.
 // Sem cache de dados do aluno.
 
-const CACHE = 'wand-static-v1';
+const BRAND_ICON = new URL('./icons/pwa-v2/wand-oficial-192.png', self.registration.scope).href;
 
 self.addEventListener('install', event => {
   self.skipWaiting();
@@ -43,8 +43,8 @@ self.addEventListener('push', event => {
   event.waitUntil(
     self.registration.showNotification(title, {
       body: 'Seu intervalo terminou. Volte para a próxima série! 💪',
-      icon: './wand-icon-192-premium(1)-1.png',
-      badge: './wand-icon-192-premium(1)-1.png',
+      icon: BRAND_ICON,
+      badge: BRAND_ICON,
       tag: 'wand-descanso-' + String(data.alert_id || ''),
       renotify: true,
       data: {

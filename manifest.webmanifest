@@ -1,27 +1,38 @@
-
 {
   "id": "./",
   "name": "WAND METHOD",
   "short_name": "WAND METHOD",
   "description": "Consultoria presencial e online",
   "lang": "pt-BR",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#080808",
   "theme_color": "#080808",
   "icons": [
     {
-      "src": "./wand-icon-192-premium(1)-1.png",
+      "src": "./icons/pwa-v2/wand-oficial-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./wand-icon-512-premium(1)-1.png",
+      "src": "./icons/pwa-v2/wand-oficial-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "./icons/pwa-v2/wand-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/pwa-v2/wand-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
