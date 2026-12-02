@@ -26,3 +26,9 @@ Em 02/12/2026 às 09h17 BRT, o responsável completou o Turnstile real e enviou 
 A correção visual faz o estilo respeitar o atributo `hidden` do botão de recuperação e volta a ocultá-lo após um token válido. A regressão cobre a exibição depois de esgotar as tentativas e a ocultação após a recuperação.
 
 O conector disponível não retorna a configuração administrativa de URLs, Site URL, SMTP ou templates. Validação HTTP pública e inspeção do código em execução não substituem essa conferência no painel. Nenhum dado, segredo, política ou deploy de produção foi alterado.
+
+## Corte isolado em produção
+
+Em 02/12/2026, os dois hosts oficiais foram incluídos no widget existente. O modo gerenciado, a configuração de clearance e o domínio legado foram preservados. A Edge Function `wand-cadastro-seguro` v5 foi publicada no projeto de produção, seguida do formulário `67e3e44` no Pages, implantação `89116320-a124-4460-b9a3-e7c5bd42e301`.
+
+A publicação reaproveitou 215 arquivos verificados por SHA-256 da versão oficial anterior. Substituiu somente o HTML de solicitação, adicionou seu módulo JavaScript e acrescentou CSP nas duas variantes de URL dessa página. Os dois domínios serviram o pacote esperado e mantiveram o manifesto e Service Worker com a marca. Os preflights oficiais passaram, a origem de homologação foi bloqueada pelo endpoint de produção e as sondas com token inválido receberam HTTP 403 sem gerar solicitação. O aceite real do Turnstile e o registro positivo foram comprovados em homologação. A contratação e o primeiro acesso continuam como jornada separada.
