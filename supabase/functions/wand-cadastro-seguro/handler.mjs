@@ -1,10 +1,11 @@
 const githubPages = 'https://wanderleycs10-lab.github.io';
 const official = 'https://www.wandmethod.com.br';
+const apex = 'https://wandmethod.com.br';
 const staging = 'https://wand-method-homologacao.pages.dev';
 
 export function cadastroHandler({ projectUrl, secret, verify, register }) {
   const origins = projectUrl === 'https://kvxdnreipuahoaostlle.supabase.co'
-    ? new Set([official, githubPages])
+    ? new Set([official, apex, githubPages])
     : new Set(projectUrl === 'https://kcusxtfvcwqdflszqjes.supabase.co' ? [staging] : []);
   return async request => {
     const origin = request.headers.get('Origin');

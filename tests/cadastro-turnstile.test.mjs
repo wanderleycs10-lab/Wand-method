@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { cadastroHandler } from '../supabase/functions/wand-cadastro-seguro/handler.mjs';
 
 const official = 'https://www.wandmethod.com.br';
+const apex = 'https://wandmethod.com.br';
 const legacy = 'https://wanderleycs10-lab.github.io';
 const qa = 'https://wand-method-homologacao.pages.dev';
 const prodDB = 'https://kvxdnreipuahoaostlle.supabase.co';
@@ -31,7 +32,7 @@ function fixture({ projectUrl = prodDB, result, failure, registerError } = {}) {
   }) };
 }
 test('preflight responde exclusivamente às origens autorizadas de cada ambiente', async () => {
-  for (const [db, origin, foreign] of [[prodDB, official, qa], [qaDB, qa, official]]) {
+  for (const [db, origin, foreign] of [[prodDB, official, qa], [prodDB, apex, qa], [qaDB, qa, official]]) {
     const { execute, calls } = fixture({ projectUrl: db });
     const ok = await execute(submit(origin, 'OPTIONS'));
     assert.equal(ok.status, 204);
@@ -81,4 +82,13 @@ test('formulário restringe script, frame e conexões às dependências do cadas
   assert.match(html, /frame-src https:\/\/challenges\.cloudflare\.com;/);
   assert.match(html, /connect-src 'self' https:\/\/challenges\.cloudflare\.com https:\/\/kvxdnreipuahoaostlle\.supabase\.co\/functions\/v1\/wand-cadastro-seguro;/);
   assert.match(html, /id="enviar" type="submit" disabled/);
+});
+
+test('aceita o domínio sem www apenas com hostname idêntico ao Origin', async () => {
+  const { execute, calls } = fixture({
+    result: { success: true, hostname: 'wandmethod.com.br', action: 'solicitar_cadastro' },
+  });
+  assert.equal((await execute(submit(official))).status, 403);
+  assert.equal((await execute(submit(apex))).status, 200);
+  assert.deepEqual(calls.map(([kind]) => kind), ['verify', 'verify', 'register']);
 });
