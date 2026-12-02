@@ -80,6 +80,7 @@ function startChallenge() {
         clearTimeout(timer);
         timer = undefined;
         token = value;
+        retryButton.hidden = true;
         retries = 0;
         if (recovering && !requestPending) status.textContent = '';
         recovering = false;

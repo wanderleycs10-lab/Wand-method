@@ -18,3 +18,11 @@
 - Prévia privada revertível no Cloudflare Pages. Produção permaneceu em `ab72c88`. As políticas do Access foram preservadas.
 - O navegador automatizado carregou o script real do Turnstile, que respondeu HTTP 200 após o redirecionamento, mas não obteve token no prazo. A interface usada nessa tentativa veio de uma cópia local do candidato. A prova positiva da jornada hospedada permanece dependente de uma submissão fictícia pelo fluxo real.
 - O teste SQL anterior, em transação com rollback, verificou recebimento, aprovação, início da contratação e duplicidade. Ainda não há evidência de aceite, provisão, senha, primeiro login e painel para o mesmo aluno iniciado pelo widget real.
+
+## Continuação da jornada no Android
+
+Em 02/12/2026 às 09h17 BRT, o responsável completou o Turnstile real e enviou a solicitação fictícia. O banco registrou a solicitação 2 às 12h17min23s UTC. Uma sessão real WandCoach localizou e aprovou essa solicitação, abriu a ficha 7 em `aguardando_contrato` e criou sua proposta fictícia. A Edge Function de contratos recusou a entrega com HTTP 403, pois o endereço fictício da jornada não consta na configuração de destinatário de homologação. O endereço que já está autorizado tem uma conta no Auth de homologação. Usá-lo nesta ficha impediria testar um primeiro acesso sem colisão. O aceite, a criação da conta, a senha e o primeiro login desta jornada ainda dependem de um endereço de teste novo, com caixa de entrada controlada e autorizado somente em homologação.
+
+A correção visual faz o estilo respeitar o atributo `hidden` do botão de recuperação e volta a ocultá-lo após um token válido. A regressão cobre a exibição depois de esgotar as tentativas e a ocultação após a recuperação.
+
+O conector disponível não retorna a configuração administrativa de URLs, Site URL, SMTP ou templates. Validação HTTP pública e inspeção do código em execução não substituem essa conferência no painel. Nenhum dado, segredo, política ou deploy de produção foi alterado.

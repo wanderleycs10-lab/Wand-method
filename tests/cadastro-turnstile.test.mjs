@@ -92,3 +92,34 @@ test('aceita o domínio sem www apenas com hostname idêntico ao Origin', async 
   assert.equal((await execute(submit(apex))).status, 200);
   assert.deepEqual(calls.map(([kind]) => kind), ['verify', 'verify', 'register']);
 });
+
+test('a recuperação manual fica oculta no início e quando o desafio é resolvido', async () => {
+  const { runInNewContext } = await import('node:vm');
+  const html = readFileSync(new URL('../solicitar-cadastro.html', import.meta.url), 'utf8');
+  assert.match(html, /#tentar-verificacao\[hidden\]\{display:none!important\}/);
+  const js = readFileSync(new URL('../cadastro-turnstile.js', import.meta.url), 'utf8');
+  const form = { addEventListener() {} };
+  const retryButton = { hidden: true, addEventListener() {} };
+  const elements = {
+    pedido: form, status: {}, enviar: {}, 'verificacao-cadastro': { dataset: {} },
+    'tentar-verificacao': retryButton, 'cadastro-sucesso': {},
+  };
+  let options;
+  const pending = [];
+  runInNewContext(js, {
+    document: { getElementById: id => elements[id] },
+    window: { turnstile: { render(_, settings) { options = settings; return 'fixture'; }, reset() {} } },
+    setTimeout(fn) { pending.push(fn); return pending.length; },
+    clearTimeout() {},
+  });
+  assert.equal(retryButton.hidden, true);
+  for (let i = 0; i < 2; i++) {
+    options['error-callback']();
+    pending.shift()();
+  }
+  options['error-callback']();
+  assert.equal(retryButton.hidden, false);
+  options.callback('token-válido-de-teste');
+  assert.equal(retryButton.hidden, true);
+  assert.equal(elements.enviar.disabled, false);
+});
