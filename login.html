@@ -63,7 +63,14 @@ form.addEventListener('submit',async evento=>{
   const push=wandPushRota.ler(location.search);
   const perfil=destino==='admin.html'?'coach':'aluno';
   if(push?.perfil===perfil){
-    location.replace(wandPushRota.destino(perfil,push.id));
+    location.replace(wandPushRota.destino(perfil,push.id,push.aviso)||destino);
+    return;
+  }
+  const params=new URLSearchParams(location.search);
+  const comercial=params.get('comercial');
+  if(perfil==='coach'&&/^[1-9][0-9]{0,15}$/.test(comercial||'')){
+    const etapa=params.get('etapa')==='proposta'?'proposta':'preferencias';
+    location.replace('contratos-admin.html?view=nova&solicitacao='+comercial+'&etapa='+etapa);
     return;
   }
   const proxima=new URLSearchParams(location.search).get('proxima');

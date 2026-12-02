@@ -78,4 +78,4 @@ grant execute on function public.wand_qa_destinatario_autorizado(text) to servic
 -- O gateway lê somente os campos usados para conferir o destinatário e o estado.
 grant select (id,email,status) on public.wand_solicitacoes_cadastro to service_role;
 grant select (solicitacao_id,treinador_id) on public.wand_precontratacoes to service_role;
-grant select (id,destinatario_id,lida_em,atendida_em,criada_em) on public.wand_notificacoes_internas to service_role;
+grant select (id,destinatario_id,lida_em,atendida_em,criada_em,tipo,referencia_id,aluno_id,solicitacao_comercial_id) on public.wand_notificacoes_internas to service_role;

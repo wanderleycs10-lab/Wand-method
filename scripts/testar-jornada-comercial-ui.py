@@ -17,7 +17,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(SimpleHTTPRequestHandler, dir
     base = 'http://127.0.0.1:' + str(servidor.server_port)
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=argumentos.chromium, args=['--no-sandbox'])
-        for largura in (390, 1280):
+        for largura in (320, 390, 1280):
             page = browser.new_page(viewport={'width': largura, 'height': 900})
             page.route('https://**/functions/v1/wand-comunicacao-adesao', lambda route:
                 route.fulfill(json={'finalidade': 'preferencias', 'modalidade': 'online'}
@@ -28,7 +28,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(SimpleHTTPRequestHandler, dir
             page.get_by_label('Frequência desejada').fill('Duas vezes por semana')
             page.get_by_label('Horários e disponibilidade').fill('Manhã')
             page.get_by_role('button', name='Enviar preferências').click()
-            expect(page.get_by_role('status')).to_contain_text('Resposta registrada')
+            expect(page.get_by_role('status')).to_contain_text('Preferências enviadas')
             assert '#' not in page.url
             page.unroute('https://**/functions/v1/wand-comunicacao-adesao')
             respostas = []
@@ -47,17 +47,17 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(SimpleHTTPRequestHandler, dir
             expect(page.get_by_role('status')).to_contain_text('Descreva o ajuste')
             page.get_by_label('Ajuste desejado, se necessário').fill('Outro horário')
             page.get_by_role('button', name='Solicitar ajuste').click()
-            expect(page.get_by_role('status')).to_contain_text('Resposta registrada')
+            expect(page.get_by_role('status')).to_contain_text('Ajuste solicitado')
             assert respostas == ['consultar','ajuste_solicitado']
             page.goto(base + '/preferencias-atendimento.html?caso=3#' + TOKEN)
             page.get_by_role('button', name='Aceitar orçamento').click()
-            expect(page.get_by_role('status')).to_contain_text('Orçamento aceito')
+            expect(page.get_by_role('status')).to_contain_text('Proposta aceita')
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
             page.close()
 
         mock = """
 export function createClient(){
- let pre = null;
+ let pre = JSON.parse(sessionStorage.getItem('qa.pre') || 'null');
  let versao = null;
  const ok = data => ({data,error:null});
  return {
@@ -67,31 +67,38 @@ export function createClient(){
     maybeSingle:async()=>ok(pre),order:async()=>ok(t==='alunos'?[{id:7,nome_completo:'Aluno QA'}]:versao?[versao]:[])};
    return q;
   },
-  async rpc(fn,p){
+  rpc(fn,p){
+   if(fn==='wand_coach_solicitacoes_cadastro') return {eq:()=>({maybeSingle:async()=>ok({nome_completo:'Interessado QA',modalidade:'online'})})};
+   return (async()=>{
+
    if(fn==='wand_iniciar_precontratacao') pre={origem:p.p_origem,preferencias:{}};
    if(fn==='wand_salvar_preferencias_externas') pre.preferencias=p.p_preferencias;
+   if(pre)sessionStorage.setItem('qa.pre',JSON.stringify(pre));
    if(fn==='wand_salvar_rascunho_orcamento')
     versao={...Object.fromEntries(Object.entries(p).map(([k,v])=>[k.slice(2),v])),status:'rascunho',versao:1};
    if(fn==='wand_enviar_orcamento') versao.status='enviado';
    if(fn==='wand_coach_iniciar_contratacao') return ok(7);
    if(fn==='wand_orcamento_para_contrato') return ok({vigencia:'mensal',mensalidade:265,desconto:0,frequencia:2,duracao_minutos:50,condicoes:'Treino online',forma_pagamento:'PIX'});
    return ok(1);
+   })();
   },
   functions:{invoke:async()=>ok({estado:'aceita'})}
  };
 }
 """
-        for largura in (390, 1280):
+        for largura in (320, 390, 1280):
             page = browser.new_page(viewport={'width': largura, 'height': 900})
             page.route('https://cdn.jsdelivr.net/**', lambda route: route.fulfill(body=mock, content_type='text/javascript', headers={'Access-Control-Allow-Origin':'*'}))
-            page.route(base + '/contratos-admin.html?*', lambda route: route.fulfill(body='Contrato existente'))
+            page.route(base + '/contratos-admin.html?view=nova&aluno=7', lambda route: route.fulfill(body='Contrato existente'))
             page.goto(base + '/precontratacao-coach.html?solicitacao=2')
-            expect(page.get_by_role('link', name='Voltar ao WandCoach')).to_have_count(1)
+            expect(page.locator('[data-wand-back]')).to_have_count(1)
             page.get_by_role('button', name='Registrar negociação externa').click()
             form=page.locator('#preferencias-externas')
             form.get_by_label('Frequência desejada').fill('2')
             form.get_by_label('Horários e disponibilidade').fill('Manhã')
             form.get_by_role('button', name='Salvar preferências').click()
+            page.get_by_role('link', name='Elaborar proposta comercial').click()
+            expect(page.get_by_role('heading', name='Nova proposta comercial')).to_be_visible()
             rascunho=page.locator('#rascunho')
             for nome, valor in {'Mensalidade (R$)':'265','Frequência semanal':'2','Duração em minutos':'50',
                                 'Condições':'Treino online','Forma de pagamento':'PIX'}.items():
@@ -121,4 +128,4 @@ export function createClient(){
         expect(page.locator('#previa')).to_contain_text('265,00')
         page.close()
         browser.close()
-    print('Chromium: cinco cenários, minuta com orçamento aceito, preferências, ajuste e aceite, orçamento, tema, larguras 390/1280 e contratação direta.')
+    print('Chromium: sete cenários em 320/390/1280 px, preferências, negociação, minuta, tema e contratação direta.')

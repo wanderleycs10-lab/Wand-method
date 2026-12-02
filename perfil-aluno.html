@@ -379,7 +379,7 @@ window.setTimeout(function(){
   }
 },12000);
 </script>
-<script type="module">
+<script src="./wand-push-rota.js"></script><script type="module">
 import {createClient} from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
 const db=createClient(
@@ -495,7 +495,7 @@ return b;
 async function autenticar(){
 const {data:{user},error}=await Promise.race([db.auth.getUser(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Tempo excedido ao verificar login. Atualize a página.")),10000))]);
 if(error||!user){
-location.replace("login.html");
+location.replace(wandPushRota.login('coach'));
 return false;
 }
 const {data:perfil,error:erro}=await Promise.race([db.from("profiles")

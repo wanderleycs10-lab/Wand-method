@@ -37,7 +37,8 @@ try {
   status.textContent = '';
   form.hidden = false;
   if (dados.finalidade === 'preferencias') {
-    document.querySelector('#modalidade').textContent = 'Modalidade: ' + dados.modalidade;
+    const modalidades = { online: 'Consultoria online', presencial: 'Personal presencial', semipresencial: 'Semipresencial' };
+    document.querySelector('#modalidade').textContent = modalidades[dados.modalidade] || 'Atendimento personalizado';
     const online = /online/i.test(dados.modalidade);
     const semipresencial = /semi/i.test(dados.modalidade);
     for (const campo of ['tipo_local', 'bairro', 'endereco', 'encontros']) {
@@ -64,9 +65,15 @@ try {
       await responder(acao, valores);
       form.hidden = true;
       history.replaceState(null, '', location.pathname);
-      status.textContent = acao === 'aceito'
-        ? 'Orçamento aceito. O WandCoach vai preparar o contrato.'
-        : 'Resposta registrada. O WandCoach pode consultar sua resposta.';
+      const proxima = {
+        preferencias: 'Preferências enviadas. O WandCoach vai analisar suas informações e enviar a proposta comercial por e-mail.',
+        aceito: 'Proposta aceita. O WandCoach vai preparar o contrato.',
+        ajuste_solicitado: 'Ajuste solicitado. O WandCoach vai analisar o pedido e poderá enviar uma nova proposta.',
+        recusado: 'Recusa registrada. O WandCoach poderá consultar sua decisão.',
+      }[acao];
+      status.textContent = proxima;
+      document.querySelector('#proxima-etapa').textContent = proxima;
+      document.querySelector('#conclusao').showModal();
     } catch (erro) {
       status.textContent = erro.message;
     } finally {

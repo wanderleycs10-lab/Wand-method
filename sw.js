@@ -4,6 +4,7 @@
 
 importScripts('./wand-push-rota.js');
 
+const BADGE_PUSH = new URL('./icons/pwa-v2/wand-badge-push.png', self.registration.scope).href;
 const BRAND_ICON = new URL('./icons/pwa-v2/wand-oficial-192.png', self.registration.scope).href;
 
 self.addEventListener('install', event => {
@@ -39,14 +40,15 @@ self.addEventListener('push', event => {
   } catch (e) {}
 
   if (data.type === 'wand_aviso') {
-    const rota = globalThis.wandPushRota.destino(data.perfil, data.aviso_id);
+    const rota = globalThis.wandPushRota.destino(data.perfil, data.aviso_id, data.evento);
     if (!rota) return;
-    event.waitUntil(self.registration.showNotification('WAND METHOD', {
-      body: 'Você tem uma nova notificação.',
+    const [titulo, descricao] = globalThis.wandPushRota.mensagem(data.evento?.tipo);
+    event.waitUntil(self.registration.showNotification(titulo, {
+      body: descricao,
       icon: BRAND_ICON,
-      badge: BRAND_ICON,
+      badge: BADGE_PUSH,
       tag: 'wand-aviso-' + data.aviso_id,
-      data: { tipo: 'wand_aviso', perfil: data.perfil, id: data.aviso_id }
+      data: { tipo: 'wand_aviso', perfil: data.perfil, id: data.aviso_id, evento: data.evento }
     }));
     return;
   }
@@ -58,7 +60,7 @@ self.addEventListener('push', event => {
     self.registration.showNotification(title, {
       body: 'Seu intervalo terminou. Volte para a próxima série! 💪',
       icon: BRAND_ICON,
-      badge: BRAND_ICON,
+      badge: BADGE_PUSH,
       tag: 'wand-descanso-' + String(data.alert_id || ''),
       renotify: true,
       data: {
@@ -77,7 +79,7 @@ self.addEventListener('notificationclick', event => {
 
   const aviso = event.notification.data;
   const rota = aviso?.tipo === 'wand_aviso'
-    ? globalThis.wandPushRota.destino(aviso.perfil, aviso.id)
+    ? globalThis.wandPushRota.destino(aviso.perfil, aviso.id, aviso.evento)
     : './aluno.html#treinos';
   if (!rota) return;
   const destino = new URL(rota, self.registration.scope);

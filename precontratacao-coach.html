@@ -1,58 +1,15 @@
 <!doctype html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pré-contratação · WAND METHOD</title>
-<link rel="stylesheet" href="./wand-premium.css">
-<link rel="stylesheet" href="./wand-navigation.css">
-<link rel="stylesheet" href="./wand-comercial.css">
-</head>
-<body class="wand-comercial" data-wand-level="2">
-<main>
-  <img class="wand-comercial-logo" src="./wand-logo-completa-oficial.png" alt="WAND METHOD">
-  <a class="botao-link secundario" data-wand-back href="./admin.html#wc/alunos/item/0">Voltar ao WandCoach</a>
-  <h1>Pré-contratação e orçamento</h1>
-  <p id="status" role="status" aria-live="polite">Carregando atendimento…</p>
-  <section id="inicio" hidden>
-    <p>Escolha como registrar as preferências do interessado.</p>
-    <div class="wand-comercial-acoes">
-      <button data-origem="aluno">Solicitar preferências ao interessado</button>
-      <button data-origem="negociacao_externa" class="secundario">Registrar negociação externa</button>
-    </div>
-  </section>
-  <section id="principal" hidden>
-    <h2>Preferências de atendimento</h2>
-    <dl id="preferencias"></dl>
-    <button id="convite" hidden>Enviar link de preferências</button>
-    <form id="preferencias-externas" hidden>
-      <label>Frequência desejada<input name="frequencia" maxlength="100" required></label>
-      <label>Dias preferidos<input name="dias" maxlength="200"></label>
-      <label>Horários e disponibilidade<input name="horarios" maxlength="240" required></label>
-      <label>Flexibilidade de horários<input name="flexibilidade" maxlength="240"></label>
-      <label>Local e estrutura de atendimento<textarea name="estrutura" maxlength="500"></textarea></label>
-      <label>Bairro ou endereço, se necessário<input name="endereco" maxlength="300"></label>
-      <label>Observações sobre o atendimento<textarea name="observacoes" maxlength="500"></textarea></label>
-      <button>Salvar preferências</button>
-    </form>
-    <h2>Orçamentos</h2>
-    <ol id="historico"></ol>
-    <form id="rascunho" hidden>
-      <label>Mensalidade (R$)<input type="number" name="mensalidade" min="0.01" max="1000000" step=".01" required></label>
-      <label>Frequência semanal<input type="number" name="frequencia" min="1" max="7" required></label>
-      <label>Duração em minutos<input type="number" name="duracao_minutos" min="1" max="1440" required></label>
-      <label>Desconto (%)<input type="number" name="desconto" min="0" max="99.99" step=".01" value="0" required></label>
-      <label>Condições<textarea name="condicoes" maxlength="1300" required></textarea></label>
-      <label>Forma de pagamento<input name="forma_pagamento" maxlength="180" required></label>
-      <label>Vigência<select name="vigencia"><option value="mensal">Mensal</option><option value="trimestral">Trimestral</option><option value="semestral">Semestral</option></select></label>
-      <button>Salvar rascunho</button>
-    </form>
-    <div class="wand-comercial-acoes">
-      <button id="enviar" hidden>Enviar orçamento por e-mail</button>
-      <button id="contrato" hidden>Continuar para o contrato</button>
-    </div>
-  </section>
-</main>
-<script src="./wand-navigation.js" data-profile="coach" defer></script>
-<script type="module" src="./wand-comercial-coach.js"></script>
-</body>
-</html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contratos · WAND METHOD</title></head><body>
+<p>O atendimento está na área de Contratos. <a id="nova-proposta" href="./contratos-admin.html?view=nova">Abrir Nova proposta</a></p>
+<script src="./wand-push-rota.js"></script>
+<script>
+ const params=new URLSearchParams(location.search);
+ const id=params.get('solicitacao');
+ const destino=/^[1-9][0-9]{0,15}$/.test(id||'')
+   ?'contratos-admin.html?view=nova&solicitacao='+id+'&etapa=preferencias'
+   :'contratos-admin.html?view=nova';
+ document.querySelector('#nova-proposta').href=destino;
+ location.replace(destino);
+</script>
+</body></html>

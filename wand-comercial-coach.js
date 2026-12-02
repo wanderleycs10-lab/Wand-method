@@ -3,7 +3,15 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const projeto = 'https://kvxdnreipuahoaostlle.supabase.co';
 const db = createClient(projeto, 'sb_publishable_8DJWlBHFrh_cULSe3icwJg_t9ZqTBjo');
 const $ = id => document.getElementById(id);
-const id = Number(new URLSearchParams(location.search).get('solicitacao'));
+const parametros = new URLSearchParams(location.search);
+const id = Number(parametros.get('solicitacao'));
+const emProposta = parametros.get('etapa') === 'proposta';
+const rotulosPreferencias = {
+  frequencia: 'Frequência', dias: 'Dias de preferência', horarios: 'Horários e disponibilidade',
+  flexibilidade: 'Flexibilidade', tipo_local: 'Tipo de local', local: 'Local de atendimento',
+  bairro: 'Bairro', endereco: 'Endereço', encontros: 'Encontros presenciais',
+  estrutura: 'Estrutura e equipamentos', observacoes: 'Observações',
+};
 const camposNumericos = ['mensalidade', 'frequencia', 'duracao_minutos', 'desconto'];
 const rotulos = { rascunho: 'Rascunho', enviado: 'Aguardando resposta', aceito: 'Aceito',
   recusado: 'Recusado', ajuste_solicitado: 'Ajuste solicitado' };
@@ -35,7 +43,7 @@ async function carregar() {
   const preferencias = Object.entries(pre.preferencias);
   for (const [chave, dado] of preferencias) {
     const dt = document.createElement('dt');
-    dt.textContent = chave.replaceAll('_', ' ');
+    dt.textContent = rotulosPreferencias[chave] || 'Preferência';
     const dd = document.createElement('dd');
     dd.textContent = dado;
     $('preferencias').append(dt, dd);
@@ -54,14 +62,17 @@ async function carregar() {
     item.textContent = 'Versão ' + v.versao + ' · ' + rotulos[v.status] + (v.pedido_ajuste ? ' · ' + v.pedido_ajuste : '');
     $('historico').append(item);
   }
+  const elaborar = $('elaborar-proposta');
+  elaborar.hidden = emProposta || !preferencias.length || ['enviado','aceito'].includes(atual?.status);
+  elaborar.href = 'contratos-admin.html?view=nova&etapa=proposta&solicitacao=' + id;
   const form = $('rascunho');
-  form.hidden = !preferencias.length || ['enviado', 'aceito'].includes(atual?.status);
+  form.hidden = !emProposta || !preferencias.length || ['enviado', 'aceito'].includes(atual?.status);
   if (atual && !form.hidden) {
     for (const campo of form.elements) {
       if (campo.name) campo.value = atual[campo.name];
     }
   }
-  $('enviar').hidden = !['rascunho', 'enviado'].includes(atual?.status);
+  $('enviar').hidden = (!emProposta && atual?.status !== 'enviado') || !['rascunho', 'enviado'].includes(atual?.status);
   $('enviar').textContent = atual?.status === 'enviado' ? 'Tentar envio novamente' : 'Enviar orçamento por e-mail';
   $('contrato').hidden = atual?.status !== 'aceito' && pre.origem !== 'negociacao_externa';
 }
@@ -72,13 +83,13 @@ function executar(fn) {
     const botao = evento.submitter || evento.currentTarget;
     if (botao.disabled) return;
     botao.disabled = true;
-    $('status').textContent = 'Processando…';
+    $('status-comercial').textContent = 'Processando…';
     try {
       const mensagem = await fn(evento);
       await carregar();
-      $('status').textContent = mensagem;
+      $('status-comercial').textContent = mensagem;
     } catch (erro) {
-      $('status').textContent = erro.message || 'Não foi possível concluir. Tente novamente.';
+      $('status-comercial').textContent = erro.message || 'Não foi possível concluir. Tente novamente.';
     } finally {
       botao.disabled = false;
     }
@@ -88,7 +99,12 @@ function executar(fn) {
 try {
   if (!Number.isSafeInteger(id) || id < 1) throw Error('Abra a pré-contratação pela solicitação aprovada.');
   const { data } = await db.auth.getUser();
-  if (!data.user) throw Error('Entre pelo painel do WandCoach para continuar.');
+  if (!data.user) {
+    const login = window.wandPushRota.login('coach');
+    location.replace(login !== 'login.html' ? login : login + '?comercial=' + id + '&etapa=' + (emProposta ? 'proposta' : 'preferencias'));
+    throw Error('Entre pelo painel do WandCoach para continuar.');
+  }
+  $('titulo-comercial').textContent = emProposta ? 'Nova proposta comercial' : 'Preferências de atendimento';
   const perfil = conferir(await db.from('profiles').select('role').eq('id', data.user.id).single());
   if (perfil.role !== 'admin') throw Error('Acesso exclusivo ao WandCoach.');
   for (const botao of document.querySelectorAll('[data-origem]')) {
@@ -125,7 +141,18 @@ try {
     return 'Preparando contrato…';
   }));
   await carregar();
-  $('status').textContent = '';
+  if (pre) {
+    const { data: interessado } = await db.rpc('wand_coach_solicitacoes_cadastro').eq('id', id).maybeSingle();
+    const modalidades = { online: 'Consultoria online', presencial: 'Personal presencial', semipresencial: 'Semipresencial' };
+    if (interessado) $('interessado-comercial').textContent =
+      [interessado.nome_completo, modalidades[interessado.modalidade]].filter(Boolean).join(' · ');
+    const aviso = window.wandPushRota.ler(location.search);
+    if (aviso?.perfil === 'coach' && Number(aviso.aviso?.solicitacao_comercial_id) === id) {
+      const {error} = await db.rpc('wand_ler_notificacao', {p_id: aviso.id});
+      if (!error) window.wandPushRota.consumir('coach', aviso.id);
+    }
+  }
+  $('status-comercial').textContent = '';
 } catch (erro) {
-  $('status').textContent = erro.message;
+  $('status-comercial').textContent = erro.message;
 }

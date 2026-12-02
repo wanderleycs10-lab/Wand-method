@@ -212,3 +212,48 @@ test('Transporte QA limita o envio à inscrição autorizada e registra apenas a
   assert.equal(envios.length, 1);
   assert.deepEqual(envios[0][1], { type: 'wand_aviso', perfil: 'aluno', aviso_id: aviso });
 });
+
+test('Push contextual leva ao atendimento ou à sessão sem passar pela central', async () => {
+  const handlers = new Map();
+  const avisos = [];
+  const destinos = [];
+  const scope = 'https://wand.test/';
+  const id = '10000000-0000-4000-8000-000000000001';
+  const self = {
+    location: { origin: new URL(scope).origin },
+    registration: { scope, showNotification: async (...args) => avisos.push(args) },
+    clients: { matchAll: async () => [], openWindow: async url => destinos.push(url) },
+    addEventListener: (nome, fn) => handlers.set(nome, fn),
+  };
+  const contexto = { self, URL, URLSearchParams };
+  runInNewContext([
+    readFileSync('wand-push-rota.js', 'utf8'),
+    readFileSync('sw.js', 'utf8').replace(/^importScripts\(.*\);$/m, ''),
+  ].join('\n'), contexto);
+  let tarefa;
+  const waitUntil = p => { tarefa = p; };
+  const evento = { tipo: 'preferencias_recebidas', solicitacao_comercial_id: 42 };
+  handlers.get('push')({
+    data: { json: () => ({ type: 'wand_aviso', perfil: 'coach', aviso_id: id, evento, nome: 'Nome privado' }) },
+    waitUntil,
+  });
+  await tarefa;
+  assert.equal(avisos[0][0], 'Preferências de atendimento recebidas');
+  assert.doesNotMatch(avisos[0][1].body, /Nome privado/);
+  assert.match(avisos[0][1].badge, /wand-badge-push\.png$/);
+  assert.match(avisos[0][1].icon, /wand-oficial-192\.png$/);
+  handlers.get('notificationclick')({
+    notification: { close() {}, data: avisos[0][1].data }, waitUntil,
+  });
+  await tarefa;
+  const destino = new URL(destinos[0]);
+  assert.equal(destino.pathname, '/contratos-admin.html');
+  assert.equal(destino.searchParams.get('solicitacao'), '42');
+  assert.equal(destino.hash, '');
+  assert.equal(contexto.wandPushRota.destinoEvento('coach',
+    { ...evento, solicitacao_comercial_id: '//host.invalido' }), null);
+  assert.match(contexto.wandPushRota.destinoEvento('coach',
+    { tipo: 'treino_concluido', aluno_id: 7, referencia_id: id }), /^perfil-aluno\.html\?.*sessao_id=/);
+  const avisoParaLogin = contexto.wandPushRota.ler(destino.search);
+  assert.equal(contexto.wandPushRota.destino(avisoParaLogin.perfil, avisoParaLogin.id, avisoParaLogin.aviso), destino.href.slice(scope.length));
+});

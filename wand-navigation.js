@@ -1,6 +1,7 @@
 (() => {
   const role = document.currentScript?.dataset.profile;
-  if (!['coach', 'student'].includes(role)) return;
+  const soTema = document.currentScript?.dataset.themeOnly === 'true';
+  if (!soTema && !['coach', 'student'].includes(role)) return;
 
   let themeToggle = document.querySelector('[data-wand-theme-toggle]');
   if (!themeToggle && document.body.hasAttribute('data-wand-level')) {
@@ -38,6 +39,8 @@
       }
     });
   }
+
+  if (soTema) return;
 
   window.wandContextUrl = (value, allowedPages, fallback) => {
     if (!value) return fallback;

@@ -69,7 +69,7 @@ Deno.serve(async (request) => {
   }
 
   const { data: aviso, error: erroAviso } = await db.from('wand_notificacoes_internas')
-    .select('id').eq('id', id).eq('destinatario_id', titular).is('lida_em', null).is('atendida_em', null)
+    .select('tipo,referencia_id,aluno_id,solicitacao_comercial_id').eq('id', id).eq('destinatario_id', titular).is('lida_em', null).is('atendida_em', null)
     .gte('criada_em', new Date(Date.now() - 86_400_000).toISOString()).maybeSingle();
   if (erroAviso) return new Response(null, { status: 500 });
   if (!aviso) return new Response(null, { status: 404 });
@@ -92,7 +92,7 @@ Deno.serve(async (request) => {
     await webPush.sendNotification({
       endpoint: inscricao.endpoint,
       keys: { p256dh: inscricao.p256dh, auth: inscricao.auth_key },
-    }, JSON.stringify({ type: 'wand_aviso', perfil: fila.perfil, aviso_id: id }), {
+    }, JSON.stringify({ type: 'wand_aviso', perfil: fila.perfil, aviso_id: id, evento: aviso.tipo ? aviso : undefined }), {
       vapidDetails: { subject: contato, publicKey: publica, privateKey: privada },
       TTL: 300,
       timeout: 8_000,
