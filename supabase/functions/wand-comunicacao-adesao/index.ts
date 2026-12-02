@@ -23,7 +23,7 @@ async function chaveHmac(segredo: string) {
 const mensagem = (id: string) => encoder.encode('wand:comercial:v1:' + id);
 
 Deno.serve(async req => {
-  const origem = Deno.env.get('WAND_QA_APP_ORIGIN') ?? '';
+  const origem = Deno.env.get('WAND_QA_APP_ORIGIN') || 'https://wand-method-homologacao.pages.dev';
   const responder = (valor: unknown, status = 200) => resposta(req, origem, valor, status);
   if (Deno.env.get('SUPABASE_URL') !== qa || origem !== 'https://wand-method-homologacao.pages.dev') return responder({}, 503);
   if (req.headers.has('Origin') && req.headers.get('Origin') !== origem) return responder({}, 403);
@@ -32,17 +32,28 @@ Deno.serve(async req => {
 
   const acesso = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   const segredo = Deno.env.get('WAND_QA_LINK_COMERCIAL_SECRET');
-  if (!acesso || !segredo || segredo.length < 32) return responder({}, 503);
+  if (!acesso) return responder({}, 503);
   const banco = createClient(qa, acesso, { auth: { persistSession: false, autoRefreshToken: false } });
+  async function assinaturaComercial(id: string): Promise<string | null> {
+    if (segredo && segredo.length >= 32) {
+      const assinatura = await crypto.subtle.sign('HMAC', await chaveHmac(segredo), mensagem(id));
+      return Array.from(new Uint8Array(assinatura), b => b.toString(16).padStart(2, '0')).join('');
+    }
+    const { data, error } = await banco.rpc('wand_qa_link_assinatura', { p_id: id });
+    return !error && typeof data === 'string' ? data : null;
+  }
   let body;
   try { body = JSON.parse((await req.text()).slice(0, 12000)); } catch { return responder({}, 400); }
   const acao = body?.acao;
   const match = typeof body?.token === 'string' && body.token.match(/^([a-f0-9-]{36})\.([a-f0-9]{64})$/i);
   if (acao === 'responder') {
     if (!match || !uuid.test(match[1])) return responder({}, 404);
-    const bytes = Uint8Array.from(match[2].match(/../g)!, x => parseInt(x, 16));
-    const chave = await chaveHmac(segredo);
-    if (!await crypto.subtle.verify('HMAC', chave, bytes, mensagem(match[1]))) return responder({}, 404);
+    const assinatura = await assinaturaComercial(match[1]);
+    if (!assinatura) return responder({}, 503);
+    const recebida = match[2].toLowerCase();
+    let diferenca = 0;
+    for (let i = 0; i < 64; i++) diferenca |= assinatura.charCodeAt(i) ^ recebida.charCodeAt(i);
+    if (diferenca !== 0) return responder({}, 404);
     const { data, error } = await banco.rpc('wand_responder_link_comercial', {
       p_link: match[1], p_acao: body.operacao, p_dados: body.dados ?? {},
     });
@@ -55,7 +66,11 @@ Deno.serve(async req => {
   const id = body.solicitacao_id;
   const automatico = acao === 'processar';
   if (automatico) {
-    if (bearer !== acesso || !['recebimento','preferencias'].includes(body.finalidade)) return responder({}, 403);
+    if (!['recebimento','preferencias'].includes(body.finalidade)) return responder({}, 403);
+    if (bearer !== acesso) {
+      const { data, error } = await banco.rpc('wand_qa_cron_autorizado', { p_segredo: bearer });
+      if (error || data !== true) return responder({}, 403);
+    }
   } else {
     const { data: auth } = await banco.auth.getUser(bearer);
     if (!auth.user) return responder({}, 401);
@@ -106,8 +121,8 @@ Deno.serve(async req => {
 
   let link = '';
   if (registro) {
-    const assinatura = await crypto.subtle.sign('HMAC', await chaveHmac(segredo), mensagem(registro.id));
-    const token = Array.from(new Uint8Array(assinatura), b => b.toString(16).padStart(2, '0')).join('');
+    const token = await assinaturaComercial(registro.id);
+    if (!token) return responder({}, 503);
     link = origem + '/preferencias-atendimento.html#' + registro.id + '.' + token;
   }
   const botao = link ? '<p><a style="display:inline-block;background:#e9c15b;color:#18130b;padding:14px 22px;border-radius:12px;font-weight:bold" href="' + link + '">' + modelo.botao + '</a></p>' : '';

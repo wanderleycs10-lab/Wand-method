@@ -16,26 +16,58 @@ function endpointPermitido(endpoint: string) {
 }
 
 Deno.serve(async (request) => {
-  if (request.method !== 'POST') return new Response(null, { status: 405 });
-  // A função de ensaio opera apenas em QA e exige o segredo já provisionado no servidor.
   const url = Deno.env.get('SUPABASE_URL');
   const chave = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-  const titular = Deno.env.get('WAND_QA_PUSH_USUARIO');
-  const endpoint = Deno.env.get('WAND_QA_PUSH_ENDPOINT');
-  const publica = Deno.env.get('WAND_QA_VAPID_PUBLIC_KEY');
-  const privada = Deno.env.get('WAND_QA_VAPID_PRIVATE_KEY');
-  const contato = Deno.env.get('WAND_QA_VAPID_CONTATO');
-  if (url !== origemQA || !chave || !titular || !uuid.test(titular) || !endpoint || !endpointPermitido(endpoint)
-      || !publica || !privada || !contato?.startsWith('mailto:')) {
-    return new Response(null, { status: 503 });
+  const origem = 'https://wand-method-homologacao.pages.dev';
+  if (url !== origemQA || !chave) return new Response(null, { status: 503 });
+  const db = createClient(url, chave, { auth: { persistSession: false, autoRefreshToken: false } });
+  if (request.method === 'GET') {
+    if (request.headers.get('Origin') !== origem) return new Response(null, { status: 403 });
+    const { data } = await db.rpc('wand_qa_vapid');
+    return Response.json({ chavePublica: data?.publicKey ?? null }, {
+      headers: { 'Access-Control-Allow-Origin': origem, Vary: 'Origin', 'Cache-Control': 'no-store' },
+    });
   }
-  if (request.headers.get('authorization') !== 'Bearer ' + chave) return new Response(null, { status: 401 });
-
+  if (request.method !== 'POST') return new Response(null, { status: 405 });
+  const bearer = request.headers.get('authorization')?.match(/^Bearer (.+)$/i)?.[1];
+  if (!bearer) return new Response(null, { status: 401 });
+  if (bearer !== chave) {
+    const { data, error } = await db.rpc('wand_qa_cron_autorizado', { p_segredo: bearer });
+    if (error || data !== true) return new Response(null, { status: 401 });
+  }
   const dados = await request.json().catch(() => null);
+  if (dados?.acao === 'provisionar') {
+    const existente = await db.rpc('wand_qa_vapid');
+    if (existente.error) return new Response(null, { status: 503 });
+    if (!existente.data) {
+      const { error } = await db.rpc('wand_qa_vapid', { p_par: webPush.generateVAPIDKeys() });
+      if (error) return new Response(null, { status: 503 });
+    }
+    return new Response(null, { status: 204 });
+  }
   const id = dados?.aviso_id;
   if (typeof id !== 'string' || !uuid.test(id)) return new Response(null, { status: 400 });
 
-  const db = createClient(url, chave, { auth: { persistSession: false, autoRefreshToken: false } });
+  let titular = Deno.env.get('WAND_QA_PUSH_USUARIO');
+  let endpoint = Deno.env.get('WAND_QA_PUSH_ENDPOINT');
+  let publica = Deno.env.get('WAND_QA_VAPID_PUBLIC_KEY');
+  let privada = Deno.env.get('WAND_QA_VAPID_PRIVATE_KEY');
+  const email = Deno.env.get('WAND_QA_EMAIL_DESTINO')?.trim().toLowerCase();
+  if ((!titular || !endpoint) && email) {
+    const { data } = await db.rpc('wand_qa_push_destino', { p_email: email });
+    if (data?.length === 1) ({ endpoint, user_id: titular } = data[0]);
+  }
+  if (!(publica && privada)) {
+    const { data } = await db.rpc('wand_qa_vapid');
+    publica = data?.publicKey;
+    privada = data?.privateKey;
+  }
+  const contato = Deno.env.get('WAND_QA_VAPID_CONTATO') || (email ? 'mailto:' + email : '');
+  if (!titular || !uuid.test(titular) || !endpoint || !endpointPermitido(endpoint)
+      || !publica || !privada || !contato.startsWith('mailto:')) {
+    return new Response(null, { status: 503 });
+  }
+
   const { data: aviso, error: erroAviso } = await db.from('wand_notificacoes_internas')
     .select('id').eq('id', id).eq('destinatario_id', titular).is('lida_em', null).is('atendida_em', null)
     .gte('criada_em', new Date(Date.now() - 86_400_000).toISOString()).maybeSingle();

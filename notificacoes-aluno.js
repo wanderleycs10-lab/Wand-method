@@ -10,6 +10,7 @@
     solicitacao_ciclo: { titulo: 'Solicitação de registro menstrual', icone: 'heart', pendente: true },
     adaptacao_aprovada: { titulo: 'Adaptação de treino aprovada', icone: 'training' },
     adaptacao_programada: { titulo: 'Adaptação de treino programada', icone: 'training' },
+    adaptacao_cancelada: { titulo: 'Adaptação de treino cancelada', icone: 'training' },
   };
   const nav = document.createElement('nav');
   nav.className = 'wc-notificacoes-filtros';

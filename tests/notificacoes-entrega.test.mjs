@@ -163,6 +163,7 @@ test('Transporte QA limita o envio à inscrição autorizada e registra apenas a
   let handler, tentativas = 0, estado = 'pendente';
   const envios = [];
   const db = {
+    rpc: async () => ({ data: false }),
     from(tabela) {
       const filtros = {};
       let alteracao;

@@ -12,6 +12,7 @@ globalThis.wandMontarPermissoesPush = async function (container, db) {
     return;
   }
 
+  await window.wandCarregarChavePush;
   const registro = await navigator.serviceWorker.getRegistration(location.href).catch(() => null);
   if (!registro?.active || !window.WAND_PUSH_PUBLIC_KEY) {
     status.textContent = 'Notificações push ainda indisponíveis neste ambiente.';

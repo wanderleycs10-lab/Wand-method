@@ -1306,6 +1306,19 @@ async function wcBuscarNotificacoes(){
     detail:aluno?.nome_completo||'Aluno cadastrado',date:n.criada_em,url,lida:n.lida,acaoPendente:n.acao_pendente});
   }
  }catch(e){console.warn('Falha ao consultar notificações persistidas:',e);falhas++;}
+ if(location.hostname==='wand-method-homologacao.pages.dev'){
+  try{
+   const tipos=['preferencias_recebidas','orcamento_aceito','orcamento_ajuste_solicitado','orcamento_recusado'];
+   const avisos=await wcTodasNotificacoes(()=>supabase.from('wand_notificacoes_internas')
+    .select('id,tipo,titulo,criada_em,lida_em,solicitacao_comercial_id').in('tipo',tipos)
+    .order('criada_em',{ascending:false}).order('id'));
+   for(const aviso of avisos)entries.push({
+    tipo:'interna',categoria:aviso.tipo,key:'interna:'+aviso.id,notificacaoId:aviso.id,avisoId:aviso.id,
+    title:aviso.titulo,date:aviso.criada_em,lida:Boolean(aviso.lida_em),acaoPendente:false,
+    url:'precontratacao-coach.html?solicitacao='+encodeURIComponent(aviso.solicitacao_comercial_id),
+   });
+  }catch(e){console.warn('Falha ao consultar notificações comerciais:',e);falhas++;}
+ }
  entries.sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0));
  return {entries:[...new Map(entries.map(n=>[n.key,n])).values()],falhas};
 }
