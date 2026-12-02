@@ -123,3 +123,31 @@ test('a recuperação manual fica oculta no início e quando o desafio é resolv
   assert.equal(retryButton.hidden, true);
   assert.equal(elements.enviar.disabled, false);
 });
+
+test('carregamento explícito renderiza no evento load sem chamar ready de script assíncrono', async () => {
+  const { runInNewContext } = await import('node:vm');
+  const js = readFileSync(new URL('../cadastro-turnstile.js', import.meta.url), 'utf8');
+  const elements = new Map();
+  const browser = {};
+  let script;
+  let renders = 0;
+  runInNewContext(js, {
+    document: {
+      getElementById(id) {
+        if (!elements.has(id)) elements.set(id, { addEventListener() {}, dataset: {} });
+        return elements.get(id);
+      },
+      createElement() { return {}; },
+      head: { append(node) { script = node; } },
+    },
+    window: browser,
+    setTimeout() { return 1; },
+    clearTimeout() {},
+  });
+  browser.turnstile = {
+    ready() { assert.fail('ready() rejeita script carregado de forma assíncrona'); },
+    render() { renders++; return 'widget'; },
+  };
+  script.onload();
+  assert.equal(renders, 1);
+});

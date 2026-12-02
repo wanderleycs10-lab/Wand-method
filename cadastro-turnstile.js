@@ -57,7 +57,7 @@ function startChallenge() {
     loading.onload = () => {
       clearTimeout(scriptDeadline);
       if (!window.turnstile) return failed();
-      window.turnstile.ready(startChallenge);
+      startChallenge();
     };
     loading.onerror = failed;
     scriptDeadline = setTimeout(failed, 10000);
