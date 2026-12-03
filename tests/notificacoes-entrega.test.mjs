@@ -18,6 +18,10 @@ test('E-mail de proposta usa só o destinatário da ficha e salva a confirmaçã
   let handler;
   const banco = {
     auth: { getUser: async () => ({ data: { user: { id: 'coach-qa' } } }) },
+    rpc: async (nome, args) => {
+      assert.equal(nome, 'wand_qa_fixture_comercial');
+      return { data: args.p_aluno_id === 8 && args.p_identidade === 'qa-comercial-27fcdca@wand.test' };
+    },
     from(tabela) {
       const query = {
         select: () => query,
@@ -78,6 +82,22 @@ test('E-mail de proposta usa só o destinatário da ficha e salva a confirmaçã
   assert.equal((await handler(requisicao())).status, 200);
   assert.match(chamadas[1][1].html, /https:\/\/preview\.wand\.test\/contrato-aceite\.html/);
   assert.doesNotMatch(chamadas[1][1].html, /href="https:\/\/[^"]*wandmethod\.com\.br/);
+
+  chamadas.length = 0;
+  env.WAND_QA_EMAIL_DESTINO = 'caixa-controlada@wand.test';
+  aluno.email = 'qa-comercial-27fcdca@wand.test';
+  assert.equal((await handler(requisicao())).status, 403);
+  assert.equal(chamadas.length, 0);
+  dados.wand_propostas.aluno_id = 8;
+  assert.equal((await handler(requisicao())).status, 200);
+  assert.equal(chamadas[0][1].email_destino, env.WAND_QA_EMAIL_DESTINO);
+  assert.deepEqual(chamadas[1][1].to, [env.WAND_QA_EMAIL_DESTINO]);
+  assert.equal(aluno.email, 'qa-comercial-27fcdca@wand.test');
+  chamadas.length = 0;
+  env.SUPABASE_URL = 'https://kvxdnreipuahoaostlle.supabase.co';
+  assert.equal((await handler(requisicao())).status, 200);
+  assert.deepEqual(chamadas[1][1].to, [aluno.email]);
+
 });
 
 test('Push simulado exibe o aviso de descanso e abre Treinos na origem da homologação', async () => {

@@ -88,7 +88,14 @@ Deno.serve(async req => {
   }
 
   const { data: pedido } = await banco.from('wand_solicitacoes_cadastro').select('email,status').eq('id', id).maybeSingle();
-  const email = pedido?.email?.trim().toLowerCase();
+  let email = pedido?.email?.trim().toLowerCase();
+  if (email === 'qa-comercial-27fcdca@wand.test') {
+    const { data, error } = await banco.rpc('wand_qa_fixture_comercial', {
+      p_identidade: email, p_aluno_id: null, p_solicitacao_id: id,
+    });
+    if (error || data !== true) return responder({}, 403);
+    email = Deno.env.get('WAND_QA_EMAIL_DESTINO')?.trim().toLowerCase();
+  }
   if (!email) return responder({}, 403);
   const destino = await banco.rpc('wand_qa_destinatario_autorizado', { p_email: email });
   const permitido = !destino.error && (destino.data === true ||
