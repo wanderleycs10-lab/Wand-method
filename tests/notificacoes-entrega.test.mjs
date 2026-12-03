@@ -16,9 +16,11 @@ test('E-mail de proposta usa só o destinatário da ficha e salva a confirmaçã
   };
   const chamadas = [];
   let handler;
+  let reserva = 'reservado';
   const banco = {
     auth: { getUser: async () => ({ data: { user: { id: 'coach-qa' } } }) },
     rpc: async (nome, args) => {
+      if (nome === 'wand_reservar_envio_contrato') return { data: reserva };
       assert.equal(nome, 'wand_qa_fixture_comercial');
       return { data: args.p_aluno_id === 8 && args.p_identidade === 'qa-comercial-27fcdca@wand.test' };
     },
@@ -41,7 +43,7 @@ test('E-mail de proposta usa só o destinatário da ficha e salva a confirmaçã
   };
   runInNewContext(stripTypeScriptTypes(fonte), {
     Deno: { env: { get: nome => env[nome] }, serve: fn => { handler = fn; } },
-    createClient: () => banco, Response, TextEncoder, crypto, console, URL,
+    createClient: () => banco, Response, TextEncoder, crypto, console, URL, AbortSignal,
     fetch: async (url, options) => {
       assert.equal(url, 'https://api.resend.com/emails');
       chamadas.push(['entrega simulada', JSON.parse(options.body)]);
@@ -276,4 +278,12 @@ test('Push contextual leva ao atendimento ou à sessão sem passar pela central'
     { tipo: 'treino_concluido', aluno_id: 7, referencia_id: id }), /^perfil-aluno\.html\?.*sessao_id=/);
   const avisoParaLogin = contexto.wandPushRota.ler(destino.search);
   assert.equal(contexto.wandPushRota.destino(avisoParaLogin.perfil, avisoParaLogin.id, avisoParaLogin.aviso), destino.href.slice(scope.length));
+});
+
+test('Botões de envio comercial e contratual têm identificadores distintos', () => {
+  const pagina = readFileSync('contratos-admin.html', 'utf8');
+  for (const id of ['enviar', 'enviarContrato']) {
+    assert.equal([...pagina.matchAll(new RegExp('id="' + id + '"', 'g'))].length, 1, id);
+  }
+  assert.match(pagina, /\$\('enviarContrato'\)\.onclick/);
 });

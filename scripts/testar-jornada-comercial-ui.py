@@ -94,11 +94,21 @@ export function createClient(){
    if(fn==='wand_enviar_orcamento') versao.status='enviado';
    if(fn==='wand_continuar_contratacao_comercial') return ok(7);
    if(fn==='wand_coach_envios_comerciais') return ok(versao?.status==='enviado'?[{versao:1,envio:'aceita'}]:[]);
+   if(fn==='wand_criar_contrato_orcado'){
+    if(!p.p_documento.includes('350,00'))return {error:{message:'Valor divergiu'}};
+    sessionStorage.setItem('qa.contrato','1');return ok('00000000-0000-4000-8000-000000000001');
+   }
    if(fn==='wand_orcamento_para_contrato') return ok({vigencia:'mensal',mensalidade:350,desconto:0,frequencia:2,duracao_minutos:50,condicoes:'Treino online',forma_pagamento:'PIX'});
    return ok(1);
    })();
   },
-  functions:{invoke:async()=>ok({estado:'aceita'})}
+  functions:{invoke:async(fn,p)=>{
+   if(fn!=='wand-enviar-contrato')return ok({estado:'aceita'});
+   if(!p.body.proposta_id||sessionStorage.getItem('qa.contrato')!=='1')return {error:{message:'Contrato ausente'}};
+   const falhou=sessionStorage.getItem('qa.envio')==='falhou';
+   if(!falhou){sessionStorage.setItem('qa.envio','falhou');return {error:{message:'Falha simulada de envio'}};}
+   return ok({confirmado:true});
+  }}
  };
 }
 """
@@ -149,6 +159,22 @@ export function createClient(){
         page.locator('#gerar').click()
         expect(page.locator('#previa')).to_contain_text('Treino online')
         expect(page.locator('#previa')).to_contain_text('350,00')
+        expect(page.get_by_role('heading',name='Revisar contrato',exact=True)).to_be_visible()
+        expect(page.locator('#secaoNova')).to_be_hidden()
+        page.reload()
+        expect(page.get_by_role('heading',name='Revisar contrato',exact=True)).to_be_visible()
+        page.get_by_role('button', name='Enviar contrato',exact=True).click()
+        expect(page.locator('#status')).to_contain_text('Leia e confirme a revisão')
+        page.locator('#revisado').check()
+        page.get_by_role('button', name='Enviar contrato',exact=True).click()
+        page.get_by_role('button', name='Confirmar envio do contrato').click()
+        expect(page.locator('#status')).to_contain_text('Falha simulada')
+        expect(page.locator('.wand-completion')).to_have_count(0)
+        page.get_by_role('button', name='Enviar contrato',exact=True).click()
+        page.get_by_role('button', name='Confirmar envio do contrato').click()
+        expect(page.locator('.wand-completion')).to_contain_text('O provedor de e-mail aceitou')
+        page.get_by_role('button', name='OK',exact=True).click()
+        page.wait_for_url('**/contratos-admin.html?view=lista&proposta=*')
         page.close()
         browser.close()
     print('Chromium: sete cenários em 320/390/1280 px, preferências, negociação, minuta, tema e contratação direta.')
