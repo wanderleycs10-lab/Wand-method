@@ -62,6 +62,12 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(SimpleHTTPRequestHandler, dir
             page.get_by_role('button', name='Aceitar orçamento').click()
             expect(page.get_by_role('status')).to_contain_text('Proposta aceita')
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            page.unroute('https://**/functions/v1/wand-comunicacao-adesao')
+            page.route('https://**/functions/v1/wand-comunicacao-adesao', lambda route:
+                route.fulfill(json={'finalidade':'resposta','estado':'aceito'}))
+            page.goto(base + '/preferencias-atendimento.html?caso=4#' + TOKEN)
+            expect(page.get_by_role('heading', name='Resposta registrada')).to_be_visible()
+            expect(page.get_by_role('button', name='Aceitar orçamento')).to_be_hidden()
             page.close()
 
         mock = """

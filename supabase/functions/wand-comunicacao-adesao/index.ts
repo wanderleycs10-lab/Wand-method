@@ -59,6 +59,10 @@ Deno.serve(async req => {
     const { data, error } = await banco.rpc('wand_responder_link_comercial', {
       p_link: match[1], p_acao: body.operacao, p_dados: body.dados ?? {},
     });
+    if (error && body.operacao === 'consultar') {
+      const resposta = await banco.rpc('wand_consultar_resposta_comercial', {p_id:match[1]});
+      if (!resposta.error && resposta.data) return responder(resposta.data);
+    }
     return error ? responder({ erro: 'Convite ou ação indisponível. Confira os campos e tente novamente.' }, 409) : responder(data);
   }
   if (!['enviar', 'processar'].includes(acao) || !Number.isSafeInteger(body.solicitacao_id) || body.solicitacao_id < 1)

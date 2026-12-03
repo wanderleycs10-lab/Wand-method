@@ -30,63 +30,71 @@ function mostrarOrcamento(dados) {
   }
 }
 
+function mostrarResposta(estado) {
+  const respostas = {
+    preferencias: 'Preferências enviadas. O WandCoach vai analisar suas informações e enviar a proposta comercial por e-mail.',
+    aceito: 'Proposta aceita. O WandCoach vai preparar o contrato.',
+    ajuste_solicitado: 'Ajuste solicitado. O WandCoach vai analisar o pedido e poderá enviar uma nova proposta.',
+    recusado: 'Recusa registrada. O WandCoach poderá consultar sua decisão.',
+  };
+  if (!Object.hasOwn(respostas, estado)) throw Error('Resposta indisponível.');
+  document.querySelector('#titulo').textContent = 'Resposta registrada';
+  status.textContent = respostas[estado];
+}
+
 try {
   if (!/^[a-f0-9-]{36}\.[a-f0-9]{64}$/i.test(token)) throw Error('Abra o link do convite recebido por e-mail.');
   const dados = await responder('consultar');
-  const form = document.getElementById(dados.finalidade);
-  if (!(form instanceof HTMLFormElement)) throw Error('Convite indisponível.');
-  status.textContent = '';
-  form.hidden = false;
-  if (dados.finalidade === 'preferencias') {
-    const modalidades = { online: 'Consultoria online', presencial: 'Personal presencial', semipresencial: 'Semipresencial' };
-    document.querySelector('#modalidade').textContent = modalidades[dados.modalidade] || 'Atendimento personalizado';
-    const online = /online/i.test(dados.modalidade);
-    const semipresencial = /semi/i.test(dados.modalidade);
-    for (const campo of ['tipo_local', 'bairro', 'endereco', 'encontros']) {
-      const ocultar = online || (semipresencial ? campo !== 'encontros' : campo === 'encontros');
-      form.elements[campo].closest('label').hidden = ocultar;
-      form.elements[campo].disabled = ocultar;
+  if (dados.finalidade === 'resposta') mostrarResposta(dados.estado);
+  else {
+    const form = document.getElementById(dados.finalidade);
+    if (!(form instanceof HTMLFormElement)) throw Error('Convite indisponível.');
+    status.textContent = '';
+    form.hidden = false;
+    if (dados.finalidade === 'preferencias') {
+      const modalidades = { online: 'Consultoria online', presencial: 'Personal presencial', semipresencial: 'Semipresencial' };
+      document.querySelector('#modalidade').textContent = modalidades[dados.modalidade] || 'Atendimento personalizado';
+      const online = /online/i.test(dados.modalidade);
+      const semipresencial = /semi/i.test(dados.modalidade);
+      for (const campo of ['tipo_local', 'bairro', 'endereco', 'encontros']) {
+        const ocultar = online || (semipresencial ? campo !== 'encontros' : campo === 'encontros');
+        form.elements[campo].closest('label').hidden = ocultar;
+        form.elements[campo].disabled = ocultar;
+      }
+    } else {
+      document.querySelector('#titulo').textContent = 'Seu orçamento';
+      mostrarOrcamento(dados);
     }
-  } else {
-    document.querySelector('#titulo').textContent = 'Seu orçamento';
-    mostrarOrcamento(dados);
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const acao = dados.finalidade === 'preferencias' ? 'preferencias' : event.submitter?.value;
+      if (!acao) return;
+      const valores = Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, v.trim()]).filter(([, v]) => v));
+      if (acao === 'ajuste_solicitado' && !valores.pedido_ajuste) {
+        document.querySelector('#campo-ajuste').hidden = false;
+        form.elements.pedido_ajuste.focus();
+        status.textContent = 'Descreva o ajuste desejado.';
+        return;
+      }
+      const confirmar = { aceito: 'Confirma o aceite comercial desta proposta?',
+        recusado: 'Confirma que deseja recusar esta proposta?',
+        ajuste_solicitado: 'Confirma o envio deste pedido de ajuste?' }[acao];
+      if (confirmar && !window.confirm(confirmar)) return;
+      if (form.ariaBusy === 'true') return;
+      form.ariaBusy = 'true';
+      try {
+        await responder(acao, valores);
+        form.hidden = true;
+        history.replaceState(null, '', location.pathname);
+        mostrarResposta(acao);
+        await window.wandMostrarConclusao?.(status.textContent);
+      } catch (erro) {
+        status.textContent = erro.message;
+      } finally {
+        form.ariaBusy = 'false';
+      }
+    });
   }
-  form.addEventListener('submit', async event => {
-    event.preventDefault();
-    const acao = dados.finalidade === 'preferencias' ? 'preferencias' : event.submitter?.value;
-    if (!acao) return;
-    const valores = Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, v.trim()]).filter(([, v]) => v));
-    if (acao === 'ajuste_solicitado' && !valores.pedido_ajuste) {
-      document.querySelector('#campo-ajuste').hidden = false;
-      form.elements.pedido_ajuste.focus();
-      status.textContent = 'Descreva o ajuste desejado.';
-      return;
-    }
-    const confirmar = { aceito: 'Confirma o aceite comercial desta proposta?',
-      recusado: 'Confirma que deseja recusar esta proposta?',
-      ajuste_solicitado: 'Confirma o envio deste pedido de ajuste?' }[acao];
-    if (confirmar && !window.confirm(confirmar)) return;
-    if (form.ariaBusy === 'true') return;
-    form.ariaBusy = 'true';
-    try {
-      await responder(acao, valores);
-      form.hidden = true;
-      history.replaceState(null, '', location.pathname);
-      const proxima = {
-        preferencias: 'Preferências enviadas. O WandCoach vai analisar suas informações e enviar a proposta comercial por e-mail.',
-        aceito: 'Proposta aceita. O WandCoach vai preparar o contrato.',
-        ajuste_solicitado: 'Ajuste solicitado. O WandCoach vai analisar o pedido e poderá enviar uma nova proposta.',
-        recusado: 'Recusa registrada. O WandCoach poderá consultar sua decisão.',
-      }[acao];
-      status.textContent = proxima;
-      document.querySelector('#titulo').textContent = 'Resposta registrada';
-      await window.wandMostrarConclusao?.(proxima);
-    } catch (erro) {
-      status.textContent = erro.message;
-    } finally {
-      form.ariaBusy = 'false';
-    }
-  });
 } catch (erro) {
   status.textContent = erro.message;
 }
