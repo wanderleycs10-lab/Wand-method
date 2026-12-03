@@ -47,6 +47,36 @@ Deno.serve(async req => {
   let body;
   try { body = JSON.parse((await req.text()).slice(0, 12000)); } catch { return responder({}, 400); }
   const acao = body?.acao;
+  if (acao === 'recuperar_coach_qa') {
+    const generico = () => responder({ estado: 'solicitacao_recebida' }, 202);
+    if (req.headers.get('Origin') !== origem) return responder({}, 403);
+    const identidade = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
+    if (identidade !== 'coach@wand.test') return generico();
+    const entrega = Deno.env.get('WAND_QA_EMAIL_DESTINO')?.trim().toLowerCase();
+    const resend = Deno.env.get('RESEND_API_KEY');
+    const from = Deno.env.get('WAND_EMAIL_FROM');
+    if (!entrega || !resend || !from) return responder({}, 503);
+    const destino = await banco.rpc('wand_qa_destinatario_autorizado', {p_email:entrega});
+    if (destino.error || destino.data !== true) return responder({}, 503);
+    const reserva = await banco.rpc('wand_qa_reservar_recuperacao', {p_email:identidade});
+    if (reserva.error) return responder({}, 503);
+    if (reserva.data !== true) return generico();
+    const { data, error } = await banco.auth.admin.generateLink({type:'recovery', email:identidade});
+    const token = data?.properties?.hashed_token;
+    if (error || !token) return responder({}, 502);
+    const link = origem + '/nova-senha.html#token_hash=' + encodeURIComponent(token);
+    try {
+      const resultado = await fetch('https://api.resend.com/emails', {
+        method:'POST', redirect:'error', signal:AbortSignal.timeout(8000),
+        headers:{Authorization:'Bearer '+resend,'Content-Type':'application/json'},
+        body:JSON.stringify({from,to:[entrega],subject:'Recuperação do WandCoach de homologação',
+          html:'<p>Foi solicitada uma nova senha para a conta fictícia WandCoach.</p><p><a href="' +
+            link + '">Redefinir senha de homologação</a></p><p>Ignore se não solicitou a alteração.</p>'}),
+      });
+      return resultado.ok ? generico() : responder({}, 502);
+    } catch { return responder({}, 502); }
+  }
+
   const match = typeof body?.token === 'string' && body.token.match(/^([a-f0-9-]{36})\.([a-f0-9]{64})$/i);
   if (acao === 'responder') {
     if (!match || !uuid.test(match[1])) return responder({}, 404);

@@ -47,3 +47,56 @@ test('convite comercial exige assinatura mesmo na origem de homologação', asyn
   env.SUPABASE_URL = 'https://kvxdnreipuahoaostlle.supabase.co';
   assert.equal((await chamar(link + '.' + assinatura)).status, 503);
 });
+
+test('Recuperação QA envia apenas para a caixa autorizada e respeita a reserva', async () => {
+  const origem = 'https://wand-method-homologacao.pages.dev';
+  const destino = 'caixa-autorizada@wand.test';
+  const env = {
+    SUPABASE_URL: 'https://kcusxtfvcwqdflszqjes.supabase.co',
+    SUPABASE_SERVICE_ROLE_KEY: 'fixture',
+    WAND_QA_APP_ORIGIN: origem,
+    WAND_QA_EMAIL_DESTINO: destino,
+    WAND_EMAIL_FROM: 'qa@wand.test',
+    RESEND_API_KEY: 'fixture',
+  };
+  const fonte = readFileSync('supabase/functions/wand-comunicacao-adesao/index.ts', 'utf8')
+    .replace(/^import .*;$/m, '');
+  let handler;
+  let reservado = true;
+  const envios = [];
+  const banco = {
+    rpc: async (nome, args) => {
+      if (nome === 'wand_qa_destinatario_autorizado') return { data: args.p_email === destino };
+      assert.equal(nome, 'wand_qa_reservar_recuperacao');
+      assert.equal(args.p_email, 'coach@wand.test');
+      const data = reservado;
+      reservado = false;
+      return { data };
+    },
+    auth: { admin: { generateLink: async args => {
+      assert.equal(args.email, 'coach@wand.test');
+      assert.equal(args.type, 'recovery');
+      return { data: { properties: { hashed_token: 'token-ficticio' } } };
+    } } },
+  };
+  runInNewContext(stripTypeScriptTypes(fonte), {
+    Deno: { env: { get: nome => env[nome] }, serve: fn => { handler = fn; } },
+    createClient: () => banco, crypto, Headers, Response, TextEncoder, AbortSignal,
+    fetch: async (url, req) => {
+      assert.equal(url, 'https://api.resend.com/emails');
+      envios.push(JSON.parse(req.body));
+      return new Response(null, { status: 202 });
+    },
+  });
+  const chamar = (email, Origin = origem) => handler(new Request(origem, {
+    method: 'POST', headers: { Origin }, body: JSON.stringify({ acao: 'recuperar_coach_qa', email, destino: 'terceiro@wand.test' }),
+  }));
+  assert.equal((await chamar('aluno@wand.test')).status, 202);
+  assert.equal((await chamar('coach@wand.test', 'https://fora.test')).status, 403);
+  assert.equal(envios.length, 0);
+  assert.equal((await chamar('coach@wand.test')).status, 202);
+  assert.equal((await chamar('coach@wand.test')).status, 202);
+  assert.equal(envios.length, 1);
+  assert.deepEqual(envios[0].to, [destino]);
+  assert.match(envios[0].html, /nova-senha\.html#token_hash=token-ficticio/);
+});
