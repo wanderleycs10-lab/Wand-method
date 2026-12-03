@@ -19,6 +19,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(SimpleHTTPRequestHandler, dir
         browser = playwright.chromium.launch(executable_path=argumentos.chromium, args=['--no-sandbox'])
         for largura in (320, 390, 1280):
             page = browser.new_page(viewport={'width': largura, 'height': 900})
+            page.on('dialog', lambda dialog: dialog.accept())
             page.route('https://**/functions/v1/wand-comunicacao-adesao', lambda route:
                 route.fulfill(json={'finalidade': 'preferencias', 'modalidade': 'online'}
                     if route.request.post_data_json['operacao'] == 'consultar' else {'concluido': True}))
@@ -44,7 +45,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(SimpleHTTPRequestHandler, dir
                 dados = route.request.post_data_json
                 respostas.append(dados['operacao'])
                 if dados['operacao'] == 'consultar':
-                    return route.fulfill(json={'finalidade':'orcamento','versao':2,'mensalidade':265,
+                    return route.fulfill(json={'finalidade':'orcamento','versao':2,'mensalidade':350,
                         'frequencia':2,'duracao_minutos':50,'desconto':0,'condicoes':'Treino online',
                         'forma_pagamento':'PIX','vigencia':'mensal'})
                 return route.fulfill(json={'concluido':True})
@@ -85,8 +86,9 @@ export function createClient(){
    if(fn==='wand_salvar_rascunho_orcamento')
     versao={...Object.fromEntries(Object.entries(p).map(([k,v])=>[k.slice(2),v])),status:'rascunho',versao:1};
    if(fn==='wand_enviar_orcamento') versao.status='enviado';
-   if(fn==='wand_coach_iniciar_contratacao') return ok(7);
-   if(fn==='wand_orcamento_para_contrato') return ok({vigencia:'mensal',mensalidade:265,desconto:0,frequencia:2,duracao_minutos:50,condicoes:'Treino online',forma_pagamento:'PIX'});
+   if(fn==='wand_continuar_contratacao_comercial') return ok(7);
+   if(fn==='wand_coach_envios_comerciais') return ok(versao?.status==='enviado'?[{versao:1,envio:'aceita'}]:[]);
+   if(fn==='wand_orcamento_para_contrato') return ok({vigencia:'mensal',mensalidade:350,desconto:0,frequencia:2,duracao_minutos:50,condicoes:'Treino online',forma_pagamento:'PIX'});
    return ok(1);
    })();
   },
@@ -96,6 +98,7 @@ export function createClient(){
 """
         for largura in (320, 390, 1280):
             page = browser.new_page(viewport={'width': largura, 'height': 900})
+            page.on('dialog', lambda dialog: dialog.accept())
             page.route('https://cdn.jsdelivr.net/**', lambda route: route.fulfill(body=mock, content_type='text/javascript', headers={'Access-Control-Allow-Origin':'*'}))
             page.route(base + '/contratos-admin.html?view=nova&aluno=7', lambda route: route.fulfill(body='Contrato existente'))
             page.goto(base + '/precontratacao-coach.html?solicitacao=2')
@@ -108,32 +111,38 @@ export function createClient(){
             page.get_by_role('link', name='Elaborar proposta comercial').click()
             expect(page.get_by_role('heading', name='Nova proposta comercial')).to_be_visible()
             rascunho=page.locator('#rascunho')
-            for nome, valor in {'Mensalidade (R$)':'265','Frequência semanal':'2','Duração em minutos':'50',
+            for nome, valor in {'Mensalidade (R$)':'350','Frequência semanal':'2','Duração em minutos':'50',
                                 'Condições':'Treino online','Forma de pagamento':'PIX'}.items():
-                rascunho.get_by_label(nome,exact=True).fill(valor)
+                campo = rascunho.get_by_label(nome,exact=True)
+                if nome == 'Frequência semanal':
+                    expect(rascunho.locator('select[name="frequencia"]')).to_have_value('2')
+                else:
+                    campo.fill(valor)
             tema=page.locator('[data-wand-theme-toggle]')
             tema.click()
             assert page.evaluate("document.documentElement.hasAttribute('data-wand-light')")
-            expect(rascunho.get_by_label('Mensalidade (R$)',exact=True)).to_have_value('265')
+            expect(rascunho.get_by_label('Mensalidade (R$)',exact=True)).to_have_value('350')
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
             tema.click()
-            rascunho.get_by_role('button', name='Salvar rascunho').click()
-            expect(page.locator('#historico')).to_contain_text('Versão 1 · Rascunho')
-            page.get_by_role('button', name='Enviar orçamento por e-mail').click()
-            expect(page.locator('#historico')).to_contain_text('Aguardando resposta')
+            rascunho.get_by_role('button', name='Revisar e enviar orçamento').click()
+            page.get_by_role('button', name='Confirmar envio').click()
+            expect(page.locator('#situacao-comercial')).to_contain_text('Aguardando resposta')
+            expect(page.get_by_role('button', name='Tentar envio novamente')).to_be_hidden()
+            expect(page.get_by_role('button', name='OK', exact=True)).to_be_visible()
+            page.get_by_role('button', name='OK', exact=True).click()
             page.get_by_role('button', name='Continuar para o contrato').click()
             page.wait_for_url('**/contratos-admin.html?view=nova&aluno=7')
             page.close()
         page = browser.new_page(viewport={'width':390,'height':900})
         page.route('https://cdn.jsdelivr.net/**', lambda route: route.fulfill(body=mock, content_type='text/javascript', headers={'Access-Control-Allow-Origin':'*'}))
         page.goto(base + '/contratos-admin.html?view=nova&aluno=7&orcamento=2')
-        expect(page.locator('#valor')).to_have_value('265')
+        expect(page.locator('#valor')).to_have_value('350')
         expect(page.locator('#valor')).to_be_disabled()
         page.locator('#modalidade').select_option('Online')
         page.locator('#vencimento').select_option('10')
         page.locator('#gerar').click()
         expect(page.locator('#previa')).to_contain_text('Treino online')
-        expect(page.locator('#previa')).to_contain_text('265,00')
+        expect(page.locator('#previa')).to_contain_text('350,00')
         page.close()
         browser.close()
     print('Chromium: sete cenários em 320/390/1280 px, preferências, negociação, minuta, tema e contratação direta.')

@@ -15,7 +15,21 @@ const rotulosPreferencias = {
 const camposNumericos = ['mensalidade', 'frequencia', 'duracao_minutos', 'desconto'];
 const rotulos = { rascunho: 'Rascunho', enviado: 'Aguardando resposta', aceito: 'Aceito',
   recusado: 'Recusado', ajuste_solicitado: 'Ajuste solicitado' };
-let pre, atual;
+let pre, atual, estadoEnvio, ocupado = false;
+const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+const valorFinal = (base, desconto) => Math.round(base * (100 - desconto)) / 100;
+
+function dadosOrcamento(form) {
+  return Object.fromEntries([...new FormData(form)].map(([k, v]) =>
+    ['p_' + k, camposNumericos.includes(k) ? Number(v) : v.trim()]));
+}
+
+function atualizarTotal(){
+  const dados = dadosOrcamento($('rascunho'));
+  $('total-comercial').textContent = dados.p_mensalidade > 0
+    ? 'Mensalidade final: ' + moeda.format(valorFinal(dados.p_mensalidade, dados.p_desconto)) : '';
+}
+
 
 function conferir(resultado) {
   if (resultado.error) throw resultado.error;
@@ -56,14 +70,29 @@ async function carregar() {
   }
   const versoes = conferir(await db.from('wand_orcamentos').select('*').eq('solicitacao_id', id).order('versao', { ascending: false }));
   atual = versoes[0];
+  const resultadoEnvios = await db.rpc('wand_coach_envios_comerciais', {p_solicitacao_id:id});
+  estadoEnvio = resultadoEnvios.data?.find?.(envio => envio.versao === atual?.versao)?.envio;
+  const estados = { aceita: 'Aguardando resposta · e-mail aceito pelo provedor',
+    processando: 'Envio em processamento', falhou: 'Falha no envio', pendente: 'Envio pendente de confirmação' };
+  $('situacao-comercial').textContent = atual
+    ? 'Versão ' + atual.versao + ' · ' + (atual.status === 'enviado' ? estados[estadoEnvio] || 'Verificando o envio' : rotulos[atual.status])
+      + (atual.pedido_ajuste ? ' · ' + atual.pedido_ajuste : '')
+    : 'Proposta comercial ainda não elaborada';
   $('historico').replaceChildren();
   for (const v of versoes) {
-    const item = document.createElement('li');
-    item.textContent = 'Versão ' + v.versao + ' · ' + rotulos[v.status] + (v.pedido_ajuste ? ' · ' + v.pedido_ajuste : '');
+    const item = document.createElement('details');
+    item.className = 'wand-accordion';
+    const resumo = document.createElement('summary');
+    resumo.textContent = 'Versão ' + v.versao + ' · ' + rotulos[v.status] + ' · ' + moeda.format(valorFinal(v.mensalidade, v.desconto));
+    const condicoes = document.createElement('p');
+    condicoes.textContent = [v.frequencia + ' por semana', v.duracao_minutos + ' min',
+      v.forma_pagamento, v.vigencia, v.condicoes, v.pedido_ajuste].filter(Boolean).join(' · ');
+    item.append(resumo, condicoes);
     $('historico').append(item);
   }
   const elaborar = $('elaborar-proposta');
   elaborar.hidden = emProposta || !preferencias.length || ['enviado','aceito'].includes(atual?.status);
+  elaborar.textContent = atual?.status === 'ajuste_solicitado' ? 'Revisar proposta' : 'Elaborar proposta comercial';
   elaborar.href = 'contratos-admin.html?view=nova&etapa=proposta&solicitacao=' + id;
   const form = $('rascunho');
   form.hidden = !emProposta || !preferencias.length || ['enviado', 'aceito'].includes(atual?.status);
@@ -71,9 +100,15 @@ async function carregar() {
     for (const campo of form.elements) {
       if (campo.name) campo.value = atual[campo.name];
     }
+  } else if (!atual && !form.hidden && !form.elements.frequencia.value) {
+    const frequencia = String(pre.preferencias.frequencia || '').toLowerCase().trim();
+    const numeros = { uma:'1', duas:'2', três:'3', quatro:'4', cinco:'5', seis:'6', sete:'7' };
+    const termo = frequencia.match(/^([1-7]|uma|duas|três|quatro|cinco|seis|sete)(?=\s|$)/)?.[1];
+    if (termo) form.elements.frequencia.value = numeros[termo] || termo;
   }
-  $('enviar').hidden = (!emProposta && atual?.status !== 'enviado') || !['rascunho', 'enviado'].includes(atual?.status);
-  $('enviar').textContent = atual?.status === 'enviado' ? 'Tentar envio novamente' : 'Enviar orçamento por e-mail';
+  atualizarTotal();
+  $('enviar').hidden = atual?.status !== 'enviado' || !['pendente','falhou'].includes(estadoEnvio);
+  $('enviar').textContent = 'Tentar envio novamente';
   $('contrato').hidden = atual?.status !== 'aceito' && pre.origem !== 'negociacao_externa';
 }
 
@@ -81,16 +116,18 @@ function executar(fn) {
   return async evento => {
     evento.preventDefault();
     const botao = evento.submitter || evento.currentTarget;
-    if (botao.disabled) return;
+    if (ocupado || botao.disabled) return;
+    ocupado = true;
     botao.disabled = true;
     $('status-comercial').textContent = 'Processando…';
     try {
       const mensagem = await fn(evento);
-      await carregar();
+      if (!mensagem.startsWith('Envio cancelado')) await carregar();
       $('status-comercial').textContent = mensagem;
     } catch (erro) {
       $('status-comercial').textContent = erro.message || 'Não foi possível concluir. Tente novamente.';
     } finally {
+      ocupado = false;
       botao.disabled = false;
     }
   };
@@ -122,19 +159,28 @@ try {
     conferir(await db.rpc('wand_salvar_preferencias_externas', { p_solicitacao_id: id, p_preferencias: preferencias }));
     return 'Preferências salvas.';
   }));
+  $('rascunho').addEventListener('input', atualizarTotal);
   $('rascunho').addEventListener('submit', executar(async evento => {
-    const valores = Object.fromEntries([...new FormData(evento.target)].map(([k, v]) =>
-      ['p_' + k, camposNumericos.includes(k) ? Number(v) : v.trim()]));
-    conferir(await db.rpc('wand_salvar_rascunho_orcamento', { p_solicitacao_id: id, ...valores }));
-    return 'Orçamento salvo como rascunho.';
+    const valores = dadosOrcamento(evento.target);
+    const revisar = evento.submitter?.value === 'revisar';
+    if (valores.p_vigencia === 'mensal' && valores.p_desconto !== 0)
+      throw Error('O contrato mensal não admite desconto de prazo. Use o valor final na mensalidade.');
+    if (revisar && !await window.wandConfirmarEnvioComercial('Revisar proposta comercial',
+      'Mensalidade final: ' + moeda.format(valorFinal(valores.p_mensalidade, valores.p_desconto)) + '. ' +
+      valores.p_frequencia + ' sessões por semana de ' + valores.p_duracao_minutos +
+      ' min. Vigência: ' + valores.p_vigencia + '. Pagamento: ' + valores.p_forma_pagamento +
+      '. Condições: ' + valores.p_condicoes, 'Confirmar envio'))
+      return 'Envio cancelado. Seus dados continuam no formulário.';
+    const versao = conferir(await db.rpc('wand_salvar_rascunho_orcamento', { p_solicitacao_id: id, ...valores }));
+    if (!revisar) return 'Orçamento salvo como rascunho.';
+    conferir(await db.rpc('wand_enviar_orcamento', { p_solicitacao_id: id, p_versao: versao }));
+    const mensagem = await enviarEmail('orcamento', versao);
+    if (mensagem.startsWith('Mensagem aceita')) void window.wandMostrarConclusao?.(mensagem);
+    return mensagem;
   }));
-  $('enviar').addEventListener('click', executar(async () => {
-    if (atual.status === 'rascunho')
-      conferir(await db.rpc('wand_enviar_orcamento', { p_solicitacao_id: id, p_versao: atual.versao }));
-    return enviarEmail('orcamento', atual.versao);
-  }));
+  $('enviar').addEventListener('click', executar(async () => enviarEmail('orcamento', atual.versao)));
   $('contrato').addEventListener('click', executar(async () => {
-    const aluno = conferir(await db.rpc('wand_coach_iniciar_contratacao', { p_solicitacao_id: id }));
+    const aluno = conferir(await db.rpc('wand_continuar_contratacao_comercial', { p_solicitacao_id: id }));
     const params = new URLSearchParams({ view: 'nova', aluno });
     if (atual?.status === 'aceito') params.set('orcamento', id);
     location.assign('contratos-admin.html?' + params);

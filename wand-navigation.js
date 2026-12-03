@@ -40,8 +40,6 @@
     });
   }
 
-  if (soTema) return;
-
   window.wandContextUrl = (value, allowedPages, fallback) => {
     if (!value) return fallback;
     try {
@@ -83,6 +81,8 @@
     dialog.showModal();
     confirm.focus();
   });
+
+  if (soTema) return;
 
   const icons = {
     home: '<path d="m3 11 9-8 9 8v9h-6v-6H9v6H3z"/>',

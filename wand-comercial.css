@@ -1,6 +1,6 @@
 .wand-comercial main{width:min(100% - 32px,720px);margin:32px auto;padding-bottom:36px}
 .wand-comercial-logo{display:block;width:min(220px,65vw);margin:0 0 24px}
-.wand-comercial form:not([hidden]){display:grid;gap:14px;padding:clamp(16px,4vw,26px);border:1px solid var(--wand-silver,#a9a9ad);border-radius:18px}
+.wand-comercial form:not([hidden]){display:grid;gap:14px;padding:clamp(16px,4vw,26px);}
 .wand-comercial label{display:grid;gap:6px}
 .wand-comercial input,.wand-comercial textarea,.wand-comercial select{width:100%;box-sizing:border-box}
 .wand-comercial-acoes{display:flex;flex-wrap:wrap;gap:8px}
@@ -17,6 +17,5 @@ html[data-wand-light] body.wand-comercial{background:#f2f3f5}
 .wand-comercial textarea{min-height:88px;resize:vertical}
 .wand-comercial button,.wand-comercial .botao-link{min-height:44px;padding:9px 15px;font:inherit;font-weight:700}
 .wand-comercial .wand-comercial-acoes{margin:16px 0}
-.wand-comercial dialog{box-sizing:border-box;width:min(92vw,460px);padding:24px;color:inherit}
-.wand-comercial dialog::backdrop{background:#000b}
+.wand-comercial .botao-link{text-decoration:none}
 @media(max-width:530px){.wand-comercial .wand-comercial-acoes>button{width:100%}}

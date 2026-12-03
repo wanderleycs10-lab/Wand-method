@@ -3,6 +3,8 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const qa = 'https://kcusxtfvcwqdflszqjes.supabase.co';
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const encoder = new TextEncoder();
+// Recurso de marca já público. Os links continuam restritos ao Pages privado de QA.
+const logoEmail = 'https://www.wandmethod.com.br/wand-logo-completa-oficial.png';
 const receber = { titulo: 'Recebemos sua solicitação', texto: 'O WandCoach vai analisar seu pedido de atendimento.' };
 const aprovar = { titulo: 'Sua solicitação foi aprovada', texto: 'Informe suas preferências para o WandCoach preparar o orçamento.', botao: 'Informar preferências' };
 const orcamento = { titulo: 'Seu orçamento está disponível', texto: 'Consulte as condições e informe sua decisão ao WandCoach.', botao: 'Consultar orçamento' };
@@ -108,6 +110,7 @@ Deno.serve(async req => {
     }
     modelo = finalidade === 'preferencias' ? aprovar : orcamento;
     const versao = finalidade === 'preferencias' ? 0 : body.versao;
+    if (finalidade === 'orcamento' && versao > 1) modelo = { ...orcamento, titulo: 'Sua proposta revisada está disponível' };
     if (!Number.isSafeInteger(versao) || (finalidade === 'orcamento' && versao < 1)) return responder({}, 400);
     const resultado = await banco.from('wand_links_comerciais').select('id,email_aceito_em')
       .eq('solicitacao_id', id).eq('finalidade', finalidade).eq('versao', versao)
@@ -131,9 +134,18 @@ Deno.serve(async req => {
   }
   const botao = link ? '<p><a style="display:inline-block;background:#e9c15b;color:#18130b;padding:14px 22px;border-radius:12px;font-weight:bold" href="' + link + '">' + modelo.botao + '</a></p>' : '';
   const html = '<div style="background:#101010;color:#f4e8d1;font:16px Arial,sans-serif;padding:32px;max-width:580px">'
-    + '<img width="220" alt="WAND METHOD" src="' + origem + '/wand-logo-completa-oficial.png">'
+    + '<img width="220" alt="WAND METHOD" style="display:block;width:100%;max-width:220px;height:auto;margin:0 auto 24px" src="' + logoEmail + '">'
     + '<h1 style="color:#f2d48f">' + modelo.titulo + '</h1><p>' + modelo.texto + '</p>' + botao
     + (link ? '<p>O link é pessoal e expira. Não o encaminhe.</p>' : '') + '</div>';
+  if (registro) {
+    const agora = new Date();
+    const limite = new Date(agora.getTime() - 60_000).toISOString();
+    const tentativa = await banco.from('wand_links_comerciais')
+      .update({ email_tentado_em: agora.toISOString() }).eq('id', registro.id).is('email_aceito_em', null)
+      .or('email_tentado_em.is.null,email_tentado_em.lt.' + limite).select('id').maybeSingle();
+    if (tentativa.error) return responder({}, 500);
+    if (!tentativa.data) return responder({ estado: 'processando' }, 409);
+  }
   let aceito = false;
   try {
     const response = await fetch('https://api.resend.com/emails', {
@@ -150,8 +162,9 @@ Deno.serve(async req => {
       .eq('solicitacao_id', id).eq('evento', evento).in('estado', ['pendente','falhou']);
     if (error) return responder({}, 500);
   }
-  if (registro && aceito) {
-    const { error } = await banco.from('wand_links_comerciais').update({ email_aceito_em: agora }).eq('id', registro.id);
+  if (registro) {
+    const estado = aceito ? { email_aceito_em: agora } : { email_falhou_em: agora };
+    const { error } = await banco.from('wand_links_comerciais').update(estado).eq('id', registro.id);
     if (error) return responder({}, 500);
   }
   return responder({ estado: aceito ? 'aceita' : 'falhou' }, aceito ? 202 : 502);

@@ -1312,9 +1312,12 @@ async function wcBuscarNotificacoes(){
    const avisos=await wcTodasNotificacoes(()=>supabase.from('wand_notificacoes_internas')
     .select('id,tipo,titulo,criada_em,lida_em,solicitacao_comercial_id').in('tipo',tipos)
     .order('criada_em',{ascending:false}).order('id'));
+   const {data:pendencias,error:erroPendencias}=await supabase.rpc('wand_coach_pendencias_comerciais');
+   if(erroPendencias)throw erroPendencias;
+   const pendentes=new Set(pendencias||[]);
    for(const aviso of avisos)entries.push({
     tipo:'interna',categoria:aviso.tipo,key:'interna:'+aviso.id,notificacaoId:aviso.id,avisoId:aviso.id,
-    title:aviso.titulo,date:aviso.criada_em,lida:Boolean(aviso.lida_em),acaoPendente:false,
+    title:aviso.titulo,date:aviso.criada_em,lida:Boolean(aviso.lida_em),acaoPendente:pendentes.has(aviso.id),
     url:wandPushRota.destinoEvento('coach',aviso),
    });
   }catch(e){console.warn('Falha ao consultar notificações comerciais:',e);falhas++;}

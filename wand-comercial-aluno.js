@@ -16,7 +16,8 @@ function mostrarOrcamento(dados) {
   const lista = document.querySelector('#condicoes');
   const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
   const campos = {
-    Versão: dados.versao, Mensalidade: moeda.format(dados.mensalidade), Frequência: dados.frequencia + ' por semana',
+    'Proposta': 'Versão ' + dados.versao,
+    'Mensalidade final': moeda.format(Math.round(dados.mensalidade * (100 - dados.desconto)) / 100), Frequência: dados.frequencia + ' por semana',
     Duração: dados.duracao_minutos + ' min', Desconto: dados.desconto + '%', Condições: dados.condicoes,
     Pagamento: dados.forma_pagamento, Vigência: dados.vigencia,
   };
@@ -56,9 +57,15 @@ try {
     if (!acao) return;
     const valores = Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, v.trim()]).filter(([, v]) => v));
     if (acao === 'ajuste_solicitado' && !valores.pedido_ajuste) {
+      document.querySelector('#campo-ajuste').hidden = false;
+      form.elements.pedido_ajuste.focus();
       status.textContent = 'Descreva o ajuste desejado.';
       return;
     }
+    const confirmar = { aceito: 'Confirma o aceite comercial desta proposta?',
+      recusado: 'Confirma que deseja recusar esta proposta?',
+      ajuste_solicitado: 'Confirma o envio deste pedido de ajuste?' }[acao];
+    if (confirmar && !window.confirm(confirmar)) return;
     if (form.ariaBusy === 'true') return;
     form.ariaBusy = 'true';
     try {
@@ -72,8 +79,8 @@ try {
         recusado: 'Recusa registrada. O WandCoach poderá consultar sua decisão.',
       }[acao];
       status.textContent = proxima;
-      document.querySelector('#proxima-etapa').textContent = proxima;
-      document.querySelector('#conclusao').showModal();
+      document.querySelector('#titulo').textContent = 'Resposta registrada';
+      await window.wandMostrarConclusao?.(proxima);
     } catch (erro) {
       status.textContent = erro.message;
     } finally {

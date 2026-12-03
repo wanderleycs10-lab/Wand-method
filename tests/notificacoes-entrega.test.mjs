@@ -77,7 +77,7 @@ test('E-mail de proposta usa só o destinatário da ficha e salva a confirmaçã
   env.WAND_QA_EMAIL_DESTINO = aluno.email;
   assert.equal((await handler(requisicao())).status, 200);
   assert.match(chamadas[1][1].html, /https:\/\/preview\.wand\.test\/contrato-aceite\.html/);
-  assert.doesNotMatch(chamadas[1][1].html, /wandmethod\.com\.br/);
+  assert.doesNotMatch(chamadas[1][1].html, /href="https:\/\/[^"]*wandmethod\.com\.br/);
 });
 
 test('Push simulado exibe o aviso de descanso e abre Treinos na origem da homologação', async () => {
