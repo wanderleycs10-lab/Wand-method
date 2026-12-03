@@ -100,3 +100,20 @@ test('Recuperação QA envia apenas para a caixa autorizada e respeita a reserva
   assert.deepEqual(envios[0].to, [destino]);
   assert.match(envios[0].html, /nova-senha\.html#token_hash=token-ficticio/);
 });
+
+test('O hook de QA bloqueia todo envio nativo sem ler ou repetir o payload', async () => {
+  const fonte = readFileSync('supabase/functions/wand-bloquear-email-nativo-qa/index.ts', 'utf8');
+  let executar;
+  let ambiente = 'https://kcusxtfvcwqdflszqjes.supabase.co';
+  runInNewContext(fonte, {
+    Response,
+    Deno: { serve: fn => { executar = fn; }, env: { get: () => ambiente } },
+  });
+  const pedido = { method: 'POST', json() { assert.fail('O hook não deve ler OTPs nem destinatários'); } };
+  const bloqueado = executar(pedido);
+  assert.equal(bloqueado.status, 403);
+  assert.equal((await bloqueado.json()).error.http_code, 403);
+  assert.equal(executar({ method: 'GET' }).status, 405);
+  ambiente = 'https://kvxdnreipuahoaostlle.supabase.co';
+  assert.equal(executar(pedido).status, 404);
+});
