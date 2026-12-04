@@ -21,6 +21,12 @@ const random=(n=32)=>hex(crypto.getRandomValues(new Uint8Array(n)));
 const hash=async(s:string)=>hex(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s))));
 const valid=(s:string)=>/^[0-9a-f-]{36}$/i.test(s);
 const errorMessage=(x:unknown)=>x instanceof Error?x.message:String(x);
+async function registrarPushInteressado(db:ReturnType<typeof createClient>, proposta:string, tipo:string, destino:string|null=null){
+ try{
+  const {error}=await db.rpc("wand_push_pre_evento_contrato",{p_proposta:proposta,p_tipo:tipo,p_destino:destino});
+  if(error)console.error("Fila pré-conta indisponível",tipo,error.code);
+ }catch{console.error("Fila pré-conta indisponível",tipo);}
+}
 async function prepararConvite(db:ReturnType<typeof createClient>,alunoId:number,propostaId:string,email:string,nome:string,canal:"email"|"whatsapp",resend:string|undefined,from:string|undefined,origin:string,emailEntrega=email,chaveEnvio?:string,pagamento=""){
  const destino=origin+"/criar-senha.html";
  const {data:aluno,error:alunoErro}=await db.from("alunos").select("id,user_id,email").eq("id",alunoId).maybeSingle();
@@ -53,6 +59,7 @@ async function prepararConvite(db:ReturnType<typeof createClient>,alunoId:number
  if(!response.ok){console.error("Falha no envio de convite",response.status);return {error:"Não foi possível enviar o convite por e-mail",status:502}}
  const {error:erroRegistro}=await db.from("wand_convites_acesso").update({status:"enviado",enviado_em:new Date().toISOString(),erro_ultimo_envio:null}).eq("aluno_id",alunoId);
  if(erroRegistro)return {error:"Provedor aceitou o convite, mas o registro precisa de conferência",status:500};
+ if(origin===productionOrigin)await registrarPushInteressado(db,propostaId,"acesso",new URL(url).pathname+new URL(url).hash);
  return {ok:true,redirectAuth};
 }
 
@@ -169,6 +176,7 @@ Deno.serve(async req=>{
    }
    const {error:marked}=await db.from("wand_propostas").update({email_enviado_em:new Date().toISOString()}).eq("id",id);
    if(marked){console.error("E-mail entregue ao provedor, mas falhou registro do envio",marked.message);return json({error:"E-mail encaminhado, mas o histórico não foi atualizado. Verifique antes de reenviar."},500)}
+   if(!isStaging)await registrarPushInteressado(db,id,"contrato",new URL(link).pathname+new URL(link).search);
    return json({ok:true,confirmado:true,message:"Envio aceito pelo provedor"});
   }
   const token=String(input.chave||"");
@@ -219,6 +227,7 @@ Deno.serve(async req=>{
        if(!aviso.ok)console.error("Orientação de pagamento não aceita pelo provedor",aviso.status);
       }catch{console.error("Transporte de orientação indisponível");}
      }
+     await registrarPushInteressado(db,id,"orientacoes");
      return json({ok:true,pagamento,message:"Contrato aceito. O WandCoach confirmará o pagamento antes de liberar o acesso."});
     }
     const {data:aluno}=await db.from("alunos").select("nome_completo,email").eq("id",(await db.from("wand_propostas").select("aluno_id").eq("id",id).single()).data?.aluno_id).maybeSingle();

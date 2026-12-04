@@ -7,7 +7,7 @@ importScripts('./wand-push-rota.js');
 const BADGE_PUSH = new URL('./icons/pwa-v2/wand-badge-push.png', self.registration.scope).href;
 const BRAND_ICON = new URL('./icons/pwa-v2/wand-oficial-192.png', self.registration.scope).href;
 
-const PUSH_VERSAO = 'push-20261204-02';
+const PUSH_VERSAO = 'push-20261204-03';
 const QA_ORIGEM = 'https://wand-method-homologacao.pages.dev';
 const endpointsComprovante = {
   [QA_ORIGEM]: 'https://kcusxtfvcwqdflszqjes.supabase.co/functions/v1/wand-push-homologacao',
@@ -64,6 +64,14 @@ self.addEventListener('push', event => {
     data = event.data?.json() || {};
   } catch (e) {}
 
+  if (data.type === 'wand_pre_conta' && /^[a-f0-9-]{36}$/i.test(data.id || '')) {
+    event.waitUntil(self.registration.showNotification('WAND METHOD', {
+      body: 'Há uma atualização na sua solicitação.',
+      icon: BRAND_ICON, badge: BADGE_PUSH, tag: 'wand-pre-conta-' + data.id,
+      vibrate: [160, 80, 160], data: { tipo: 'wand_pre_conta', id: data.id },
+    }));
+    return;
+  }
   if (data.type === 'wand_aviso') {
     event.waitUntil((async () => {
       const recebimento = comprovarPush(data, 'recebido');
@@ -121,7 +129,9 @@ self.addEventListener('notificationclick', event => {
   event.notification.close();
 
   const aviso = event.notification.data;
-  const rota = aviso?.tipo === 'wand_aviso'
+  const rota = aviso?.tipo === 'wand_pre_conta'
+    ? (/^[a-f0-9-]{36}$/i.test(aviso.id || '') ? './push-interessado.html?aviso=' + aviso.id : null)
+    : aviso?.tipo === 'wand_aviso'
     ? globalThis.wandPushRota.destino(aviso.perfil, aviso.id, aviso.evento)
     : './aluno.html#treinos';
   if (!rota) return;

@@ -205,6 +205,18 @@ Deno.serve(async req => {
     if (!token) return responder({}, 503);
     link = origem + '/preferencias-atendimento.html#' + registro.id + '.' + token;
   }
+  if (!emQA && finalidade === 'recebimento') {
+    try {
+      const {data: prova} = await banco.rpc('wand_push_pre_prova',{p_id:id});
+      if (prova) {
+        const assinada = await banco.rpc('wand_prod_link_assinatura',{p_id:prova});
+        if (assinada.data) {
+          link = origem + '/push-interessado.html#' + prova + '.' + assinada.data;
+          modelo = {...modelo,botao:'Acompanhar minha solicitação'};
+        }
+      }
+    } catch { /* A mensagem de recebimento continua disponível. */ }
+  }
   const html = wandEmail({
     titulo: modelo.titulo, textos: [modelo.texto],
     acao: link ? { link, rotulo: modelo.botao } : undefined,

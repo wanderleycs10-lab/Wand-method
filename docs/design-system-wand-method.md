@@ -44,6 +44,7 @@ O nível 0 é o painel do perfil. O nível 1 é a central principal da funcional
 | `contratos-admin.html` | Nível 2 | Integrada ao tema e à ilha |
 | `precontratacao-coach.html` | Rota de compatibilidade | Redireciona à etapa comercial dentro de Nova proposta |
 | `preferencias-atendimento.html` | Pública | Convite externo protegido, sem sessão de aluno |
+| `push-interessado.html` | Pública | Consentimento e abertura de avisos mediante prova do canal e do dispositivo |
 | `contratos-aluno.html` | Nível 1 | Integrada ao tema e à ilha |
 | `criar-senha.html` | Pública | Inventariada |
 | `gerenciar-treinos.html` | Nível 2 | Integrada ao tema e à ilha |

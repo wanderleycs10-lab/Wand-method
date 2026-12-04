@@ -65,6 +65,18 @@ try {
   }
   if (!/^[a-f0-9-]{36}\.[a-f0-9]{64}$/i.test(token)) throw Error('Abra o link do convite recebido por e-mail.');
   const dados = await responder('consultar');
+  const push = window.wandPushInteressado;
+  const revogar = document.getElementById('wandInteressadoRevogarPush');
+  if(push && revogar) {
+    revogar.hidden = !push.possuiChave();
+    revogar.onclick = async () => {
+      try { await push.revogar(); revogar.hidden=true; status.textContent='Notificações desativadas neste dispositivo.'; }
+      catch { status.textContent='Não foi possível desativar as notificações. Tente novamente.'; }
+    };
+    const oferecerPush = () => window.wandConvidarPushInteressado?.(token, push)?.catch(()=>{});
+    if(document.readyState==='complete') oferecerPush();
+    else window.addEventListener('load',oferecerPush,{once:true});
+  }
   if (dados.finalidade === 'resposta') mostrarResposta(dados.estado);
   else {
     const form = document.getElementById(dados.finalidade);

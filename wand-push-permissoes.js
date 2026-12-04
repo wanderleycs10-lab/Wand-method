@@ -137,15 +137,19 @@
   }
 
   globalThis.wandConvidarPushNaEntrada = async function (db, id) {
-    if (!id || chamado.has(id) || ignorado(id)) return;
+    if (!id || chamado.has(id)) return;
     chamado.add(id);
     const mostrar = opcoes => !location.hash && !location.search && mostrarConvite({ ...opcoes, aoFechar: confirmado => { if (!confirmado) adiar(id); } });
+    if (ignorado(id)) return;
     if (iphoneSemInstalar()) { mostrar({ aviso: instrucaoIOS }); return; }
     if (!compativel()) return;
     if (Notification.permission === 'denied') { mostrar({ aviso: instrucaoBloqueio }); return; }
     const dispositivo = await preparar();
     if (!dispositivo) return;
     const local = await dispositivo.registro.pushManager.getSubscription();
+    if (Notification.permission === 'granted' && local && compativelComChave(local, dispositivo.chave)) {
+      try { await window.wandMigrarPushInteressado?.(db, local); } catch { /* O acesso à conta continua disponível. */ }
+    }
     const servidor = await consultar(db, id, local);
     if (Notification.permission === 'granted' && servidor) {
       if (!compativelComChave(local, dispositivo.chave) || !mesmasChaves(local, servidor)) {
@@ -155,6 +159,29 @@
       } else return;
     }
     mostrar({ ativar: () => registrar(db, id, dispositivo, local, servidor) });
+  };
+
+  globalThis.wandConvidarPushInteressado = async function (prova, cliente) {
+    const id = 'interessado:' + prova.split('.')[0];
+    if (chamado.has(id) || ignorado(id)) return;
+    if (!await cliente.verificarProva(prova)) return;
+    chamado.add(id);
+    const mostrar = opcoes => mostrarConvite({ ...opcoes, aoFechar: confirmado => { if (!confirmado) adiar(id); } });
+    if (iphoneSemInstalar()) { mostrar({ aviso: instrucaoIOS }); return; }
+    if (!compativel()) return;
+    if (Notification.permission === 'denied') { mostrar({ aviso: instrucaoBloqueio }); return; }
+    const dispositivo = await preparar();
+    if (!dispositivo) return;
+    const atual = await dispositivo.registro.pushManager.getSubscription();
+    if (atual && await cliente.ativa(atual.endpoint)) return;
+    mostrar({ ativar: async () => {
+      let local = await dispositivo.registro.pushManager.getSubscription();
+      if (local && !compativelComChave(local, dispositivo.chave)) throw Error('Inscrição incompatível');
+      local ??= await dispositivo.registro.pushManager.subscribe({
+        userVisibleOnly: true, applicationServerKey: dispositivo.chave,
+      });
+      await cliente.inscrever(prova, local.toJSON());
+    } });
   };
 
   globalThis.wandMontarPermissoesPush = async function (container, db) {
