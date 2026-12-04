@@ -82,7 +82,54 @@
     confirm.focus();
   });
 
+  window.wandConfirmarAcao = (titulo, descricao, acao) => new Promise(resolve => {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'wand-completion';
+    dialog.setAttribute('aria-label', titulo);
+    const heading = document.createElement('h2');
+    heading.textContent = titulo;
+    const detail = document.createElement('p');
+    detail.textContent = descricao;
+    const form = document.createElement('form');
+    form.method = 'dialog';
+    const cancelar = document.createElement('button');
+    cancelar.className = 'secondary';
+    cancelar.value = 'cancelar';
+    cancelar.textContent = 'Cancelar';
+    const confirmar = document.createElement('button');
+    confirmar.className = 'primary';
+    confirmar.value = 'confirmar';
+    confirmar.textContent = acao;
+    form.append(cancelar, confirmar);
+    dialog.append(heading, detail, form);
+    dialog.addEventListener('close', () => {
+      dialog.remove();
+      resolve(dialog.returnValue === 'confirmar');
+    }, { once: true });
+    document.body.append(dialog);
+    dialog.showModal();
+    cancelar.focus();
+  });
+
   if (soTema) return;
+
+  let alertaPush;
+  let ultimoAvisoPush;
+  let timerPush;
+  window.navigator?.serviceWorker?.addEventListener('message', event => {
+    const aviso = event.data;
+    if (event.source !== window.navigator.serviceWorker.controller || aviso?.tipo !== 'wand_aviso_exibido') return;
+    if (aviso.perfil !== (role === 'coach' ? 'coach' : 'aluno') || aviso.id === ultimoAvisoPush) return;
+    ultimoAvisoPush = aviso.id;
+    clearTimeout(timerPush);
+    alertaPush?.remove();
+    alertaPush = document.createElement('div');
+    alertaPush.className = 'wand-alerta-push';
+    alertaPush.setAttribute('role', 'status');
+    alertaPush.textContent = 'Nova notificação do WAND METHOD.';
+    document.body.append(alertaPush);
+    timerPush = setTimeout(() => alertaPush.remove(), 4500);
+  });
 
   const icons = {
     home: '<path d="m3 11 9-8 9 8v9h-6v-6H9v6H3z"/>',

@@ -1,3 +1,4 @@
+import { wandEmail } from '../supabase/functions/_shared/wand-email.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -14,7 +15,7 @@ test('convite comercial exige assinatura mesmo na origem de homologação', asyn
   const assinatura = Buffer.from(await crypto.subtle.sign('HMAC', chave,
     encoder.encode('wand:comercial:v1:' + link))).toString('hex');
   const fonte = readFileSync('supabase/functions/wand-comunicacao-adesao/index.ts', 'utf8')
-    .replace(/^import .*;$/m, '');
+    .replace(/^import .*;$/gm, '');
   let handler;
   let consultas = 0;
   const env = {
@@ -25,6 +26,7 @@ test('convite comercial exige assinatura mesmo na origem de homologação', asyn
   };
   runInNewContext(stripTypeScriptTypes(fonte), {
     Deno: { env: { get: nome => env[nome] }, serve: fn => { handler = fn; } },
+    wandEmail,
     createClient: () => ({ rpc: async (nome, dados) => {
       consultas++;
       assert.equal(nome, 'wand_responder_link_comercial');
@@ -60,7 +62,7 @@ test('Recuperação QA envia apenas para a caixa autorizada e respeita a reserva
     RESEND_API_KEY: 'fixture',
   };
   const fonte = readFileSync('supabase/functions/wand-comunicacao-adesao/index.ts', 'utf8')
-    .replace(/^import .*;$/m, '');
+    .replace(/^import .*;$/gm, '');
   let handler;
   let reservado = true;
   const envios = [];
@@ -81,6 +83,7 @@ test('Recuperação QA envia apenas para a caixa autorizada e respeita a reserva
   };
   runInNewContext(stripTypeScriptTypes(fonte), {
     Deno: { env: { get: nome => env[nome] }, serve: fn => { handler = fn; } },
+    wandEmail,
     createClient: () => banco, crypto, Headers, Response, TextEncoder, AbortSignal,
     fetch: async (url, req) => {
       assert.equal(url, 'https://api.resend.com/emails');

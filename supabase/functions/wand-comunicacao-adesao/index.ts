@@ -1,10 +1,9 @@
+import { wandEmail } from "../_shared/wand-email.mjs";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const qa = 'https://kcusxtfvcwqdflszqjes.supabase.co';
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const encoder = new TextEncoder();
-// Recurso de marca já público. Os links continuam restritos ao Pages privado de QA.
-const logoEmail = 'https://www.wandmethod.com.br/wand-logo-completa-oficial.png';
 const receber = { titulo: 'Recebemos sua solicitação', texto: 'O WandCoach vai analisar seu pedido de atendimento.' };
 const aprovar = { titulo: 'Sua solicitação foi aprovada', texto: 'Informe suas preferências para o WandCoach preparar o orçamento.', botao: 'Informar preferências' };
 const orcamento = { titulo: 'Seu orçamento está disponível', texto: 'Consulte as condições e informe sua decisão ao WandCoach.', botao: 'Consultar orçamento' };
@@ -70,8 +69,9 @@ Deno.serve(async req => {
         method:'POST', redirect:'error', signal:AbortSignal.timeout(8000),
         headers:{Authorization:'Bearer '+resend,'Content-Type':'application/json'},
         body:JSON.stringify({from,to:[entrega],subject:'Recuperação do WandCoach de homologação',
-          html:'<p>Foi solicitada uma nova senha para a conta fictícia WandCoach.</p><p><a href="' +
-            link + '">Redefinir senha de homologação</a></p><p>Ignore se não solicitou a alteração.</p>'}),
+          html:wandEmail({titulo:'Redefina a senha de homologação',
+            textos:['Foi solicitada uma nova senha para a conta fictícia WandCoach.'],
+            acao:{link,rotulo:'Redefinir senha'},nota:'Ignore se não solicitou a alteração.'})}),
       });
       return resultado.ok ? generico() : responder({}, 502);
     } catch { return responder({}, 502); }
@@ -173,11 +173,11 @@ Deno.serve(async req => {
     if (!token) return responder({}, 503);
     link = origem + '/preferencias-atendimento.html#' + registro.id + '.' + token;
   }
-  const botao = link ? '<p><a style="display:inline-block;background:#e9c15b;color:#18130b;padding:14px 22px;border-radius:12px;font-weight:bold" href="' + link + '">' + modelo.botao + '</a></p>' : '';
-  const html = '<div style="background:#101010;color:#f4e8d1;font:16px Arial,sans-serif;padding:32px;max-width:580px">'
-    + '<img width="220" alt="WAND METHOD" style="display:block;width:100%;max-width:220px;height:auto;margin:0 auto 24px" src="' + logoEmail + '">'
-    + '<h1 style="color:#f2d48f">' + modelo.titulo + '</h1><p>' + modelo.texto + '</p>' + botao
-    + (link ? '<p>O link é pessoal e expira. Não o encaminhe.</p>' : '') + '</div>';
+  const html = wandEmail({
+    titulo: modelo.titulo, textos: [modelo.texto],
+    acao: link ? { link, rotulo: modelo.botao } : undefined,
+    nota: link ? 'O link é pessoal e expira. Não o encaminhe.' : undefined,
+  });
   if (registro) {
     const agora = new Date();
     const limite = new Date(agora.getTime() - 60_000).toISOString();

@@ -79,10 +79,10 @@ try {
       const confirmar = { aceito: 'Confirma o aceite comercial desta proposta?',
         recusado: 'Confirma que deseja recusar esta proposta?',
         ajuste_solicitado: 'Confirma o envio deste pedido de ajuste?' }[acao];
-      if (confirmar && !window.confirm(confirmar)) return;
       if (form.ariaBusy === 'true') return;
       form.ariaBusy = 'true';
       try {
+        if (confirmar && !await window.wandConfirmarAcao('Confirmar decisão', confirmar, 'Confirmar')) return;
         await responder(acao, valores);
         form.hidden = true;
         history.replaceState(null, '', location.pathname);

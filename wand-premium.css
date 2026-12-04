@@ -1102,3 +1102,32 @@ body.wand-painel-aluno .wand-notificacao-ler .wand-navigation-icon { background:
     border-color: var(--wand-light-silver) !important;
   }
 }
+
+body dialog.wand-completion form {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .75rem;
+}
+
+.wand-alerta-push {
+  position: fixed;
+  z-index: 9500;
+  inset-block-start: max(1rem, env(safe-area-inset-top));
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  padding: .8rem 1rem;
+  border-radius: .75rem;
+  border: 1px solid #c8a65b;
+  color: #f6e6c2;
+  background: #201a11;
+  box-shadow: 0 5px 16px #0006;
+  pointer-events: none;
+}
+
+html[data-wand-light] .wand-alerta-push {
+  color: #31230d;
+  background: #fff4dc;
+}

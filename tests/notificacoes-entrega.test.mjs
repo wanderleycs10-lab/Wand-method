@@ -1,3 +1,4 @@
+import { orientacaoContrato, wandEmail } from '../supabase/functions/_shared/wand-email.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -6,7 +7,7 @@ import { runInNewContext } from 'node:vm';
 
 test('E-mail de proposta usa só o destinatário da ficha e salva a confirmação do provedor simulado', async () => {
   const fonte = readFileSync('supabase/functions/wand-enviar-contrato/index.ts', 'utf8')
-    .replace(/^import .*;\r?\n/, '');
+    .replace(/^import .*;$/gm, '');
   const proposta = '00000000-0000-4000-8000-000000000001';
   const aluno = { nome_completo: 'Aluno QA', email: 'aluno@wand.test' };
   const dados = {
@@ -43,7 +44,7 @@ test('E-mail de proposta usa só o destinatário da ficha e salva a confirmaçã
   };
   runInNewContext(stripTypeScriptTypes(fonte), {
     Deno: { env: { get: nome => env[nome] }, serve: fn => { handler = fn; } },
-    createClient: () => banco, Response, TextEncoder, crypto, console, URL, AbortSignal,
+    orientacaoContrato, wandEmail, createClient: () => banco, Response, TextEncoder, crypto, console, URL, AbortSignal,
     fetch: async (url, options) => {
       assert.equal(url, 'https://api.resend.com/emails');
       chamadas.push(['entrega simulada', JSON.parse(options.body)]);
@@ -289,7 +290,7 @@ test('Botões de envio comercial e contratual têm identificadores distintos', (
 });
 
 test('Reemissão do primeiro acesso em QA ignora fallback localhost e preserva a conta', async () => {
-  const fonte = readFileSync('supabase/functions/wand-enviar-contrato/index.ts', 'utf8').replace(/^import .*;\r?\n/, '');
+  const fonte = readFileSync('supabase/functions/wand-enviar-contrato/index.ts', 'utf8').replace(/^import .*;$/gm, '');
   const proposta = 'adcd0967-2fed-412e-ae48-365cf5f4c5ea';
   const email = 'qa-comercial-27fcdca@wand.test';
   const destino = 'caixa-autorizada@wand.test';
@@ -328,7 +329,7 @@ test('Reemissão do primeiro acesso em QA ignora fallback localhost e preserva a
     WAND_QA_APP_ORIGIN:origem,WAND_QA_EMAIL_DESTINO:destino,RESEND_API_KEY:'fixture',WAND_EMAIL_FROM:'qa@wand.test'};
   runInNewContext(stripTypeScriptTypes(fonte),{
     Deno:{env:{get:k=>env[k]},serve:fn=>{handler=fn;}},createClient:()=>db,Response,URL,URLSearchParams,
-    TextEncoder,crypto,console,AbortSignal,
+    orientacaoContrato,wandEmail,TextEncoder,crypto,console,AbortSignal,
     fetch:async(_,payload)=>{envios.push(JSON.parse(payload.body));return new Response(null,{status:202});},
   });
   const chamar = bearer => handler(new Request(origem,{method:'POST',headers:{Authorization:'Bearer '+bearer},
@@ -340,4 +341,53 @@ test('Reemissão do primeiro acesso em QA ignora fallback localhost e preserva a
   assert.deepEqual(envios[0].to,[destino]);
   assert.match(envios[0].html,/https:\/\/wand-method-homologacao\.pages\.dev\/criar-senha\.html#token_hash=a{56}&amp;type=recovery/);
   assert.doesNotMatch(envios[0].html,/localhost/);
+});
+
+test('E-mail transacional reutiliza a marca pública e o botão 3D com fallback e link escapado', () => {
+  const html = wandEmail({
+    titulo: 'Contrato <teste>', textos: ['Condições & aceite'],
+    acao: { link: 'https://qa.test/contrato-aceite?proposta=1&chave=2', rotulo: 'Consultar' },
+  });
+  assert.match(html, /src="https:\/\/www\.wandmethod\.com\.br\/wand-logo-completa-oficial\.png"/);
+  assert.match(html, /bgcolor="#d9ad48".*border-bottom:4px/);
+  assert.match(html, /\?proposta=1&amp;chave=2/);
+  assert.match(html, /Contrato &lt;teste&gt;/);
+});
+
+test('Orientação de pagamento usa somente a modalidade acordada e não confirma a quitação', () => {
+  assert.match(orientacaoContrato('Forma de pagamento: PIX\nCondições específicas: negociado'), /confirme a chave e o titular/);
+  assert.match(orientacaoContrato('Condições específicas: negociado · Forma de pagamento: Dinheiro'), /combine a entrega/);
+  assert.equal(orientacaoContrato('Forma de pagamento: Cartão'), '');
+  assert.equal(orientacaoContrato('Condições específicas: conversar por Pix ou dinheiro'), '');
+});
+
+test('Push em primeiro plano avisa somente a janela focada e conserva o alerta do dispositivo', async () => {
+  const listeners = new Map();
+  const avisos = [];
+  const mensagens = [];
+  const scope = 'https://qa.wand.test/';
+  const id = '00000000-0000-4000-8000-000000000001';
+  const self = {
+    addEventListener: (nome, fn) => listeners.set(nome, fn),
+    registration: { scope, showNotification: async (...args) => avisos.push(args) },
+    location: { origin: new URL(scope).origin },
+    clients: { matchAll: async () => [
+      { url: scope + 'admin', focused: false, postMessage: () => assert.fail('janela em segundo plano') },
+      { url: scope + 'admin', focused: true, postMessage: mensagem => mensagens.push(mensagem) },
+    ] },
+  };
+  runInNewContext([
+    readFileSync('wand-push-rota.js', 'utf8'),
+    readFileSync('sw.js', 'utf8').replace(/^importScripts\(.*\);$/m, ''),
+  ].join('\n'), { self, URL, URLSearchParams });
+  let tarefa;
+  listeners.get('push')({
+    data: { json: () => ({ type: 'wand_aviso', perfil: 'coach', aviso_id: id, titulo: 'Privado' }) },
+    waitUntil: promise => { tarefa = promise; },
+  });
+  await tarefa;
+  assert.equal(avisos.length, 1);
+  assert.deepEqual(Array.from(avisos[0][1].vibrate), [160, 80, 160]);
+  assert.match(avisos[0][1].badge, /wand-badge-push\.png$/);
+  assert.deepEqual(JSON.parse(JSON.stringify(mensagens)), [{ tipo: 'wand_aviso_exibido', perfil: 'coach', id }]);
 });

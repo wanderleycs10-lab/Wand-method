@@ -43,13 +43,19 @@ self.addEventListener('push', event => {
     const rota = globalThis.wandPushRota.destino(data.perfil, data.aviso_id, data.evento);
     if (!rota) return;
     const [titulo, descricao] = globalThis.wandPushRota.mensagem(data.evento?.tipo);
-    event.waitUntil(self.registration.showNotification(titulo, {
-      body: descricao,
-      icon: BRAND_ICON,
-      badge: BADGE_PUSH,
-      tag: 'wand-aviso-' + data.aviso_id,
-      data: { tipo: 'wand_aviso', perfil: data.perfil, id: data.aviso_id, evento: data.evento }
-    }));
+    event.waitUntil((async () => {
+      await self.registration.showNotification(titulo, {
+        body: descricao,
+        icon: BRAND_ICON,
+        badge: BADGE_PUSH,
+        tag: 'wand-aviso-' + data.aviso_id,
+        vibrate: [160, 80, 160],
+        data: { tipo: 'wand_aviso', perfil: data.perfil, id: data.aviso_id, evento: data.evento }
+      });
+      const clientes = await self.clients.matchAll({ type: 'window' });
+      const janela = clientes.find(cliente => cliente.focused && new URL(cliente.url).origin === self.location.origin);
+      janela?.postMessage({ tipo: 'wand_aviso_exibido', perfil: data.perfil, id: data.aviso_id });
+    })());
     return;
   }
   if (data.type !== 'wand_descanso') return;
@@ -58,7 +64,7 @@ self.addEventListener('push', event => {
 
   event.waitUntil(
     self.registration.showNotification(title, {
-      body: 'Seu intervalo terminou. Volte para a próxima série! 💪',
+      body: 'Seu intervalo terminou. Volte para a próxima série.',
       icon: BRAND_ICON,
       badge: BADGE_PUSH,
       tag: 'wand-descanso-' + String(data.alert_id || ''),

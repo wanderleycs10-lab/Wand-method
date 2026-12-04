@@ -56,10 +56,15 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(SimpleHTTPRequestHandler, dir
             expect(page.get_by_role('status')).to_contain_text('Descreva o ajuste')
             page.get_by_label('Ajuste desejado, se necessário').fill('Outro horário')
             page.get_by_role('button', name='Solicitar ajuste').click()
+            page.get_by_role('dialog', name='Confirmar decisão').get_by_role('button', name='Cancelar').click()
+            assert respostas == ['consultar']
+            page.get_by_role('button', name='Solicitar ajuste').click()
+            page.get_by_role('dialog', name='Confirmar decisão').get_by_role('button', name='Confirmar', exact=True).click()
             expect(page.get_by_role('status')).to_contain_text('Ajuste solicitado')
             assert respostas == ['consultar','ajuste_solicitado']
             page.goto(base + '/preferencias-atendimento.html?caso=3#' + TOKEN)
             page.get_by_role('button', name='Aceitar orçamento').click()
+            page.get_by_role('dialog', name='Confirmar decisão').get_by_role('button', name='Confirmar', exact=True).click()
             expect(page.get_by_role('status')).to_contain_text('Proposta aceita')
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
             page.unroute('https://**/functions/v1/wand-comunicacao-adesao')
@@ -69,6 +74,42 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(SimpleHTTPRequestHandler, dir
             expect(page.get_by_role('heading', name='Resposta registrada')).to_be_visible()
             expect(page.get_by_role('button', name='Aceitar orçamento')).to_be_hidden()
             page.close()
+
+        for largura in (320, 390, 1280):
+            for tema_claro, pagamento in ((False, 'Pix'), (True, 'Dinheiro')):
+                page = browser.new_page(viewport={'width': largura, 'height': 900})
+                decisoes = []
+                def contrato(route):
+                    acao = route.request.post_data_json['action']
+                    if acao == 'consultar':
+                        return route.fulfill(json={'ok': True, 'proposta': {
+                            'modalidade': 'Online', 'plano': 'mensal', 'mensalidade': 350,
+                            'total': 350, 'documento_texto': 'Contrato fictício', 'versao_contrato': '1',
+                            'documento_sha256': 'sintético'}})
+                    if acao == 'decidir':
+                        decisoes.append(acao)
+                        return route.fulfill(json={'ok': True, 'pagamento': 'Pagamento por ' + pagamento})
+                    return route.fulfill(json={'ok': True, 'message': 'Código enviado'})
+                page.route('https://**/functions/v1/wand-enviar-contrato', contrato)
+                page.goto(base + '/contrato-aceite.html?proposta=' + TOKEN.replace('.', '&chave='))
+                if tema_claro:
+                    page.get_by_role('button', name='Alternar para o tema claro').click()
+                page.get_by_role('button', name='Enviar código de confirmação').click()
+                page.get_by_label('Código de 6 dígitos').fill('123456')
+                page.get_by_role('button', name='Confirmar código').click()
+                page.get_by_text('Declaro que li o documento').click()
+                page.get_by_role('button', name='Li e aceito os termos').click()
+                page.get_by_role('button', name='Cancelar').click()
+                assert decisoes == []
+                page.get_by_role('button', name='Li e aceito os termos').click()
+                page.get_by_role('button', name='Confirmar aceite').click()
+                page.get_by_role('button', name='OK', exact=True).click()
+                expect(page.locator('#notaFinal')).to_have_text('Pagamento por ' + pagamento)
+                page.get_by_role('button', name='Concluir').click()
+                expect(page.locator('#notaFinal')).to_have_text('Pagamento por ' + pagamento)
+                assert decisoes == ['decidir'] and not '?' in page.url
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                page.close()
 
         mock = """
 export function createClient(){
@@ -177,4 +218,4 @@ export function createClient(){
         page.wait_for_url('**/contratos-admin.html?view=lista&proposta=*')
         page.close()
         browser.close()
-    print('Chromium: sete cenários em 320/390/1280 px, preferências, negociação, minuta, tema e contratação direta.')
+    print('Chromium: 13 cenários em 320/390/1280 px, incluindo confirmações e pagamento nos dois temas.')
