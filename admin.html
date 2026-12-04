@@ -1414,10 +1414,11 @@ function wcCriarCartaoNotificacao(n, aoLer) {
  const link=document.createElement('a');
  link.className='wand-notificacao-destino';
  link.addEventListener('click',()=>{try{sessionStorage.setItem('wand-notificacoes-scroll:'+location.hash,String(scrollY));}catch{}});
- link.href=n.tipo==='cadastro'?'#wc/notificacoes/solicitacoes/'+encodeURIComponent(location.hash)+'/'+encodeURIComponent(n.pedidoId??''):n.url;
- if(n.url.startsWith('#wc/coins/conquistas/'))link.href=n.url+'/'+encodeURIComponent(location.hash);
- if(!n.url.startsWith('#')){
-  const destino=new URL(n.url,location.href);
+ const url=n.url||location.hash||'#wc/notificacoes';
+ link.href=n.tipo==='cadastro'?'#wc/notificacoes/solicitacoes/'+encodeURIComponent(location.hash)+'/'+encodeURIComponent(n.pedidoId??''):url;
+ if(url.startsWith('#wc/coins/conquistas/'))link.href=url+'/'+encodeURIComponent(location.hash);
+ if(!url.startsWith('#')){
+  const destino=new URL(url,location.href);
   if(destino.searchParams.has('origem')&&destino.searchParams.get('origem')==='#wc/notificacoes'){
    destino.searchParams.set('origem',location.hash);
    link.href=destino.href;
