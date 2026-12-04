@@ -378,6 +378,7 @@ window.wandGraficoPadrao=wandGraficoPadrao;</script><style>.wand-grafico-padrao{
     <button class="back-btn" type="button" data-home data-wand-back>Voltar ao painel</button>
     <h2 data-wand-heading>Notificações</h2>
     <p class="muted">Avisos e solicitações do seu acompanhamento.</p>
+    <div id="wandAlunoPermissoesPush"></div>
     <div id="wandAlunoNotificacoesLista" class="wand-aluno-notificacoes-lista" aria-live="polite"></div>
   </section>
   <section class="panel-view" id="view-fotografica" hidden><button class="back-btn" type="button" data-home data-wand-back>Voltar ao painel</button><div class="card"><h2 data-wand-heading>Avaliação Fotográfica</h2><p class="muted">Referências de frente, perfil e costas e envio das suas fotografias.</p><div id="fotografiaDestino"></div><p id="fotografiaAjuda" class="muted">Carregando módulo de avaliação fotográfica...</p></div></section>
@@ -417,6 +418,19 @@ const supabase=createClient(
 "https://kvxdnreipuahoaostlle.supabase.co",
 "sb_publishable_8DJWlBHFrh_cULSe3icwJg_t9ZqTBjo"
 );
+window.addEventListener('load', () => {
+  const area = document.getElementById('wandAlunoPermissoesPush');
+  const painel = area.closest('section');
+  const montar = () => {
+    if (painel.hidden) return;
+    observador.disconnect();
+    window.wandMontarPermissoesPush(area, supabase).catch(() => {});
+  };
+  const observador = new MutationObserver(montar);
+  observador.observe(painel, { attributes: true, attributeFilter: ['hidden'] });
+  montar();
+}, { once: true });
+
 
 const $=id=>document.getElementById(id);
 

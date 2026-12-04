@@ -7,6 +7,26 @@ importScripts('./wand-push-rota.js');
 const BADGE_PUSH = new URL('./icons/pwa-v2/wand-badge-push.png', self.registration.scope).href;
 const BRAND_ICON = new URL('./icons/pwa-v2/wand-oficial-192.png', self.registration.scope).href;
 
+const PUSH_VERSAO = 'push-20261204-01';
+const QA_ORIGEM = 'https://wand-method-homologacao.pages.dev';
+const QA_COMPROVANTE = 'https://kcusxtfvcwqdflszqjes.supabase.co/functions/v1/wand-push-homologacao';
+
+async function comprovarPush(data, etapa) {
+  if (self.location.origin !== QA_ORIGEM || !data.comprovante) return;
+  try {
+    await fetch(QA_COMPROVANTE, {
+      method: 'POST', credentials: 'omit', redirect: 'error',
+      headers: { 'Content-Type': 'text/plain' }, signal: AbortSignal.timeout(5000),
+      body: JSON.stringify({ acao: 'comprovar', aviso_id: data.aviso_id,
+        comprovante: data.comprovante, etapa, versao: PUSH_VERSAO }),
+    });
+  } catch { /* Uma falha de telemetria não interfere na notificação. */ }
+}
+
+self.addEventListener('message', event => {
+  if (event.data === 'wand-push-versao') event.ports[0]?.postMessage(PUSH_VERSAO);
+});
+
 self.addEventListener('install', event => {
   self.skipWaiting();
 });
@@ -40,18 +60,30 @@ self.addEventListener('push', event => {
   } catch (e) {}
 
   if (data.type === 'wand_aviso') {
-    const rota = globalThis.wandPushRota.destino(data.perfil, data.aviso_id, data.evento);
-    if (!rota) return;
-    const [titulo, descricao] = globalThis.wandPushRota.mensagem(data.evento?.tipo);
     event.waitUntil((async () => {
-      await self.registration.showNotification(titulo, {
-        body: descricao,
-        icon: BRAND_ICON,
-        badge: BADGE_PUSH,
-        tag: 'wand-aviso-' + data.aviso_id,
-        vibrate: [160, 80, 160],
-        data: { tipo: 'wand_aviso', perfil: data.perfil, id: data.aviso_id, evento: data.evento }
-      });
+      const recebimento = comprovarPush(data, 'recebido');
+      const rota = globalThis.wandPushRota.destino(data.perfil, data.aviso_id, data.evento);
+      if (!rota) {
+        await Promise.all([recebimento, comprovarPush(data, 'rota_invalida')]);
+        return;
+      }
+      const [titulo, descricao] = globalThis.wandPushRota.mensagem(data.evento?.tipo);
+      let resultado = 'aceita_pelo_navegador';
+      try {
+        await self.registration.showNotification(titulo, {
+          body: descricao,
+          icon: BRAND_ICON,
+          badge: BADGE_PUSH,
+          tag: 'wand-aviso-' + data.aviso_id,
+          vibrate: [160, 80, 160],
+          data: { tipo: 'wand_aviso', perfil: data.perfil, id: data.aviso_id, evento: data.evento }
+        });
+      } catch (erro) {
+        resultado = ['NotAllowedError','SecurityError'].includes(erro?.name)
+          ? 'permissao_ou_bloqueio' : 'erro_exibicao';
+      }
+      await Promise.all([recebimento, comprovarPush(data, resultado)]);
+      if (resultado !== 'aceita_pelo_navegador') return;
       const clientes = await self.clients.matchAll({ type: 'window' });
       const janela = clientes.find(cliente => cliente.focused && new URL(cliente.url).origin === self.location.origin);
       janela?.postMessage({ tipo: 'wand_aviso_exibido', perfil: data.perfil, id: data.aviso_id });

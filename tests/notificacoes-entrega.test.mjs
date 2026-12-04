@@ -217,7 +217,7 @@ test('Transporte QA limita o envio à inscrição autorizada e registra apenas a
     Deno: { env: { get: k => env[k] }, serve: fn => { handler = fn; } },
     createClient: () => db,
     webPush: { async sendNotification(inscricao, dados) { envios.push([inscricao, JSON.parse(dados)]); } },
-    URL, Response,
+    URL, Response, crypto, TextEncoder,
   });
   const chamada = (id = aviso, bearer = env.SUPABASE_SERVICE_ROLE_KEY) => handler(new Request(env.SUPABASE_URL, {
     method: 'POST', headers: { Authorization: 'Bearer ' + bearer }, body: JSON.stringify({ aviso_id: id }),
@@ -233,7 +233,8 @@ test('Transporte QA limita o envio à inscrição autorizada e registra apenas a
   assert.equal(estado, 'aceita');
   assert.equal((await chamada()).status, 409);
   assert.equal(envios.length, 1);
-  assert.deepEqual(envios[0][1], { type: 'wand_aviso', perfil: 'aluno', aviso_id: aviso });
+  assert.match(envios[0][1].comprovante, /^[a-f0-9-]{36}$/);
+  assert.deepEqual(envios[0][1], { type: 'wand_aviso', perfil: 'aluno', aviso_id: aviso, comprovante: envios[0][1].comprovante });
 });
 
 test('Push contextual leva ao atendimento ou à sessão sem passar pela central', async () => {
@@ -396,4 +397,36 @@ test('Push em primeiro plano avisa somente a janela focada e conserva o alerta d
   assert.deepEqual(Array.from(avisos[0][1].vibrate), [160, 80, 160]);
   assert.match(avisos[0][1].badge, /wand-badge-push\.png$/);
   assert.deepEqual(JSON.parse(JSON.stringify(mensagens)), [{ tipo: 'wand_aviso_exibido', perfil: 'coach', id }]);
+});
+
+test('Worker registra recebimento e erro de exibição sem repetir envio nem incluir o conteúdo', async () => {
+  const listeners = new Map();
+  const comprovantes = [];
+  const origin = 'https://wand-method-homologacao.pages.dev';
+  const id = '00000000-0000-4000-8000-000000000001';
+  const token = '00000000-0000-4000-8000-000000000002';
+  const self = {
+    addEventListener: (nome, fn) => listeners.set(nome, fn),
+    location: { origin },
+    registration: {
+      scope: origin + '/',
+      showNotification: async () => { throw Object.assign(new Error('mensagem privada'), { name: 'NotAllowedError' }); },
+    },
+  };
+  runInNewContext([
+    readFileSync('wand-push-rota.js', 'utf8'),
+    readFileSync('sw.js', 'utf8').replace(/^importScripts\(.*\);$/m, ''),
+  ].join('\n'), { self, URL, URLSearchParams, AbortSignal,
+    fetch: async (_url, options) => { comprovantes.push(JSON.parse(options.body)); },
+  });
+  let tarefa;
+  listeners.get('push')({
+    data: { json: () => ({ type: 'wand_aviso', perfil: 'coach', aviso_id: id, comprovante: token,
+      evento: { tipo: 'treino_concluido' }, titulo: 'dados privados' }) },
+    waitUntil: promise => { tarefa = promise; },
+  });
+  await tarefa;
+  assert.deepEqual(comprovantes.map(({ etapa }) => etapa), ['recebido', 'permissao_ou_bloqueio']);
+  assert.ok(comprovantes.every(c => c.comprovante === token && c.aviso_id === id));
+  assert.doesNotMatch(JSON.stringify(comprovantes), /privad|treino_concluido|coach/);
 });
