@@ -9,12 +9,17 @@ const BRAND_ICON = new URL('./icons/pwa-v2/wand-oficial-192.png', self.registrat
 
 const PUSH_VERSAO = 'push-20261204-01';
 const QA_ORIGEM = 'https://wand-method-homologacao.pages.dev';
-const QA_COMPROVANTE = 'https://kcusxtfvcwqdflszqjes.supabase.co/functions/v1/wand-push-homologacao';
+const endpointsComprovante = {
+  [QA_ORIGEM]: 'https://kcusxtfvcwqdflszqjes.supabase.co/functions/v1/wand-push-homologacao',
+  'https://wandmethod.com.br': 'https://kvxdnreipuahoaostlle.supabase.co/functions/v1/wand-push-avisos',
+  'https://www.wandmethod.com.br': 'https://kvxdnreipuahoaostlle.supabase.co/functions/v1/wand-push-avisos',
+};
 
 async function comprovarPush(data, etapa) {
-  if (self.location.origin !== QA_ORIGEM || !data.comprovante) return;
+  const endpoint = endpointsComprovante[self.location.origin];
+  if (!endpoint || !data.comprovante) return;
   try {
-    await fetch(QA_COMPROVANTE, {
+    await fetch(endpoint, {
       method: 'POST', credentials: 'omit', redirect: 'error',
       headers: { 'Content-Type': 'text/plain' }, signal: AbortSignal.timeout(5000),
       body: JSON.stringify({ acao: 'comprovar', aviso_id: data.aviso_id,

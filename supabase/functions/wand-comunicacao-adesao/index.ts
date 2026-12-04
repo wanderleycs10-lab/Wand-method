@@ -2,6 +2,9 @@ import { wandEmail } from "../_shared/wand-email.mjs";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const qa = 'https://kcusxtfvcwqdflszqjes.supabase.co';
+const producao = 'https://kvxdnreipuahoaostlle.supabase.co';
+const origemOficial = 'https://wandmethod.com.br';
+const origemQA = 'https://wand-method-homologacao.pages.dev';
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const encoder = new TextEncoder();
 const receber = { titulo: 'Recebemos sua solicitação', texto: 'O WandCoach vai analisar seu pedido de atendimento.' };
@@ -24,29 +27,34 @@ async function chaveHmac(segredo: string) {
 const mensagem = (id: string) => encoder.encode('wand:comercial:v1:' + id);
 
 Deno.serve(async req => {
-  const origem = Deno.env.get('WAND_QA_APP_ORIGIN') || 'https://wand-method-homologacao.pages.dev';
-  const responder = (valor: unknown, status = 200) => resposta(req, origem, valor, status);
-  if (Deno.env.get('SUPABASE_URL') !== qa || origem !== 'https://wand-method-homologacao.pages.dev') return responder({}, 503);
-  if (req.headers.has('Origin') && req.headers.get('Origin') !== origem) return responder({}, 403);
+  const projeto = Deno.env.get('SUPABASE_URL');
+  const emQA = projeto === qa;
+  const origem = emQA ? Deno.env.get('WAND_QA_APP_ORIGIN') || origemQA : origemOficial;
+  const solicitante = req.headers.get('Origin');
+  const origemPermitida = solicitante === origem || (!emQA && solicitante === 'https://www.wandmethod.com.br');
+  const responder = (valor: unknown, status = 200) => resposta(req, origemPermitida ? solicitante! : origem, valor, status);
+  if ((projeto !== qa && projeto !== producao) || (emQA && origem !== origemQA)) return responder({}, 503);
+  if (solicitante && !origemPermitida) return responder({}, 403);
   if (req.method === 'OPTIONS') return responder(null, 204);
   if (req.method !== 'POST') return responder({}, 405);
 
   const acesso = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-  const segredo = Deno.env.get('WAND_QA_LINK_COMERCIAL_SECRET');
+  const segredo = Deno.env.get(emQA ? 'WAND_QA_LINK_COMERCIAL_SECRET' : 'WAND_LINK_COMERCIAL_SECRET');
   if (!acesso) return responder({}, 503);
-  const banco = createClient(qa, acesso, { auth: { persistSession: false, autoRefreshToken: false } });
+  const banco = createClient(projeto, acesso, { auth: { persistSession: false, autoRefreshToken: false } });
   async function assinaturaComercial(id: string): Promise<string | null> {
     if (segredo && segredo.length >= 32) {
       const assinatura = await crypto.subtle.sign('HMAC', await chaveHmac(segredo), mensagem(id));
       return Array.from(new Uint8Array(assinatura), b => b.toString(16).padStart(2, '0')).join('');
     }
-    const { data, error } = await banco.rpc('wand_qa_link_assinatura', { p_id: id });
+    const { data, error } = await banco.rpc(emQA ? 'wand_qa_link_assinatura' : 'wand_prod_link_assinatura', { p_id: id });
     return !error && typeof data === 'string' ? data : null;
   }
   let body;
   try { body = JSON.parse((await req.text()).slice(0, 12000)); } catch { return responder({}, 400); }
   const acao = body?.acao;
   if (acao === 'recuperar_coach_qa') {
+    if (!emQA) return responder({}, 403);
     const generico = () => responder({ estado: 'solicitacao_recebida' }, 202);
     if (req.headers.get('Origin') !== origem) return responder({}, 403);
     const identidade = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
@@ -104,7 +112,7 @@ Deno.serve(async req => {
   if (automatico) {
     if (!['recebimento','preferencias'].includes(body.finalidade)) return responder({}, 403);
     if (bearer !== acesso) {
-      const { data, error } = await banco.rpc('wand_qa_cron_autorizado', { p_segredo: bearer });
+      const { data, error } = await banco.rpc(emQA ? 'wand_qa_cron_autorizado' : 'wand_prod_cron_autorizado', { p_segredo: bearer });
       if (error || data !== true) return responder({}, 403);
     }
   } else {
@@ -119,18 +127,21 @@ Deno.serve(async req => {
 
   const { data: pedido } = await banco.from('wand_solicitacoes_cadastro').select('email,status').eq('id', id).maybeSingle();
   let email = pedido?.email?.trim().toLowerCase();
-  if (email === 'qa-comercial-27fcdca@wand.test') {
+  if (emQA && email === 'qa-comercial-27fcdca@wand.test') {
     const { data, error } = await banco.rpc('wand_qa_fixture_comercial', {
       p_identidade: email, p_aluno_id: null, p_solicitacao_id: id,
     });
     if (error || data !== true) return responder({}, 403);
     email = Deno.env.get('WAND_QA_EMAIL_DESTINO')?.trim().toLowerCase();
   }
-  if (!email) return responder({}, 403);
-  const destino = await banco.rpc('wand_qa_destinatario_autorizado', { p_email: email });
-  const permitido = !destino.error && (destino.data === true ||
-    (destino.data === null && email === Deno.env.get('WAND_QA_EMAIL_DESTINO')?.trim().toLowerCase()));
-  if (!permitido) return responder({}, 403);
+  if (!email || (!emQA && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.endsWith('.test'))))
+    return responder({}, 403);
+  if (emQA) {
+    const destino = await banco.rpc('wand_qa_destinatario_autorizado', { p_email: email });
+    const permitido = !destino.error && (destino.data === true ||
+      (destino.data === null && email === Deno.env.get('WAND_QA_EMAIL_DESTINO')?.trim().toLowerCase()));
+    if (!permitido) return responder({}, 403);
+  }
   const resend = Deno.env.get('RESEND_API_KEY');
   const from = Deno.env.get('WAND_EMAIL_FROM');
   if (!resend || !from) return responder({}, 503);

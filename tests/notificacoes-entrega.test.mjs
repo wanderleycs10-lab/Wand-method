@@ -430,3 +430,50 @@ test('Worker registra recebimento e erro de exibição sem repetir envio nem inc
   assert.ok(comprovantes.every(c => c.comprovante === token && c.aviso_id === id));
   assert.doesNotMatch(JSON.stringify(comprovantes), /privad|treino_concluido|coach/);
 });
+
+test('Transporte oficial isola o destinatário e registra um comprovante por inscrição', async () => {
+  const fonte = readFileSync('supabase/functions/wand-push-avisos/index.ts', 'utf8').replace(/^import .*;$/gm, '');
+  const id = '10000000-0000-4000-8000-000000000001';
+  const projeto = 'https://kvxdnreipuahoaostlle.supabase.co';
+  const env = { SUPABASE_URL: projeto, SUPABASE_SERVICE_ROLE_KEY: 'fixture',
+    VAPID_PUBLIC_KEY: 'publica', VAPID_PRIVATE_KEY: 'privada', VAPID_CONTACT_EMAIL: 'qa@wand.test' };
+  const enviados = [], reservas = [];
+  let handler, reservada = false;
+  const db = { rpc: async (_, args) => ({data: args.p_segredo === 'cron'}),
+    from(tabela) {
+      const filtros = {};
+      const q = {
+        select: () => q, is: () => q, lte: () => q, update: () => q,
+        eq: (k,v) => { filtros[k]=v; return q; },
+        async insert(registro) { reservas.push(registro); return {}; },
+        async maybeSingle() {
+          if (tabela === 'wand_notificacoes_internas') return {data:{destinatario_id:'aluno-qa',tipo:'solicitacao_ciclo'}};
+          if (reservada) return {};
+          reservada=true;
+          return {data:{perfil:'aluno'}};
+        },
+        limit() {
+          assert.equal(filtros.user_id,'aluno-qa');
+          return {data:['https://fcm.googleapis.com/fcm/send/um','https://web.push.apple.com/dois','https://fora.test/três']
+            .map(endpoint=>({endpoint,p256dh:'qa',auth_key:'qa'}))};
+        },
+        then(resolve) { resolve({}); }
+      };
+      return q;
+    },
+  };
+  runInNewContext(stripTypeScriptTypes(fonte), {
+    Deno:{env:{get:k=>env[k]},serve:fn=>{handler=fn;}},
+    createClient:()=>db, crypto, TextEncoder, URL, Response,
+    webPush:{sendNotification:async (_,payload)=>enviados.push(JSON.parse(payload))},
+  });
+  const rodar = segredo => handler(new Request(projeto,{method:'POST',headers:{Authorization:'Bearer '+segredo},
+    body:JSON.stringify({aviso_id:id})}));
+  assert.equal((await rodar('outro')).status,403);
+  assert.equal((await rodar('cron')).status,202);
+  assert.equal((await rodar('cron')).status,409);
+  assert.equal(enviados.length,2);
+  assert.equal(new Set(enviados.map(e=>e.comprovante)).size,2);
+  assert.equal(new Set(reservas.map(r=>r.inscricao_hash)).size,2);
+  assert.doesNotMatch(JSON.stringify(enviados),/aluno-qa|auth_key|endpoint/);
+});

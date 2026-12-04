@@ -435,7 +435,7 @@ async function wcNovosAlunos(parent='alunos',index=1){
    precontratacao.textContent='Preferências e proposta comercial';
    precontratacao.href='contratos-admin.html?view=nova&etapa=preferencias&solicitacao='+encodeURIComponent(pedido.id);
    actions.append(contato,contratar);
-   if(location.hostname==='wand-method-homologacao.pages.dev')actions.insertBefore(precontratacao,contratar);
+   if(['wandmethod.com.br','www.wandmethod.com.br','wand-method-homologacao.pages.dev'].includes(location.hostname))actions.insertBefore(precontratacao,contratar);
    const nota=document.createElement('p');nota.className='wc-onboard-note';nota.textContent='A conta ainda não foi criada. Conclua a contratação antes de liberar acesso.';
    const cadastrar=document.createElement('a');cadastrar.className='wc-onboard-register';cadastrar.href='cadastro-aluno.html';cadastrar.textContent='Cadastrar aluno após contratação →';
    card.append(header,info,fase,actions,nota,wcNotificacoesCadastro(pedido),cadastrar);area.append(card);
@@ -1317,11 +1317,12 @@ async function wcBuscarNotificacoes(){
     title:aviso.titulo,date:aviso.criada_em,lida:Boolean(aviso.lida_em),acaoPendente:false,detail:'Aviso fictício',url:'#wc/notificacoes',
    });
   }catch(e){console.warn('Falha ao consultar avisos de teste:',e);falhas++;}
-
+ }
+ if(['wandmethod.com.br','www.wandmethod.com.br','wand-method-homologacao.pages.dev'].includes(location.hostname)){
   try{
-   const tipos=['preferencias_recebidas','orcamento_aceito','orcamento_ajuste_solicitado','orcamento_recusado'];
+   const tipos=['preferencias_recebidas','orcamento_aceito','orcamento_ajuste_solicitado','orcamento_recusado','nova_solicitacao','contrato_aceito'];
    const avisos=await wcTodasNotificacoes(()=>supabase.from('wand_notificacoes_internas')
-    .select('id,tipo,titulo,criada_em,lida_em,solicitacao_comercial_id').in('tipo',tipos)
+    .select('id,tipo,titulo,criada_em,lida_em,solicitacao_comercial_id,aluno_id,referencia_id').eq('destinatario_id',user.id).in('tipo',tipos)
     .order('criada_em',{ascending:false}).order('id'));
    const {data:pendencias,error:erroPendencias}=await supabase.rpc('wand_coach_pendencias_comerciais');
    if(erroPendencias)throw erroPendencias;

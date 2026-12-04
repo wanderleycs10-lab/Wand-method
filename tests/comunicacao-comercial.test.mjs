@@ -47,6 +47,14 @@ test('convite comercial exige assinatura mesmo na origem de homologação', asyn
   assert.equal(resultado.headers.get('Access-Control-Allow-Origin'), origem);
   assert.equal(consultas, 1);
   env.SUPABASE_URL = 'https://kvxdnreipuahoaostlle.supabase.co';
+  assert.equal((await chamar(link + '.' + assinatura)).status, 403);
+  env.WAND_LINK_COMERCIAL_SECRET = segredo;
+  for (const oficial of ['https://wandmethod.com.br','https://www.wandmethod.com.br']) {
+    const retorno = await chamar(link + '.' + assinatura, oficial);
+    assert.equal(retorno.status, 200);
+    assert.equal(retorno.headers.get('Access-Control-Allow-Origin'), oficial);
+  }
+  env.SUPABASE_URL = 'https://projeto-desconhecido.invalid';
   assert.equal((await chamar(link + '.' + assinatura)).status, 503);
 });
 

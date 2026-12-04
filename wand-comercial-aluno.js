@@ -1,4 +1,9 @@
-const projeto = 'https://kcusxtfvcwqdflszqjes.supabase.co';
+const projetosComerciais = {
+  'wandmethod.com.br': 'https://kvxdnreipuahoaostlle.supabase.co',
+  'www.wandmethod.com.br': 'https://kvxdnreipuahoaostlle.supabase.co',
+  'wand-method-homologacao.pages.dev': 'https://kcusxtfvcwqdflszqjes.supabase.co',
+};
+const projeto = projetosComerciais[location.hostname];
 const token = location.hash.slice(1);
 const status = document.querySelector('#status');
 
@@ -43,6 +48,7 @@ function mostrarResposta(estado) {
 }
 
 try {
+  if (!projeto) throw Error('Abra o convite no endereço oficial indicado no e-mail.');
   if (!/^[a-f0-9-]{36}\.[a-f0-9]{64}$/i.test(token)) throw Error('Abra o link do convite recebido por e-mail.');
   const dados = await responder('consultar');
   if (dados.finalidade === 'resposta') mostrarResposta(dados.estado);

@@ -100,14 +100,14 @@ Deno.serve(async req=>{
    const result=await prepararConvite(db,conta.id,id,conta.email,conta.nome_completo,"email",resend,from,origin,entrega,"wand-qa-reparo-primeiro-acesso-20261204");
    return result.ok ? json({ok:true,redirect_auth:result.redirectAuth}) : json({error:result.error},result.status||500);
   }
-  if(action==="convite_whatsapp"||action==="reenviar_convite"){
+  if(action==="convite_whatsapp"||action==="reenviar_convite"||action==="convite_ativacao"){
    const auth=req.headers.get("Authorization")||"";
    if(!auth.startsWith("Bearer "))return json({error:"Sessão necessária"},401);
    const {data:{user},error:authError}=await db.auth.getUser(auth.slice(7));
    if(authError||!user)return json({error:"Sessão inválida"},401);
    const {data:profile}=await db.from("profiles").select("role").eq("id",user.id).maybeSingle();
    if(profile?.role!=="admin")return json({error:"Acesso não autorizado"},403);
-   const {data:prop}=await db.from("wand_propostas").select("id,aluno_id,status").eq("id",id).maybeSingle();
+   const {data:prop}=await db.from("wand_propostas").select("id,aluno_id,status").eq("id",id).eq("criado_por",user.id).maybeSingle();
    if(!prop||prop.status!=="aceita")return json({error:"Contrato ainda não aceito"},409);
    const {data:aluno}=await db.from("alunos").select("nome_completo,email").eq("id",prop.aluno_id).maybeSingle();
    const email=String(aluno?.email||"").trim().toLowerCase();
@@ -115,7 +115,18 @@ Deno.serve(async req=>{
    if(isStaging&&action==="convite_whatsapp")return json({error:"Canal desativado em homologação"},403);
    const entrega=await entregaPara(email,prop.aluno_id);
    if(!entrega)return json({error:"Destinatário de homologação não autorizado"},403);
-   const result=await prepararConvite(db,prop.aluno_id,id,email,String(aluno?.nome_completo||""),action==="convite_whatsapp"?"whatsapp":"email",resend,from,origin,entrega);
+   if(!isStaging){
+    if(action!=="convite_whatsapp"&&(!resend||!from))return json({error:"E-mail de convite não configurado"},503);
+    const {data:reserva,error}=await db.rpc("wand_reservar_convite_ativado",{
+     p_id:id,p_treinador:user.id,p_reservar:action==="convite_ativacao"
+    });
+    if(error)return json({error:"Não foi possível verificar a ativação"},500);
+    if(reserva==="confirmado")return json({ok:true,message:"Convite já enviado"});
+    if(reserva!=="reservado"&&reserva!=="autorizado")
+     return json({error:reserva==="em_conferencia"?"Convite em conferência. Confira o histórico antes de reenviar.":"Confirme o pagamento e ative o aluno antes de convidá-lo."},409);
+   }
+   const result=await prepararConvite(db,prop.aluno_id,id,email,String(aluno?.nome_completo||""),action==="convite_whatsapp"?"whatsapp":"email",resend,from,origin,entrega,
+     action==="convite_ativacao"?"wand-ativacao-"+id:undefined);
    if(!result.ok)return json({error:result.error},result.status||500);
    return json(action==="convite_whatsapp"?{ok:true,url:result.url,email}:{ok:true,message:"Convite enviado por e-mail"});
   }
@@ -126,7 +137,7 @@ Deno.serve(async req=>{
    if(error||!user)return json({error:"Sessão inválida"},401);
    const {data:profile}=await db.from("profiles").select("role").eq("id",user.id).maybeSingle();
    if(profile?.role!=="admin")return json({error:"Acesso não autorizado"},403);
-   const {data:p,error:proposalError}=await db.from("wand_propostas").select("id,aluno_id,status").eq("id",id).maybeSingle();
+   const {data:p,error:proposalError}=await db.from("wand_propostas").select("id,aluno_id,status").eq("id",id).eq("criado_por",user.id).maybeSingle();
    if(proposalError){console.error("Erro ao consultar proposta",proposalError.code,proposalError.message);return json({error:"Falha ao consultar a proposta no banco ("+(proposalError.code||"desconhecido")+")"},500)}
    if(!p)return json({error:"Proposta não localizada no banco consultado pela função"},404);
    if(p.status!=="enviada")return json({error:"Proposta com status incompatível para envio"},409);
@@ -198,6 +209,18 @@ Deno.serve(async req=>{
    let pagamento="";
    if(aceitar){
     pagamento=orientacaoContrato(p.documento_texto);
+    if(!isStaging){
+     if(pagamento&&resend&&from&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email_destino)){
+      try{
+       const aviso=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+resend,"Content-Type":"application/json","Idempotency-Key":"wand-pagamento-"+id},signal:AbortSignal.timeout(8000),body:JSON.stringify({
+        from,to:[v.email_destino],subject:"WAND METHOD — próximos passos do pagamento",
+        html:wandEmail({titulo:"Contrato aceito",textos:[pagamento]})
+       })});
+       if(!aviso.ok)console.error("Orientação de pagamento não aceita pelo provedor",aviso.status);
+      }catch{console.error("Transporte de orientação indisponível");}
+     }
+     return json({ok:true,pagamento,message:"Contrato aceito. O WandCoach confirmará o pagamento antes de liberar o acesso."});
+    }
     const {data:aluno}=await db.from("alunos").select("nome_completo,email").eq("id",(await db.from("wand_propostas").select("aluno_id").eq("id",id).single()).data?.aluno_id).maybeSingle();
     const email=String(aluno?.email||"").trim().toLowerCase();
     const {data:propostaAluno}=await db.from("wand_propostas").select("aluno_id").eq("id",id).single();
