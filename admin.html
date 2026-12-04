@@ -1308,6 +1308,17 @@ async function wcBuscarNotificacoes(){
  }catch(e){console.warn('Falha ao consultar notificações persistidas:',e);falhas++;}
  if(location.hostname==='wand-method-homologacao.pages.dev'){
   try{
+   const testes=await wcTodasNotificacoes(()=>supabase.from('wand_notificacoes_internas')
+    .select('id,tipo,titulo,criada_em,lida_em').eq('destinatario_id',user.id)
+    .eq('tipo','treino_concluido').is('aluno_id',null).is('referencia_id',null)
+    .like('titulo','Teste visual de push%').order('criada_em',{ascending:false}).order('id'));
+   for(const aviso of testes)entries.push({
+    tipo:'interna',categoria:aviso.tipo,key:'interna:'+aviso.id,notificacaoId:aviso.id,avisoId:aviso.id,
+    title:aviso.titulo,date:aviso.criada_em,lida:Boolean(aviso.lida_em),acaoPendente:false,detail:'Aviso fictício',url:'#wc/notificacoes',
+   });
+  }catch(e){console.warn('Falha ao consultar avisos de teste:',e);falhas++;}
+
+  try{
    const tipos=['preferencias_recebidas','orcamento_aceito','orcamento_ajuste_solicitado','orcamento_recusado'];
    const avisos=await wcTodasNotificacoes(()=>supabase.from('wand_notificacoes_internas')
     .select('id,tipo,titulo,criada_em,lida_em,solicitacao_comercial_id').in('tipo',tipos)

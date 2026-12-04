@@ -81,9 +81,13 @@
     const params = parametrosAviso(perfil, id, aviso);
     if (aviso?.tipo) {
       const rota = destinoEvento(perfil, aviso);
-      if (!rota) return null;
-      const [caminho, fragmento] = rota.split('#');
-      return caminho + (caminho.includes('?') ? '&' : '?') + params + (fragmento ? '#' + fragmento : '');
+      if (rota) {
+        const [caminho, fragmento] = rota.split('#');
+        return caminho + (caminho.includes('?') ? '&' : '?') + params + (fragmento ? '#' + fragmento : '');
+      }
+      const treinoSemSessao = perfil === 'coach' && ['treino_concluido', 'treino_interrompido'].includes(aviso.tipo)
+        && !aviso.aluno_id && !aviso.referencia_id && !aviso.solicitacao_comercial_id;
+      if (!treinoSemSessao) return null;
     }
     const hash = perfil === 'coach' ? '#wc/notificacoes' : '#notificacoes';
     return telas[perfil] + '?' + params + hash;

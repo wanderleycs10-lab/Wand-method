@@ -376,17 +376,23 @@ test('Push em primeiro plano avisa somente a janela focada e conserva o alerta d
       { url: scope + 'admin', focused: true, postMessage: mensagem => mensagens.push(mensagem) },
     ] },
   };
+  const contexto = { self, URL, URLSearchParams };
   runInNewContext([
     readFileSync('wand-push-rota.js', 'utf8'),
     readFileSync('sw.js', 'utf8').replace(/^importScripts\(.*\);$/m, ''),
-  ].join('\n'), { self, URL, URLSearchParams });
+  ].join('\n'), contexto);
   let tarefa;
   listeners.get('push')({
-    data: { json: () => ({ type: 'wand_aviso', perfil: 'coach', aviso_id: id, titulo: 'Privado' }) },
+    data: { json: () => ({ type: 'wand_aviso', perfil: 'coach', aviso_id: id, evento: { tipo: 'treino_concluido', aluno_id: null, referencia_id: null }, titulo: 'Privado' }) },
     waitUntil: promise => { tarefa = promise; },
   });
   await tarefa;
+  const evento = { tipo: 'treino_concluido', aluno_id: null, referencia_id: null };
+  assert.match(contexto.wandPushRota.destino('coach', id, evento), /#wc\/notificacoes$/);
+  assert.match(contexto.wandPushRota.destino('coach', id, { ...evento, aluno_id: 7, referencia_id: id }), /sessao_id=/);
+  assert.equal(contexto.wandPushRota.destino('coach', id, { ...evento, referencia_id: 'malformada' }), null);
   assert.equal(avisos.length, 1);
+  assert.equal(avisos[0][0], 'Treino concluído');
   assert.deepEqual(Array.from(avisos[0][1].vibrate), [160, 80, 160]);
   assert.match(avisos[0][1].badge, /wand-badge-push\.png$/);
   assert.deepEqual(JSON.parse(JSON.stringify(mensagens)), [{ tipo: 'wand_aviso_exibido', perfil: 'coach', id }]);

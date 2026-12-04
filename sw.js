@@ -99,7 +99,7 @@ self.addEventListener('notificationclick', event => {
 
     const existing = list.find(c =>
       new URL(c.url).origin === self.location.origin &&
-      new URL(c.url).pathname === destino.pathname
+      new URL(c.url).pathname.replace(/\.html$/, '') === destino.pathname.replace(/\.html$/, '')
     );
 
     if (existing) {
