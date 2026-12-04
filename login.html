@@ -62,6 +62,9 @@ form.addEventListener('submit',async evento=>{
   const destino=await destinoDoUsuario(user);
   const push=wandPushRota.ler(location.search);
   const perfil=destino==='admin.html'?'coach':'aluno';
+  if(perfil==='aluno' && ['wandmethod.com.br','www.wandmethod.com.br'].includes(location.hostname)){
+    try{await supabase.rpc('wand_push_primeiro_acesso');}catch{/* O registro não bloqueia a entrada. */}
+  }
   if(push?.perfil===perfil){
     location.replace(wandPushRota.destino(perfil,push.id,push.aviso)||destino);
     return;

@@ -1320,7 +1320,7 @@ async function wcBuscarNotificacoes(){
  }
  if(['wandmethod.com.br','www.wandmethod.com.br','wand-method-homologacao.pages.dev'].includes(location.hostname)){
   try{
-   const tipos=['preferencias_recebidas','orcamento_aceito','orcamento_ajuste_solicitado','orcamento_recusado','nova_solicitacao','contrato_aceito'];
+   const tipos=['preferencias_recebidas','orcamento_aceito','orcamento_ajuste_solicitado','orcamento_recusado','nova_solicitacao','contrato_aceito','primeiro_acesso','checkin_recebido'];
    const avisos=await wcTodasNotificacoes(()=>supabase.from('wand_notificacoes_internas')
     .select('id,tipo,titulo,criada_em,lida_em,solicitacao_comercial_id,aluno_id,referencia_id').eq('destinatario_id',user.id).in('tipo',tipos)
     .order('criada_em',{ascending:false}).order('id'));

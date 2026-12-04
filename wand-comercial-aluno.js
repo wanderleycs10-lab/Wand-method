@@ -1,10 +1,11 @@
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const projetosComerciais = {
   'wandmethod.com.br': 'https://kvxdnreipuahoaostlle.supabase.co',
   'www.wandmethod.com.br': 'https://kvxdnreipuahoaostlle.supabase.co',
   'wand-method-homologacao.pages.dev': 'https://kcusxtfvcwqdflszqjes.supabase.co',
 };
 const projeto = projetosComerciais[location.hostname];
-const token = location.hash.slice(1);
+let token = location.hash.slice(1);
 const status = document.querySelector('#status');
 
 async function responder(operacao, dados) {
@@ -49,6 +50,19 @@ function mostrarResposta(estado) {
 
 try {
   if (!projeto) throw Error('Abra o convite no endereço oficial indicado no e-mail.');
+  const linkAutenticado = new URLSearchParams(location.search).get('link');
+  if (!token && /^[a-f0-9-]{36}$/i.test(linkAutenticado || '')) {
+    const db = createClient(projeto,'sb_publishable_8DJWlBHFrh_cULSe3icwJg_t9ZqTBjo');
+    const {data:{session}} = await db.auth.getSession();
+    if (!session) {
+      const aviso = window.wandPushRota?.ler(location.search);
+      location.replace(aviso?.perfil === 'aluno' ? window.wandPushRota.login('aluno') : './login.html');
+      throw Error('Entre na sua conta para continuar.');
+    }
+    const {data,error} = await db.rpc('wand_push_link_comercial_proprio',{p_id:linkAutenticado});
+    if (error || !data) throw Error('Esta etapa não está mais disponível neste link.');
+    token = data;
+  }
   if (!/^[a-f0-9-]{36}\.[a-f0-9]{64}$/i.test(token)) throw Error('Abra o link do convite recebido por e-mail.');
   const dados = await responder('consultar');
   if (dados.finalidade === 'resposta') mostrarResposta(dados.estado);

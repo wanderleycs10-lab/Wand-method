@@ -13,6 +13,16 @@
     ...comerciais,
     nova_solicitacao: ['Nova solicitação de cadastro', 'Abra o cadastro para revisar o interesse.'],
     contrato_aceito: ['Contrato aceito', 'Confira as etapas de liberação de acesso.'],
+    interesse_aprovado: ['Solicitação aprovada', 'Acompanhe os próximos passos.'],
+    preferencias_solicitadas: ['Preferências solicitadas', 'Informe suas preferências de atendimento.'],
+    orcamento_enviado: ['Orçamento disponível', 'Consulte as condições do atendimento.'],
+    orcamento_revisado: ['Orçamento revisado', 'Consulte as condições atualizadas.'],
+    contrato_enviado: ['Contrato disponível', 'Confira o documento no aplicativo.'],
+    contrato_confirmado: ['Aceite registrado', 'Consulte o contrato e as condições de pagamento.'],
+    pagamento_confirmado: ['Pagamento confirmado', 'Confira a próxima etapa da contratação.'],
+    acesso_liberado: ['Acesso liberado', 'Abra o aplicativo para continuar.'],
+    primeiro_acesso: ['Primeiro acesso do aluno', 'Consulte a contratação.'],
+    treino_publicado: ['Treino publicado', 'Consulte seus treinos disponíveis.'],
     treino_concluido: ['Treino concluído', 'Consulte a sessão no histórico.'],
     treino_interrompido: ['Treino interrompido', 'Abra os detalhes da sessão para acompanhar.'],
     checkin_recebido: ['Check-in recebido', 'Abra a área de acompanhamento para revisar.'],
@@ -37,10 +47,12 @@
         return 'contratos-admin.html?view=nova&solicitacao=' + solicitacao + '&etapa=preferencias';
       if (tipo === 'nova_solicitacao' && numero(solicitacao))
         return 'admin.html#wc/notificacoes/solicitacoes/%23wc%2Falunos/' + solicitacao;
-      if (tipo === 'contrato_aceito' && numero(aluno))
+      if (['contrato_aceito','primeiro_acesso'].includes(tipo) && numero(aluno))
         return 'contratos-admin.html?view=lista&aluno=' + aluno + (uuid.test(ref || '') ? '&proposta=' + ref : '');
       if (numero(aluno) && ['treino_concluido', 'treino_interrompido'].includes(tipo) && uuid.test(ref || ''))
         return 'perfil-aluno.html?id=' + aluno + '&historico_execucao=1&origem=%23wc%2Fnotificacoes&sessao_id=' + ref;
+      if (tipo === 'checkin_recebido' && numero(aluno))
+        return 'bem-estar-coach.html?modo=checkins&aluno='+aluno+'&origem=%23wc%2Fnotificacoes';
       if (numero(aluno) && tipo === 'fotografia_concluida')
         return 'avaliacao-fotografica-painel.html?id=' + aluno + '&modo=consultar' + (uuid.test(ref || '') ? '&solicitacao=' + ref : '');
       if (numero(aluno) && tipo === 'fotografia_autorizada')
@@ -49,6 +61,12 @@
         return 'perfil-aluno.html?id=' + aluno + '&aba=acompanhamento&ajuste=' + ref;
     }
     if (perfil === 'aluno') {
+      if (['preferencias_solicitadas','orcamento_enviado','orcamento_revisado'].includes(tipo) && uuid.test(ref || ''))
+        return 'preferencias-atendimento.html?link=' + ref;
+      if (['contrato_enviado','contrato_confirmado','pagamento_confirmado','acesso_liberado'].includes(tipo) && uuid.test(ref || ''))
+        return 'contratos-aluno.html?proposta=' + ref;
+      if (tipo === 'interesse_aprovado') return 'aluno.html#jornada';
+      if (tipo === 'treino_publicado' && uuid.test(ref || '')) return 'aluno.html#treinos/disponiveis/' + ref;
       if (tipo === 'parecer_postural_publicado' && uuid.test(ref || ''))
         return 'aluno.html#evolucao/postural/' + ref + '/notificacoes';
       if (tipo === 'solicitacao_ciclo') return 'aluno.html#bemestar';

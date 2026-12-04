@@ -7,7 +7,7 @@ importScripts('./wand-push-rota.js');
 const BADGE_PUSH = new URL('./icons/pwa-v2/wand-badge-push.png', self.registration.scope).href;
 const BRAND_ICON = new URL('./icons/pwa-v2/wand-oficial-192.png', self.registration.scope).href;
 
-const PUSH_VERSAO = 'push-20261204-01';
+const PUSH_VERSAO = 'push-20261204-02';
 const QA_ORIGEM = 'https://wand-method-homologacao.pages.dev';
 const endpointsComprovante = {
   [QA_ORIGEM]: 'https://kcusxtfvcwqdflszqjes.supabase.co/functions/v1/wand-push-homologacao',

@@ -443,7 +443,7 @@ test('Transporte oficial isola o destinatário e registra um comprovante por ins
     from(tabela) {
       const filtros = {};
       const q = {
-        select: () => q, is: () => q, lte: () => q, update: () => q,
+        select: () => q, is: k => { assert.notEqual(k,'lida_em'); return q; }, lte: () => q, update: () => q,
         eq: (k,v) => { filtros[k]=v; return q; },
         async insert(registro) { reservas.push(registro); return {}; },
         async maybeSingle() {
@@ -476,4 +476,16 @@ test('Transporte oficial isola o destinatário e registra um comprovante por ins
   assert.equal(new Set(enviados.map(e=>e.comprovante)).size,2);
   assert.equal(new Set(reservas.map(r=>r.inscricao_hash)).size,2);
   assert.doesNotMatch(JSON.stringify(enviados),/aluno-qa|auth_key|endpoint/);
+});
+
+test('Eventos novos levam à etapa autorizada sem expor token de e-mail na rota push', () => {
+  const contexto = {URL, URLSearchParams};
+  runInNewContext(readFileSync('wand-push-rota.js','utf8'),contexto);
+  const rota = contexto.wandPushRota;
+  const id = '10000000-0000-4000-8000-000000000001';
+  assert.match(rota.destino('aluno',id,{tipo:'orcamento_revisado',referencia_id:id}), /^preferencias-atendimento\.html\?link=/);
+  assert.match(rota.destino('aluno',id,{tipo:'pagamento_confirmado',referencia_id:id}), /^contratos-aluno\.html\?proposta=/);
+  assert.match(rota.destino('aluno',id,{tipo:'treino_publicado',referencia_id:id}), /#treinos\/disponiveis\//);
+  assert.match(rota.destino('coach',id,{tipo:'checkin_recebido',aluno_id:7}), /^bem-estar-coach\.html\?modo=checkins&aluno=7/);
+  assert.equal(rota.destino('aluno',id,{tipo:'orcamento_enviado',referencia_id:'https://fora.test'}),null);
 });

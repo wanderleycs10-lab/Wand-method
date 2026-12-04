@@ -6,6 +6,15 @@
   const filtros = { nao_lidas: 'Não lidas', pendencias: 'Pendências de ação', historico: 'Histórico' };
   const campos = 'id,tipo,referencia_id,criada_em,lida_em,atendida_em';
   const tipos = {
+    interesse_aprovado: { titulo: 'Solicitação aprovada', icone: 'clipboard' },
+    preferencias_solicitadas: { titulo: 'Preferências solicitadas', icone: 'clipboard' },
+    orcamento_enviado: { titulo: 'Orçamento disponível', icone: 'clipboard' },
+    orcamento_revisado: { titulo: 'Orçamento revisado', icone: 'clipboard' },
+    contrato_enviado: { titulo: 'Contrato disponível', icone: 'clipboard' },
+    contrato_confirmado: { titulo: 'Aceite registrado', icone: 'clipboard' },
+    pagamento_confirmado: { titulo: 'Pagamento confirmado', icone: 'clipboard' },
+    acesso_liberado: { titulo: 'Acesso liberado', icone: 'bell' },
+    treino_publicado: { titulo: 'Treino publicado', icone: 'training' },
     parecer_postural_publicado: { titulo: 'Parecer postural publicado', icone: 'camera' },
     solicitacao_ciclo: { titulo: 'Solicitação de registro menstrual', icone: 'heart', pendente: true },
     adaptacao_aprovada: { titulo: 'Adaptação de treino aprovada', icone: 'training' },
@@ -241,6 +250,9 @@
           item.href = '#bemestar';
           item.vista = 'bemestar';
           item.abrir = () => window.wandAbrirRegistroMenstrual?.();
+        } else if (window.wandPushRota.destinoEvento('aluno',p)) {
+          item.href = window.wandPushRota.destinoEvento('aluno',p).replace(/^aluno\.html(?=#)/,'');
+          item.vista = item.href.startsWith('#') ? item.href.slice(1).split('/')[0] : 'contratos';
         } else {
           item.href = '#treinos';
           item.vista = 'treinos';

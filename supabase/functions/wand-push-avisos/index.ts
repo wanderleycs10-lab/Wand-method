@@ -63,7 +63,7 @@ Deno.serve(async request => {
 
   const {data: aviso,error: erroAviso} = await db.from('wand_notificacoes_internas')
     .select('destinatario_id,tipo,referencia_id,aluno_id,solicitacao_comercial_id')
-    .eq('id',corpo.aviso_id).is('lida_em',null).is('atendida_em',null).maybeSingle();
+    .eq('id',corpo.aviso_id).is('atendida_em',null).maybeSingle();
   if (erroAviso) return vazio(500);
   const {data: fila,error: erroFila} = await db.from('wand_fila_push_avisos')
     .update({tentativas:1}).eq('aviso_id',corpo.aviso_id).eq('estado','pendente').eq('tentativas',0)
@@ -71,13 +71,19 @@ Deno.serve(async request => {
   if (erroFila || !fila) return vazio(erroFila ? 500 : 409);
 
   let estado = 'ignorada';
+  let motivo = 'aviso_resolvido_ou_ausente';
   if (aviso) {
     const {data: inscricoes,error} = await db.from('wand_push_inscricoes')
       .select('endpoint,p256dh,auth_key').eq('user_id',aviso.destinatario_id).limit(12);
-    if (error) estado = 'falhou';
-    else {
+    if (error) {
+      estado = 'falhou';
+      motivo = 'consulta_de_inscricao_falhou';
+    } else {
+      const validas = (inscricoes || []).filter(i => endpointPermitido(i.endpoint));
+      motivo = validas.length ? 'sem_aceite_do_provedor'
+        : inscricoes?.length ? 'endpoint_incompativel' : 'sem_inscricao';
       const {destinatario_id: _titular,...evento} = aviso;
-      const entregas = await Promise.all((inscricoes || []).filter(i=>endpointPermitido(i.endpoint)).map(async i => {
+      const entregas = await Promise.all(validas.map(async i => {
         const comprovante = crypto.randomUUID();
         const inscricaoHash = await sha256(i.endpoint);
         const {error: reserva} = await db.from('wand_push_entregas').insert({
@@ -97,10 +103,10 @@ Deno.serve(async request => {
           .eq('aviso_id',corpo.aviso_id).eq('inscricao_hash',inscricaoHash);
         return registro ? 'falhou' : provedor;
       }));
-      if (entregas.includes('aceita')) estado = 'aceita';
+      if (entregas.includes('aceita')) { estado = 'aceita'; motivo = 'aceite_do_provedor'; }
       else if (entregas.includes('falhou')) estado = 'falhou';
     }
   }
-  const {error} = await db.from('wand_fila_push_avisos').update({estado}).eq('aviso_id',corpo.aviso_id).eq('tentativas',1);
+  const {error} = await db.from('wand_fila_push_avisos').update({estado,motivo}).eq('aviso_id',corpo.aviso_id).eq('tentativas',1);
   return vazio(error ? 500 : estado === 'falhou' ? 502 : 202);
 });
