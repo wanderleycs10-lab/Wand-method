@@ -209,7 +209,7 @@ export function createClient(){
         page.locator('#revisado').check()
         page.get_by_role('button', name='Enviar contrato',exact=True).click()
         page.get_by_role('button', name='Confirmar envio do contrato').click()
-        expect(page.locator('#status')).to_contain_text('Falha simulada')
+        expect(page.locator('#status')).to_contain_text('O envio ainda não foi confirmado')
         expect(page.locator('.wand-completion')).to_have_count(0)
         page.get_by_role('button', name='Enviar contrato',exact=True).click()
         page.get_by_role('button', name='Confirmar envio do contrato').click()

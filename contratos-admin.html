@@ -343,7 +343,7 @@ const descricao=[x.frequencia,x.dias,x.horario,x.duracao,'Vencimento dia '+x.ven
  msg(data.reaproveitado?'Envio anterior já confirmado.':'Envio aceito pelo provedor de e-mail.');
  await wandMostrarConclusao(data.reaproveitado?'O envio deste contrato já foi confirmado.':'O provedor de e-mail aceitou o envio do contrato.');
  location.replace(destino);
- }catch(e){msg('Envio não confirmado: '+e.message,true);if(contratoSalvo){$('voltarContratos').onclick=null;$('voltarContratos').href='contratos-admin.html?view=aluno';$('voltarContratos').textContent='Voltar aos contratos aguardando envio';}}
+ }catch(e){console.error('Falha no fluxo de envio do contrato', { etapa: contratoSalvo?'enviar':'registrar', erro:e });msg(contratoSalvo?'O envio ainda não foi confirmado. Confira o status deste contrato antes de tentar novamente.':'Não foi possível registrar o contrato para envio. Sua minuta continua disponível. Tente novamente.',true);if(contratoSalvo){$('voltarContratos').onclick=null;$('voltarContratos').href='contratos-admin.html?view=aluno';$('voltarContratos').textContent='Voltar aos contratos aguardando envio';}}
  finally{botao.disabled=false;}
 };
 iniciar();</script><script src="./wand-navigation.js?v=design-4" data-profile="coach"></script></body></html>
