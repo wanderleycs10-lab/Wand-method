@@ -75,14 +75,14 @@ test('E-mail de proposta usa só o destinatário da ficha e salva a confirmaçã
   assert.equal((await handler(requisicao())).status, 503);
   assert.equal(chamadas.length, 0);
 
-  env.WAND_QA_APP_ORIGIN = 'https://preview.wand.test';
+  env.WAND_QA_APP_ORIGIN = 'https://wand-method-homologacao.pages.dev';
   env.WAND_QA_EMAIL_DESTINO = 'outro@wand.test';
   assert.equal((await handler(requisicao())).status, 403);
   assert.equal(chamadas.length, 0);
 
   env.WAND_QA_EMAIL_DESTINO = aluno.email;
   assert.equal((await handler(requisicao())).status, 200);
-  assert.match(chamadas[1][1].html, /https:\/\/preview\.wand\.test\/contrato-aceite\.html/);
+  assert.match(chamadas[1][1].html, /https:\/\/wand-method-homologacao\.pages\.dev\/contrato-aceite\.html/);
   assert.doesNotMatch(chamadas[1][1].html, /href="https:\/\/[^"]*wandmethod\.com\.br/);
 
   chamadas.length = 0;
@@ -286,4 +286,58 @@ test('Botões de envio comercial e contratual têm identificadores distintos', (
     assert.equal([...pagina.matchAll(new RegExp('id="' + id + '"', 'g'))].length, 1, id);
   }
   assert.match(pagina, /\$\('enviarContrato'\)\.onclick/);
+});
+
+test('Reemissão do primeiro acesso em QA ignora fallback localhost e preserva a conta', async () => {
+  const fonte = readFileSync('supabase/functions/wand-enviar-contrato/index.ts', 'utf8').replace(/^import .*;\r?\n/, '');
+  const proposta = 'adcd0967-2fed-412e-ae48-365cf5f4c5ea';
+  const email = 'qa-comercial-27fcdca@wand.test';
+  const destino = 'caixa-autorizada@wand.test';
+  const origem = 'https://wand-method-homologacao.pages.dev';
+  const conta = {id:10,user_id:'uid-preservado',email,nome_completo:'Aluno QA'};
+  let handler;
+  let reservado = false;
+  const envios = [];
+  const db = {
+    rpc: async (nome, args) => nome === 'wand_qa_cron_autorizado'
+      ? {data:args.p_segredo === 'cron-qa'} : {data:nome === 'wand_qa_fixture_comercial' && args.p_aluno_id === 10},
+    auth: {admin:{generateLink:async args=>{
+      assert.equal(args.email,email);
+      assert.equal(args.type,'recovery');
+      assert.equal(args.options.redirectTo,origem+'/criar-senha.html');
+      return {data:{properties:{hashed_token:'a'.repeat(56),
+        action_link:'https://qa.test/verify?redirect_to=http%3A%2F%2Flocalhost%3A3000'},user:{id:conta.user_id}}};
+    }}},
+    from(tabela){
+      const q = {
+        select:()=>q,eq:()=>q,is:()=>q,
+        update:()=>{assert.equal(tabela,'wand_convites_acesso');return q;},
+        upsert:dados=>{assert.equal(dados.auth_uid,conta.user_id);assert.equal(dados.email_destino,destino);return {};},
+        maybeSingle:async()=>{
+          if(tabela==='alunos')return {data:conta};
+          if(tabela==='wand_propostas')return {data:{id:proposta,aluno_id:10,status:'aceita'}};
+          const data = reservado ? null : {aluno_id:10};
+          reservado = true;
+          return {data};
+        },
+      };
+      return q;
+    },
+  };
+  const env={SUPABASE_URL:'https://kcusxtfvcwqdflszqjes.supabase.co',SUPABASE_SERVICE_ROLE_KEY:'fixture',
+    WAND_QA_APP_ORIGIN:origem,WAND_QA_EMAIL_DESTINO:destino,RESEND_API_KEY:'fixture',WAND_EMAIL_FROM:'qa@wand.test'};
+  runInNewContext(stripTypeScriptTypes(fonte),{
+    Deno:{env:{get:k=>env[k]},serve:fn=>{handler=fn;}},createClient:()=>db,Response,URL,URLSearchParams,
+    TextEncoder,crypto,console,AbortSignal,
+    fetch:async(_,payload)=>{envios.push(JSON.parse(payload.body));return new Response(null,{status:202});},
+  });
+  const chamar = bearer => handler(new Request(origem,{method:'POST',headers:{Authorization:'Bearer '+bearer},
+    body:JSON.stringify({action:'qa_reemitir_primeiro_acesso',proposta_id:proposta})}));
+  assert.equal((await chamar('visitante')).status,403);
+  assert.deepEqual(await (await chamar('cron-qa')).json(),{ok:true,redirect_auth:'local'});
+  assert.equal((await chamar('cron-qa')).status,409);
+  assert.equal(envios.length,1);
+  assert.deepEqual(envios[0].to,[destino]);
+  assert.match(envios[0].html,/https:\/\/wand-method-homologacao\.pages\.dev\/criar-senha\.html#token_hash=a{56}&amp;type=recovery/);
+  assert.doesNotMatch(envios[0].html,/localhost/);
 });

@@ -2,13 +2,17 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const logoEmail='https://www.wandmethod.com.br/wand-logo-completa-oficial.png';
 const productionOrigin="https://wandmethod.com.br";
 const stagingHost="kcusxtfvcwqdflszqjes.supabase.co";
+const origemQA="https://wand-method-homologacao.pages.dev";
+const propostaReparoQA="adcd0967-2fed-412e-ae48-365cf5f4c5ea";
 function stagingOrigin(value:string|undefined){
- if(!value)return null;
+ return !value||value===origemQA ? origemQA : null;
+}
+function classificarRedirect(link:string|undefined,destino:string){
  try{
-  const url=new URL(value);
-  return url.protocol==="https:"&&!url.username&&!url.password&&url.pathname==="/"&&!url.search&&!url.hash&&
-    !/(^|\.)wandmethod\.com\.br$/i.test(url.hostname)?url.origin:null;
- }catch{return null;}
+  const retorno=new URL(new URL(link ?? "").searchParams.get("redirect_to") ?? "");
+  if(["localhost","127.0.0.1","[::1]"].includes(retorno.hostname))return "local";
+  return retorno.origin===new URL(destino).origin ? "oficial" : "outra_origem";
+ }catch{return "indisponivel";}
 }
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store",...cors}});
@@ -18,27 +22,34 @@ const hash=async(s:string)=>hex(new Uint8Array(await crypto.subtle.digest("SHA-2
 const valid=(s:string)=>/^[0-9a-f-]{36}$/i.test(s);
 const esc=(s:string)=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]||c));
 const errorMessage=(x:unknown)=>x instanceof Error?x.message:String(x);
-async function prepararConvite(db:ReturnType<typeof createClient>,alunoId:number,propostaId:string,email:string,nome:string,canal:"email"|"whatsapp",resend:string|undefined,from:string|undefined,origin:string,emailEntrega=email){
+async function prepararConvite(db:ReturnType<typeof createClient>,alunoId:number,propostaId:string,email:string,nome:string,canal:"email"|"whatsapp",resend:string|undefined,from:string|undefined,origin:string,emailEntrega=email,chaveEnvio?:string){
  const destino=origin+"/criar-senha.html";
  const {data:aluno,error:alunoErro}=await db.from("alunos").select("id,user_id,email").eq("id",alunoId).maybeSingle();
  if(alunoErro||!aluno||String(aluno.email||"").trim().toLowerCase()!==email)return {error:"E-mail do cadastro não corresponde ao contrato",status:409};
  const existente=Boolean(aluno.user_id);
- const {data:linkData,error:linkError}=await db.auth.admin.generateLink({type:existente?"recovery":"invite",email,options:{redirectTo:destino,data:{nome_completo:nome}}});
- if(linkError||!linkData?.properties?.action_link||!linkData.user?.id){console.error("Falha ao gerar convite",linkError?.message);return {error:"Não foi possível preparar o convite de acesso",status:502}}
+ const tipo=existente?"recovery":"invite";
+ const {data:linkData,error:linkError}=await db.auth.admin.generateLink({type:tipo,email,options:{redirectTo:destino,data:{nome_completo:nome}}});
+ if(linkError||!linkData?.properties?.hashed_token||!linkData.user?.id){console.error("Falha ao gerar convite");return {error:"Não foi possível preparar o convite de acesso",status:502}}
  const uid=linkData.user.id;
  if(existente&&aluno.user_id!==uid)return {error:"Conta vinculada não corresponde ao e-mail",status:409};
  if(!existente){const {error:up}=await db.from("alunos").update({user_id:uid}).eq("id",alunoId).is("user_id",null);if(up){console.error("Falha ao vincular conta",up.message);return {error:"Não foi possível vincular a conta ao cadastro",status:500}}}
- const url=linkData.properties.action_link;
+ const token=linkData.properties.hashed_token;
+ if(!/^[a-f0-9]{32,128}$/i.test(token))return {error:"Token de convite inválido",status:502};
+ const url=destino+"#"+new URLSearchParams({token_hash:token,type:tipo});
+ const redirectAuth=classificarRedirect(linkData.properties.action_link,destino);
  const {error:trackError}=await db.from("wand_convites_acesso").upsert({aluno_id:alunoId,proposta_id:propostaId,email_destino:emailEntrega,auth_uid:uid,status:"pendente",atualizado_em:new Date().toISOString()},{onConflict:"aluno_id"});
  if(trackError){console.error("Falha ao registrar convite",trackError.message);return {error:"Não foi possível registrar o convite",status:500}}
  if(canal==="whatsapp")return {ok:true,url,email};
  if(!resend||!from)return {error:"E-mail de convite não configurado",status:503};
  const primeiro=esc(nome.trim().split(/\s+/)[0]||"aluno");
  const html='<div style="background:#0e0e0e;color:#f4e8d1;padding:36px 24px;font-family:Arial,sans-serif;max-width:620px;margin:auto"><img src="'+logoEmail+'" width="340" alt="WAND METHOD — Personal Training &amp; Consultoria Fitness" style="display:block;width:100%;max-width:340px;height:auto;margin:0 auto 24px;border:0"><h2 style="color:#f2d48f">Seu primeiro acesso está pronto</h2><p>Olá, '+primeiro+'!</p><p>Seu contrato foi aceito. Agora você pode definir sua senha e preparar seu acesso à plataforma WAND METHOD.</p><p>Seu login será o e-mail cadastrado. A senha será escolhida por você, em uma página segura.</p><table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:32px auto"><tr><td bgcolor="#d9ad48" style="background-color:#d9ad48;background-image:linear-gradient(115deg,#ad761b 0%,#e9b744 30%,#ffe6a3 50%,#e8b43e 72%,#ae761c 100%);border:1px solid #f5d58b;border-top:3px solid #fff0c1;border-bottom:3px solid #95641a;border-radius:12px;box-shadow:0 5px 12px rgba(0,0,0,.35);text-align:center"><a href="'+esc(url)+'" style="display:block;padding:17px 25px;color:#171109;font-size:15px;font-weight:bold;text-decoration:none">CRIAR MINHA SENHA</a></td></tr></table><p>O acesso aos treinos depende da confirmação de pagamento e da ativação pelo treinador.</p><p style="font-size:12px;color:#bcae90">Se você não reconhece esta solicitação, ignore a mensagem. Não compartilhe este link.</p></div>';
- const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+resend,"Content-Type":"application/json"},body:JSON.stringify({from,to:[emailEntrega],subject:"WAND METHOD — crie sua senha de acesso",html})});
+ const headers:Record<string,string>={"Authorization":"Bearer "+resend,"Content-Type":"application/json"};
+ if(chaveEnvio)headers["Idempotency-Key"]=chaveEnvio;
+ const response=await fetch("https://api.resend.com/emails",{method:"POST",headers,signal:AbortSignal.timeout(10000),body:JSON.stringify({from,to:[emailEntrega],subject:"WAND METHOD — crie sua senha de acesso",html})});
  if(!response.ok){console.error("Falha no envio de convite",response.status);return {error:"Não foi possível enviar o convite por e-mail",status:502}}
- await db.from("wand_convites_acesso").update({status:"enviado",enviado_em:new Date().toISOString(),erro_ultimo_envio:null}).eq("aluno_id",alunoId);
- return {ok:true};
+ const {error:erroRegistro}=await db.from("wand_convites_acesso").update({status:"enviado",enviado_em:new Date().toISOString(),erro_ultimo_envio:null}).eq("aluno_id",alunoId);
+ if(erroRegistro)return {error:"Provedor aceitou o convite, mas o registro precisa de conferência",status:500};
+ return {ok:true,redirectAuth};
 }
 
 Deno.serve(async req=>{
@@ -65,6 +76,26 @@ Deno.serve(async req=>{
  const id=String(input.proposta_id||"");
  if(!valid(id))return json({error:"Proposta inválida"},400);
  try{
+  if(action==="qa_reemitir_primeiro_acesso"){
+   if(!isStaging||id!==propostaReparoQA)return json({},403);
+   const bearer=req.headers.get("Authorization")?.match(/^Bearer (.+)$/i)?.[1];
+   if(!bearer)return json({},401);
+   const {data:autorizado,error:erroAuth}=await db.rpc("wand_qa_cron_autorizado",{p_segredo:bearer});
+   if(erroAuth||autorizado!==true)return json({},403);
+   if(!resend||!from||!destinoQA)return json({},503);
+   const {data:conta}=await db.from("alunos").select("id,user_id,email,nome_completo").eq("id",10).maybeSingle();
+   const {data:proposta}=await db.from("wand_propostas").select("id,aluno_id,status").eq("id",id).maybeSingle();
+   if(!conta?.user_id||conta.email!=="qa-comercial-27fcdca@wand.test"||proposta?.aluno_id!==conta.id||proposta.status!=="aceita")
+    return json({},409);
+   const entrega=await entregaPara(conta.email,conta.id);
+   if(entrega!==destinoQA)return json({},403);
+   const {data:reserva,error:erroReserva}=await db.from("wand_convites_acesso").update({status:"pendente"})
+    .eq("aluno_id",conta.id).eq("proposta_id",id).eq("auth_uid",conta.user_id).eq("status","enviado")
+    .is("configurado_em",null).eq("enviado_em","2026-12-04T00:33:45.190Z").select("aluno_id").maybeSingle();
+   if(erroReserva||!reserva)return json({error:"Convite já processado ou em conferência"},409);
+   const result=await prepararConvite(db,conta.id,id,conta.email,conta.nome_completo,"email",resend,from,origin,entrega,"wand-qa-reparo-primeiro-acesso-20261204");
+   return result.ok ? json({ok:true,redirect_auth:result.redirectAuth}) : json({error:result.error},result.status||500);
+  }
   if(action==="convite_whatsapp"||action==="reenviar_convite"){
    const auth=req.headers.get("Authorization")||"";
    if(!auth.startsWith("Bearer "))return json({error:"Sessão necessária"},401);
