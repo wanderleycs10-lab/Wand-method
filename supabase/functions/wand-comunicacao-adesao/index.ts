@@ -53,6 +53,27 @@ Deno.serve(async req => {
   let body;
   try { body = JSON.parse((await req.text()).slice(0, 12000)); } catch { return responder({}, 400); }
   const acao = body?.acao;
+  if (acao === 'diagnosticar_transporte') {
+    if (emQA || solicitante) return responder({}, 403);
+    const bearer = req.headers.get('Authorization')?.match(/^Bearer (.+)$/i)?.[1];
+    if (!bearer) return responder({}, 401);
+    const {data: autorizado,error} = await banco.rpc('wand_prod_cron_autorizado',{p_segredo:bearer});
+    if (error || autorizado !== true) return responder({}, 403);
+    const chave = Deno.env.get('RESEND_API_KEY');
+    const remetente = Deno.env.get('WAND_EMAIL_FROM')?.trim() || '';
+    if (!chave || !/^(?:[^<>]*<)?[^<>@\s]+@wandmethod\.com\.br>?$/i.test(remetente))
+      return responder({configurado:false}, 503);
+    try {
+      const status = await fetch('https://api.resend.com/domains', {
+        headers: {Authorization:'Bearer '+chave}, redirect:'error', signal:AbortSignal.timeout(5000),
+      });
+      const detalhe = await status.json().catch(()=>null);
+      const restritaAoEnvio = (status.status === 401 || status.status === 403)
+        && ['restricted_api_key','invalid_access'].includes(detalhe?.name)
+        && /only.*send|sending.only|restricted api key/i.test(detalhe?.message || '');
+      return responder({configurado:true,dominios:status.ok ? 'permitida' : restritaAoEnvio ? 'chave_de_envio' : 'indisponivel'}, status.ok || restritaAoEnvio ? 200 : 502);
+    } catch { return responder({configurado:true}, 502); }
+  }
   if (acao === 'recuperar_coach_qa') {
     if (!emQA) return responder({}, 403);
     const generico = () => responder({ estado: 'solicitacao_recebida' }, 202);
