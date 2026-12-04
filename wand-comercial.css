@@ -19,3 +19,20 @@ html[data-wand-light] body.wand-comercial{background:#f2f3f5}
 .wand-comercial .wand-comercial-acoes{margin:16px 0}
 .wand-comercial .botao-link{text-decoration:none}
 @media(max-width:530px){.wand-comercial .wand-comercial-acoes>button{width:100%}}
+
+.wand-comercial :is(form, section, dl, [role="status"]) {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.wand-comercial .wand-actions > * { max-inline-size: 100%; }
+.wand-primeiro-acesso main.shell { min-height: 100dvh; padding-bottom: 32px; }
+.wand-primeiro-acesso :is(.intro p, .card label, #mensagem),
+.wand-cadastro :is(.card p, .card small, .card label) { overflow-wrap: anywhere; }
+html[data-wand-light] :is(.wand-cadastro, .wand-primeiro-acesso) :is(.intro p, .card label, .card p, .card small) {
+  color: var(--wand-light-muted, #3f4148);
+  text-shadow: none;
+}
+html[data-wand-light] .wand-cadastro .check {
+  background: var(--wand-light-surface, #f5f6f8);
+  border-color: var(--wand-light-silver, #828895);
+}

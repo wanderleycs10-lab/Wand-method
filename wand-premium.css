@@ -784,7 +784,7 @@ body[data-wand-level] main .wand-notificacao-compacta {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 0 .5rem;
-  padding: 0 1.8rem 0 .6rem;
+  padding: 0 .6rem;
   position: relative;
   min-width: 0;
   border: 1px solid var(--wand-route-edge);
@@ -795,7 +795,7 @@ body[data-wand-level] main .wand-notificacao-compacta {
 .wand-notificacao-compacta .wand-notificacao-destino {
   grid-column: 1;
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) 8px;
+  grid-template-columns: 32px minmax(0, 1fr) 8px 12px;
   align-items: center;
   gap: .65rem;
   padding: .55rem 0;
@@ -809,7 +809,7 @@ body[data-wand-level] main .wand-notificacao-compacta {
 .wand-notificacao-compacta .wc-icon { width: 30px; height: 30px; }
 .wand-notificacao-compacta .wc-icon svg { width: 20px; height: 20px; }
 .wand-notificacao-compacta :is(.wc-icon, .wand-notificacao-seta) { color: #edc66b; }
-.wand-notificacao-compacta .wand-notificacao-seta { position: absolute; inset-inline-end: .65rem; top: 50%; transform: translateY(-50%); font-size: 1.3rem; }
+.wand-notificacao-compacta .wand-notificacao-seta { grid-column: 4; grid-row: 1; font-size: 1.3rem; }
 .wand-notificacao-compacta .wand-notificacao-ponto {
   justify-self: center;
   width: 6px;
@@ -852,7 +852,7 @@ body #wcDrawer:not([hidden]) {
   align-content: start;
 }
 @media (max-width: 480px) {
-  .wand-notificacao-compacta .wand-notificacao-destino { gap: .4rem; grid-template-columns: 28px minmax(0, 1fr) 8px; }
+  .wand-notificacao-compacta .wand-notificacao-destino { gap: .4rem; grid-template-columns: 28px minmax(0, 1fr) 8px 12px; }
   .wand-notificacao-compacta strong { font-size: .9rem; }
   .wand-notificacao-compacta small { font-size: .76rem; }
 }
@@ -881,17 +881,6 @@ body #wcDrawer:not([hidden]) {
     box-shadow: var(--wand-light-shadow) !important;
   }
 }
-.wand-notificacao-compacta .wand-notificacao-destino::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-}
-.wand-notificacao-compacta .wand-notificacao-ler {
-  position: relative;
-  z-index: 1;
-}
-
 .wc-notificacoes-filtros { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .9rem; }
 .wc-notificacoes-filtros a {
   padding: .5rem .8rem;
@@ -1130,4 +1119,58 @@ body dialog.wand-completion form {
 html[data-wand-light] .wand-alerta-push {
   color: #31230d;
   background: #fff4dc;
+}
+
+/* Controles em fluxo normal e conteúdo longo nos módulos que usam o Design System. */
+body[data-wand-level] .wand-appearance-auto {
+  position: static;
+  inset: auto;
+  float: none;
+  gap: .75rem;
+}
+body[data-wand-level] .wand-appearance-auto button,
+body[data-wand-level] :is([data-wand-back], .wand-actions > button, .wand-actions > a) {
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+body[data-wand-level] [data-wand-back]::before { flex-shrink: 0; }
+body[data-wand-level] :is([data-wand-heading], .documento, .wand-wrap-text) {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+body[data-wand-level] .wand-actions:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem;
+  margin-block: 1rem;
+}
+body[data-wand-level] .wand-actions > :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 44px;
+  margin: 0;
+  text-align: center;
+  text-decoration: none;
+}
+body[data-wand-level] .wand-actions > [role="status"] {
+  flex-basis: 100%;
+  overflow-wrap: anywhere;
+}
+body dialog.wand-completion {
+  max-block-size: calc(100dvh - 2rem);
+  overflow-y: auto;
+}
+body dialog.wand-completion-fullscreen { max-block-size: 100dvh; }
+body dialog.wand-completion :is(h2, button) { overflow-wrap: anywhere; }
+body[data-wand-level] .wc-notificacoes-filtros :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  min-inline-size: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }

@@ -93,7 +93,9 @@ async function carregar() {
   const elaborar = $('elaborar-proposta');
   elaborar.hidden = emProposta || !preferencias.length || ['enviado','aceito'].includes(atual?.status);
   elaborar.textContent = atual?.status === 'ajuste_solicitado' ? 'Revisar proposta' : 'Elaborar proposta comercial';
-  elaborar.href = 'contratos-admin.html?view=nova&etapa=proposta&solicitacao=' + id;
+  const proposta = new URLSearchParams({view:'nova',etapa:'proposta',solicitacao:id});
+  if (parametros.has('retorno')) proposta.set('retorno', parametros.get('retorno'));
+  elaborar.href = 'contratos-admin.html?' + proposta;
   const form = $('rascunho');
   form.hidden = !emProposta || !preferencias.length || ['enviado', 'aceito'].includes(atual?.status);
   if (atual && !form.hidden) {
@@ -141,7 +143,7 @@ try {
     location.replace(login !== 'login.html' ? login : login + '?comercial=' + id + '&etapa=' + (emProposta ? 'proposta' : 'preferencias'));
     throw Error('Entre pelo painel do WandCoach para continuar.');
   }
-  $('titulo-comercial').textContent = emProposta ? 'Nova proposta comercial' : 'Preferências de atendimento';
+  document.querySelector('[data-wand-heading]').textContent = emProposta ? 'Nova proposta comercial' : 'Preferências de atendimento';
   const perfil = conferir(await db.from('profiles').select('role').eq('id', data.user.id).single());
   if (perfil.role !== 'admin') throw Error('Acesso exclusivo ao WandCoach.');
   for (const botao of document.querySelectorAll('[data-origem]')) {

@@ -12,6 +12,18 @@ parser.add_argument('--chromium', default='/usr/bin/chromium')
 argumentos = parser.parse_args()
 DIRETORIO = argumentos.assets.resolve(strict=True)
 TOKEN = '10000000-0000-4000-8000-000000000001.' + ('a' * 64)
+def proteger_rede(page, base):
+    page.route('https://**/*', lambda route: route.abort())
+    page.route('https://cdn.jsdelivr.net/**', lambda route: route.fulfill(
+        body='export function createClient(){return {auth:{getUser:async()=>({data:{user:null}})}}}',
+        content_type='text/javascript', headers={'Access-Control-Allow-Origin':'*'}))
+    conteudo = (DIRETORIO / 'wand-comercial-aluno.js').read_text(encoding='utf-8')
+    conteudo = conteudo.replace("const projetosComerciais = {",
+        "const projetosComerciais = { '127.0.0.1': 'https://fixture.wand.test',", 1)
+    page.route(base + '/wand-comercial-aluno.js', lambda route: route.fulfill(
+        body=conteudo, content_type='text/javascript'))
+
+
 with ThreadingHTTPServer(('127.0.0.1', 0), partial(SimpleHTTPRequestHandler, directory=DIRETORIO)) as servidor:
     threading.Thread(target=servidor.serve_forever, daemon=True).start()
     base = 'http://127.0.0.1:' + str(servidor.server_port)
@@ -19,6 +31,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(SimpleHTTPRequestHandler, dir
         browser = playwright.chromium.launch(executable_path=argumentos.chromium, args=['--no-sandbox'])
         for largura in (320, 390, 1280):
             page = browser.new_page(viewport={'width': largura, 'height': 900})
+            proteger_rede(page, base)
             page.on('dialog', lambda dialog: dialog.accept())
             page.route('https://**/functions/v1/wand-comunicacao-adesao', lambda route:
                 route.fulfill(json={'finalidade': 'preferencias', 'modalidade': 'online'}
@@ -78,6 +91,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(SimpleHTTPRequestHandler, dir
         for largura in (320, 390, 1280):
             for tema_claro, pagamento in ((False, 'Pix'), (True, 'Dinheiro')):
                 page = browser.new_page(viewport={'width': largura, 'height': 900})
+                proteger_rede(page, base)
                 decisoes = []
                 def contrato(route):
                     acao = route.request.post_data_json['action']
@@ -155,6 +169,7 @@ export function createClient(){
 """
         for largura in (320, 390, 1280):
             page = browser.new_page(viewport={'width': largura, 'height': 900})
+            proteger_rede(page, base)
             page.on('dialog', lambda dialog: dialog.accept())
             page.route('https://cdn.jsdelivr.net/**', lambda route: route.fulfill(body=mock, content_type='text/javascript', headers={'Access-Control-Allow-Origin':'*'}))
             page.route(base + '/contratos-admin.html?view=nova&aluno=7', lambda route: route.fulfill(body='Contrato existente'))
@@ -191,6 +206,7 @@ export function createClient(){
             page.wait_for_url('**/contratos-admin.html?view=nova&aluno=7')
             page.close()
         page = browser.new_page(viewport={'width':390,'height':900})
+        proteger_rede(page, base)
         page.route('https://cdn.jsdelivr.net/**', lambda route: route.fulfill(body=mock, content_type='text/javascript', headers={'Access-Control-Allow-Origin':'*'}))
         page.goto(base + '/contratos-admin.html?view=nova&aluno=7&orcamento=2')
         expect(page.locator('#valor')).to_have_value('350')
@@ -205,11 +221,11 @@ export function createClient(){
         page.reload()
         expect(page.get_by_role('heading',name='Revisar contrato',exact=True)).to_be_visible()
         page.get_by_role('button', name='Enviar contrato',exact=True).click()
-        expect(page.locator('#status')).to_contain_text('Leia e confirme a revisão')
+        expect(page.locator('#statusRevisao')).to_contain_text('Leia e confirme a revisão')
         page.locator('#revisado').check()
         page.get_by_role('button', name='Enviar contrato',exact=True).click()
         page.get_by_role('button', name='Confirmar envio do contrato').click()
-        expect(page.locator('#status')).to_contain_text('O envio ainda não foi confirmado')
+        expect(page.locator('#statusRevisao')).to_contain_text('O envio ainda não foi confirmado')
         expect(page.locator('.wand-completion')).to_have_count(0)
         page.get_by_role('button', name='Enviar contrato',exact=True).click()
         page.get_by_role('button', name='Confirmar envio do contrato').click()
@@ -217,5 +233,41 @@ export function createClient(){
         page.get_by_role('button', name='OK',exact=True).click()
         page.wait_for_url('**/contratos-admin.html?view=lista&proposta=*')
         page.close()
+        for largura in (320, 390, 1280):
+            for tema in ('dark', 'light'):
+                page = browser.new_page(viewport={'width':largura,'height':720})
+                proteger_rede(page, base)
+                page.add_init_script("localStorage.setItem('wand-appearance', " + repr(tema) + ")")
+                for rota in ('solicitar-cadastro.html','criar-senha.html'):
+                    page.goto(base + '/' + rota)
+                    expect(page.get_by_role('heading', level=1)).to_have_count(1)
+                    expect(page.locator('[data-wand-theme-toggle]')).to_have_count(1)
+                    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (rota, largura, tema)
+                    assert not page.locator('.wand-navigation-dock').count()
+                    if rota == 'solicitar-cadastro.html':
+                        voltar = page.locator('[data-wand-back]')
+                        expect(voltar).to_have_count(1)
+                        expect(voltar).to_have_text('Voltar ao login')
+                        assert voltar.bounding_box()['height'] >= 44
+
+                page.route(base + '/regressao-notificacoes', lambda route: route.fulfill(
+                    content_type='text/html', body="""<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+                    <link rel="stylesheet" href="./wand-premium.css"><body data-wand-level="2"><main>
+                    <nav class="wc-notificacoes-filtros"><a href="#historico">Histórico</a></nav>
+                    <article class="wand-notificacao-compacta">
+                    <a class="wand-notificacao-destino" href="#aviso"><span></span>
+                    <div class="wand-notificacao-texto"><strong>""" + 'Identificador' * 50 +
+                    """</strong></div><span class="wand-notificacao-ponto"></span><span class="wand-notificacao-seta">›</span></a>
+                    <button class="wand-notificacao-ler" aria-label="Marcar como lida"></button>
+                    </article></main><script src="./wand-navigation.js" data-theme-only="true"></script>"""))
+                page.goto(base + '/regressao-notificacoes')
+                link = page.locator('.wand-notificacao-destino').bounding_box()
+                ler = page.get_by_role('button',name='Marcar como lida').bounding_box()
+                assert link['x'] + link['width'] <= ler['x']
+                assert ler['width'] >= 44 and ler['height'] >= 44
+                assert page.get_by_role('link',name='Histórico').bounding_box()['height'] >= 44
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                page.close()
         browser.close()
     print('Chromium: 13 cenários em 320/390/1280 px, incluindo confirmações e pagamento nos dois temas.')
+    print('Chromium: cadastro, criação de senha e controles compartilhados em seis pares de largura e tema.')
