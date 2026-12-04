@@ -953,6 +953,12 @@ const user=await verificarSessao();
 if(!user)return;
 
 alunoAtual=await identificarAluno(user);
+if(!location.hash&&!location.search){
+ const convidar=()=>window.wandConvidarPushNaEntrada?.(supabase,user.id)?.catch(()=>{});
+ if(document.readyState==='complete')convidar();
+ else window.addEventListener('load',convidar,{once:true});
+}
+
 carregarPareceresPosturais();
 atualizarWandLegacy();
 wandConfigurarFotoAluno(user);

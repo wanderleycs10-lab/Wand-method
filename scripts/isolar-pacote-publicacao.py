@@ -24,9 +24,6 @@ blocos = {
     'wand-push-config.js': [
         (r'// A homologação usa sempre.*?(?=// Consulta a chave pública)', ''),
     ],
-    'wand-push-permissoes.js': [
-        (rf"    if \(location.hostname === '{re.escape(qa)}'\)[^\n]+\n", ''),
-    ],
     'admin.html': [
         (rf" if\(location.hostname==='{re.escape(qa)}'\)\{{.*?\n \}}\n(?= if\(\['wandmethod)", ''),
         (rf",'{re.escape(qa)}'", ''),
