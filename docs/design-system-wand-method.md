@@ -108,3 +108,11 @@ Em 27/11/2026, o responsável aprovou a identidade dos temas escuro e claro apre
 - A diferença entre frequência e dias permite registrar alternativas, com aviso junto aos controles. Preferências de atendimento precisam de confirmação antes de virar compromisso.
 - Use o seletor de duração e desconto com opção personalizada, valores em BRL e Pix ou dinheiro em novas propostas. As formas já registradas permanecem visíveis na continuidade e no histórico.
 - Exemplos pertencem ao placeholder e devem ficar fora do payload. Identifique os campos obrigatórios e adapte o formulário à modalidade. Reutilize as condições aprovadas no contrato, incluindo o vencimento que constava no orçamento.
+
+## Usabilidade de preenchimento
+
+- Prefira seletores, alternativas e atalhos quando os valores forem conhecidos. Preserve a entrada manual para faixas, unidades, decimais e casos específicos já aceitos.
+- Em `wand-campos.js`, `adicionarOpcoesRapidas` atualiza o campo original, respeita sua validação e mantém o payload existente. Nas telas comerciais, reutilize os seletores de `wand-formulario-comercial.js`.
+- Indique unidade, escala e obrigatoriedade junto ao campo. Use teclado numérico no celular quando adequado, calendário e relógio nativos para datas e horas. Use exemplos como placeholders e mantenha o campo vazio até que a pessoa responda.
+- Preserve protocolos, formatos legados, acessibilidade, rascunhos já gravados e navegação contextual. Autossalvamento precisa respeitar a sessão e a privacidade dos dados. Dados clínicos, fotografias e credenciais exigem tratamentos distintos.
+- Uma funcionalidade só está concluída quando o preenchimento, a correção de erros e o próximo passo estiverem claros nos dois temas e em telas pequenas.

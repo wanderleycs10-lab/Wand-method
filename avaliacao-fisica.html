@@ -43,19 +43,19 @@ button:disabled{opacity:.5;cursor:wait}
 <h2>Nova avaliação física</h2>
 <p id="nomeAluno">Carregando aluno...</p>
 <form id="formAvaliacao">
-<label>Data da avaliação
+<label>Data da avaliação (obrigatória)
 <input type="date" name="data_avaliacao" required>
 </label>
 <h2>Medidas corporais</h2>
 <p>Informe as medidas em centímetros e o peso em kg.</p>
 <div class="grade">
-<label>Peso (kg)<input type="number" name="peso" min="0.01" step="0.01"></label>
-<label>Cintura (cm)<input type="number" name="cintura" min="0.01" step="0.01"></label>
-<label>Quadril (cm)<input type="number" name="quadril" min="0.01" step="0.01"></label>
-<label>Braço direito (cm)<input type="number" name="braco_direito" min="0.01" step="0.01"></label>
-<label>Braço esquerdo (cm)<input type="number" name="braco_esquerdo" min="0.01" step="0.01"></label>
-<label>Coxa direita (cm)<input type="number" name="coxa_direita" min="0.01" step="0.01"></label>
-<label>Coxa esquerda (cm)<input type="number" name="coxa_esquerda" min="0.01" step="0.01"></label>
+<label>Peso (kg)<input type="number" inputmode="decimal" name="peso" min="0.01" step="0.01"></label>
+<label>Cintura (cm)<input type="number" inputmode="decimal" name="cintura" min="0.01" step="0.01"></label>
+<label>Quadril (cm)<input type="number" inputmode="decimal" name="quadril" min="0.01" step="0.01"></label>
+<label>Braço direito (cm)<input type="number" inputmode="decimal" name="braco_direito" min="0.01" step="0.01"></label>
+<label>Braço esquerdo (cm)<input type="number" inputmode="decimal" name="braco_esquerdo" min="0.01" step="0.01"></label>
+<label>Coxa direita (cm)<input type="number" inputmode="decimal" name="coxa_direita" min="0.01" step="0.01"></label>
+<label>Coxa esquerda (cm)<input type="number" inputmode="decimal" name="coxa_esquerda" min="0.01" step="0.01"></label>
 </div>
 
 <div id="secaoDobras" class="card" hidden>
@@ -63,21 +63,21 @@ button:disabled{opacity:.5;cursor:wait}
 <p>Protocolo de Jackson &amp; Pollock — 7 dobras cutâneas.</p>
 <p>Registre as espessuras em milímetros (mm).</p>
 <div class="grade">
-<label>Peitoral (mm)<input type="number" name="dobra_peitoral" min="0.1" step="0.1"></label>
-<label>Axilar média (mm)<input type="number" name="dobra_axilar_media" min="0.1" step="0.1"></label>
-<label>Tríceps (mm)<input type="number" name="dobra_triceps" min="0.1" step="0.1"></label>
-<label>Subescapular (mm)<input type="number" name="dobra_subescapular" min="0.1" step="0.1"></label>
-<label>Abdominal (mm)<input type="number" name="dobra_abdominal" min="0.1" step="0.1"></label>
-<label>Suprailíaca (mm)<input type="number" name="dobra_suprailiaca" min="0.1" step="0.1"></label>
-<label>Coxa (mm)<input type="number" name="dobra_coxa" min="0.1" step="0.1"></label>
+<label>Peitoral (mm)<input type="number" inputmode="decimal" name="dobra_peitoral" min="0.1" step="0.1"></label>
+<label>Axilar média (mm)<input type="number" inputmode="decimal" name="dobra_axilar_media" min="0.1" step="0.1"></label>
+<label>Tríceps (mm)<input type="number" inputmode="decimal" name="dobra_triceps" min="0.1" step="0.1"></label>
+<label>Subescapular (mm)<input type="number" inputmode="decimal" name="dobra_subescapular" min="0.1" step="0.1"></label>
+<label>Abdominal (mm)<input type="number" inputmode="decimal" name="dobra_abdominal" min="0.1" step="0.1"></label>
+<label>Suprailíaca (mm)<input type="number" inputmode="decimal" name="dobra_suprailiaca" min="0.1" step="0.1"></label>
+<label>Coxa (mm)<input type="number" inputmode="decimal" name="dobra_coxa" min="0.1" step="0.1"></label>
 </div>
 </div>
 
-<label>Observações
-<textarea name="observacoes" rows="4" placeholder="Observações sobre esta avaliação..."></textarea>
+<label>Observações (opcional)
+<textarea name="observacoes" rows="4" placeholder="Ex.: Medidas registradas antes do início do treino."></textarea>
 </label>
-<label>Parecer profissional
-<textarea name="parecer_profissional" rows="5" placeholder="Análise técnica, evolução, orientações e recomendações para o aluno..."></textarea>
+<label>Parecer profissional (obrigatório para liberar)
+<textarea name="parecer_profissional" rows="5" placeholder="Ex.: Revisar as medidas na próxima avaliação e registrar a evolução."></textarea>
 </label>
 <p class="aviso">O parecer é obrigatório para liberar a avaliação ao aluno. Você pode salvar um rascunho sem preenchê-lo.</p>
 <div class="acoes">
