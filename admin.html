@@ -1038,13 +1038,15 @@ async function wcEditarConta(index) {
  const meta=user.user_metadata||{};
  if(index===2)form.prepend(linhaInfo('E-mail de acesso',user.email));
  const campos=wcCamposConta[index].map(([chave,titulo,maxLength,type,autocomplete])=>{
-  const label=criar('label','',titulo);
+  const obrigatorio=chave==='nome_completo';
+  const label=criar('label','',titulo+(obrigatorio?' (obrigatório)':' (opcional)'));
   const campo=criar('input');
   label.htmlFor=campo.id=chave;
   campo.name=chave;
   campo.type=type;
   campo.maxLength=maxLength;
   campo.autocomplete=autocomplete;
+  if(type==='tel')campo.placeholder='Ex.: (21) 99999-9999';
   campo.value=typeof meta[chave]==='string'?meta[chave]:'';
   if(chave==='nome_completo'){
    campo.required=true;

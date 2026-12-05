@@ -674,6 +674,19 @@ html[data-wand-light] #conteudo :is(#nome_aluno,#status_anamnese,#estado_triagem
       }
     ];
 
+    const exemplosDeResposta = {
+      objetivos_secundarios: "Ex.: Melhorar o condicionamento para caminhadas.",
+      meta_especifica: "Ex.: Caminhar 5 km daqui a dois meses.",
+      alimentacao: "Ex.: Faço acompanhamento com nutricionista.",
+      descricao_dor: "Ex.: Região anterior do ombro, 4 de 10, ao levantar o braço.",
+      descricao_lesao: "Ex.: Lesão no joelho direito em 2024, com fisioterapia.",
+      limitacoes: "Ex.: Fui orientado a evitar impacto até a próxima avaliação.",
+      disponibilidade: "Ex.: Terça e quinta à tarde.",
+      equipamentos: "Ex.: Halteres, elásticos e banco.",
+      preferencias_exercicios: "Ex.: Prefiro caminhada à bicicleta.",
+      observacoes: "Ex.: Posso treinar em horários diferentes durante a semana."
+    };
+
     function elemento(tag, texto, classe) {
       const el = document.createElement(tag);
 
@@ -772,6 +785,10 @@ html[data-wand-light] #conteudo :is(#nome_aluno,#status_anamnese,#estado_triagem
             campo.pergunta
           );
 
+          titulo.id = 'pergunta-' + campo.nome;
+          bloco.setAttribute('role', 'group');
+          bloco.setAttribute('aria-labelledby', titulo.id);
+          titulo.append(campo.obrigatorio ? ' (obrigatório)' : ' (opcional)');
           bloco.appendChild(titulo);
 
           if (campo.tipo === "radio") {
@@ -806,6 +823,7 @@ html[data-wand-light] #conteudo :is(#nome_aluno,#status_anamnese,#estado_triagem
             const select = elemento("select");
 
             select.name = campo.nome;
+            select.setAttribute('aria-labelledby', titulo.id);
             select.required = !!campo.obrigatorio;
 
             const inicial = elemento(
@@ -834,6 +852,8 @@ html[data-wand-light] #conteudo :is(#nome_aluno,#status_anamnese,#estado_triagem
             textarea.name = campo.nome;
             textarea.rows = 3;
             textarea.required = !!campo.obrigatorio;
+            textarea.setAttribute('aria-labelledby', titulo.id);
+            textarea.placeholder = exemplosDeResposta[campo.nome] || 'Descreva apenas o que for relevante para o treinamento.';
 
             bloco.appendChild(textarea);
 
@@ -844,6 +864,7 @@ html[data-wand-light] #conteudo :is(#nome_aluno,#status_anamnese,#estado_triagem
             input.name = campo.nome;
             input.min = "0";
             input.step = "0.1";
+            input.setAttribute("aria-labelledby", titulo.id);
             input.inputMode = "decimal";
 
             bloco.appendChild(input);

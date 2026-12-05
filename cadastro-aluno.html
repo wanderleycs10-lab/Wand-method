@@ -73,13 +73,13 @@ button[type="submit"]{width:100%;margin-top:26px}.wand-voltar{margin:0 0 12px}
       <h2>Novo aluno</h2>
 
       <form id="formAluno">
-        <label for="nome">Nome completo</label>
-        <input id="nome" required>
+        <label for="nome">Nome completo (obrigatório)</label>
+        <input id="nome" autocomplete="name" required>
 
-        <label for="email">E-mail</label>
-        <input id="email" type="email" required>
+        <label for="email">E-mail (obrigatório)</label>
+        <input id="email" type="email" autocomplete="email" required>
 
-<label for="whatsapp">WhatsApp com DDD</label>
+<label for="whatsapp">WhatsApp com DDD (obrigatório)</label>
 <input
   id="whatsapp"
   name="whatsapp"
@@ -90,10 +90,10 @@ button[type="submit"]{width:100%;margin-top:26px}.wand-voltar{margin:0 0 12px}
   required
 >
 
-        <label for="nascimento">Data de nascimento</label>
+        <label for="nascimento">Data de nascimento (obrigatório)</label>
         <input id="nascimento" type="date" required>
 
-        <label for="sexo">Sexo</label>
+        <label for="sexo">Sexo (obrigatório)</label>
         <select id="sexo" required>
           <option value="">Selecione</option>
           <option value="feminino">Feminino</option>
@@ -102,7 +102,7 @@ button[type="submit"]{width:100%;margin-top:26px}.wand-voltar{margin:0 0 12px}
           <option value="nao_informado">Prefiro não informar</option>
         </select>
 
-        <label for="modalidade">Modalidade</label>
+        <label for="modalidade">Modalidade (obrigatório)</label>
         <select id="modalidade" required>
           <option value="">Selecione</option>
           <option value="online">Online</option>
