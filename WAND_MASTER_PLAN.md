@@ -414,3 +414,4 @@ A cada checkpoint registrar etapa, última ação, arquivos, commit, testes, res
 ### WAND AGENDA v2.0
 
 Iniciada a etapa 1 da [WAND AGENDA](WAND_AGENDA_PLAN.md). O documento próprio concentra as seis etapas e os checkpoints de desenvolvimento, homologação e publicação.
+- **WAND AGENDA etapa 1 publicada.** Commit `5d9c5d6`, implantação `5c328794`, migração aditiva `20261205120000_wand_agenda.sql`. Calendário do WandCoach, horários, locais, disponibilidade, configurações e revisão a partir de contratos ativos. 98 testes Node.js, ensaio SQL de homologação revertido e Chromium com serviços simulados. Etapa 2 aguarda orientação. [Plano e evidências](WAND_AGENDA_PLAN.md)
