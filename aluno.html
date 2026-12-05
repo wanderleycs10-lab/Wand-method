@@ -747,7 +747,6 @@ function abrirGerenciamentoFicha(acao){
  for(const sec of sections){
  const b=document.createElement("button");b.type="button";b.className="wand-privacidade-opcao";const ic=document.createElement("span");ic.className="wand-privacidade-icon";ic.innerHTML=({politica:'<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg>',dados:'<svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="m9 13 2 2 4-4M9 4V2h6v2"/></svg>',imagem:'<svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v14H3z"/><circle cx="12" cy="13" r="4"/></svg>'})[sec.id];const nome=document.createElement("span");nome.textContent=sec.title;const seta=document.createElement("span");seta.textContent="›";b.append(ic,nome,seta);b.setAttribute("aria-expanded","false");b.dataset.privacidadeSecao=sec.id;menu.append(b);
  b.onclick=async()=>{const fechar=aberta===sec.id;aberta=fechar?null:sec.id;for(const x of menu.querySelectorAll("button"))x.setAttribute("aria-expanded",String(x===b&&!fechar));detalhe.replaceChildren();detalhe.hidden=fechar;menu.hidden=!fechar;topo.textContent=fechar?"Privacidade e meus dados":sec.title;voltar.textContent=fechar?"Voltar ao gerenciamento da conta":"Voltar à privacidade";history.replaceState(null,"",fechar?"#privacidade":"#privacidade/"+sec.id);document.body.dataset.wandLevel=fechar?"2":"3";window.scrollTo({top:0,behavior:"instant"});if(fechar)return;
- 
  for(const [nome,descricao] of sec.paragraphs){const t=document.createElement("h4");t.textContent=nome;const p=document.createElement("p");p.textContent=descricao;detalhe.append(t,p)}
  if(sec.id==="politica")return;
  const estado=document.createElement("p");estado.setAttribute("role","status");estado.textContent="Consultando autorização…";detalhe.append(estado);
@@ -2267,7 +2266,9 @@ function wbRenderRegistroCiclo(){
 }
 
 async function wbSavePref(){
- const fem=wbSaudeFeminina(),active=wbArea==='adaptacao'?!!$w('wbAtivo')?.checked:!!wbData.preferencias?.ativo,cycle=fem&&wbArea==='saude'?!!$w('wbCiclo')?.checked:!!wbData.preferencias?.ciclo_ativo,share=fem&&wbArea==='saude'?!!$w('wbCompartilhar')?.checked:!!wbData.preferencias?.compartilhar_ciclo;
+ const fem=wbSaudeFeminina();
+ let active=wbArea==='adaptacao'?!!$w('wbAtivo')?.checked:!!wbData.preferencias?.ativo;
+ const cycle=fem&&wbArea==='saude'?!!$w('wbCiclo')?.checked:!!wbData.preferencias?.ciclo_ativo,share=fem&&wbArea==='saude'?!!$w('wbCompartilhar')?.checked:!!wbData.preferencias?.compartilhar_ciclo;
  if(cycle&&!active){active=true}
  if(cycle&&['sem_menstruacao','nao_informar'].includes($w('wbSituacao')?.value)){wbStatus('Para ativar o calendário, selecione menstruação regular ou irregular.',true);return}
  if(share&&!cycle){wbStatus('Ative primeiro o acompanhamento menstrual.',true);return}
@@ -2286,12 +2287,20 @@ function wbRegistro(dia){return (wbData.registros||[]).find(x=>x.dia===dia)||{}}
 function wbFillDay(){const r=wbRegistro($w('wbDia').value);for(const [id,key,def] of [['wbEnergia','energia',3],['wbSono','sono',3],['wbDisposicao','disposicao',3],['wbDor','dor_muscular',0]])$w(id).value=r[key]??def;$w('wbObs').value=r.observacoes||'';$w('wbAjuste').checked=!!r.pedir_ajuste}
 function wbFillSaude(){const r=wbRegistro($w('wbDiaSaude').value);$w('wbMenstruando').value=r.menstruando==null?'':String(r.menstruando);$w('wbColica').value=r.colica??'';$w('wbInicio').value=r.inicio_menstruacao||''}
 async function wbSaveDay(){
+ const data=$w('wbDia'),botao=$w('wbSalvarDia');
+ if(botao.disabled)return;
+ if(!data.value||!data.checkValidity()){wbStatus('Informe uma data válida até hoje.',true);return;}
+ botao.disabled=true;
  const val=id=>Number($w(id).value),r=wbRegistro($w('wbDia').value);
- try{await wbRpc('wand_bemestar_salvar',{p_dia:$w('wbDia').value,p_energia:val('wbEnergia'),p_sono:val('wbSono'),p_disposicao:val('wbDisposicao'),p_dor_muscular:val('wbDor'),p_observacoes:$w('wbObs').value||null,p_menstruando:r.menstruando??null,p_colica:r.colica??null,p_inicio_menstruacao:r.inicio_menstruacao||null,p_pedir_ajuste:$w('wbAjuste').checked});wbArea='adaptacao';wbSub='menu';await wbLoad();wbStatus('Registro salvo. Se solicitou adaptação, acompanhe o pedido em Minhas Solicitações.')}catch(e){wbStatus(e.message,true)}
+ try{await wbRpc('wand_bemestar_salvar',{p_dia:$w('wbDia').value,p_energia:val('wbEnergia'),p_sono:val('wbSono'),p_disposicao:val('wbDisposicao'),p_dor_muscular:val('wbDor'),p_observacoes:$w('wbObs').value||null,p_menstruando:r.menstruando??null,p_colica:r.colica??null,p_inicio_menstruacao:r.inicio_menstruacao||null,p_pedir_ajuste:$w('wbAjuste').checked});wbArea='adaptacao';wbSub='menu';await wbLoad();wbStatus('Registro salvo. Se solicitou adaptação, acompanhe o pedido em Minhas Solicitações.')}catch(e){wbStatus(e.message,true)}finally{botao.disabled=false;}
 }
 async function wbSaveSaudeDia(){
+ const data=$w('wbDiaSaude'),botao=$w('wbSalvarSaudeDia');
+ if(botao.disabled)return;
+ if(!data.value||!data.checkValidity()){wbStatus('Informe uma data válida até hoje.',true);return;}
+ botao.disabled=true;
  const r=wbRegistro($w('wbDiaSaude').value),m=$w('wbMenstruando').value,c=$w('wbColica').value;
- try{await wbRpc('wand_bemestar_salvar',{p_dia:$w('wbDiaSaude').value,p_energia:r.energia??3,p_sono:r.sono??3,p_disposicao:r.disposicao??3,p_dor_muscular:r.dor_muscular??0,p_observacoes:r.observacoes||null,p_menstruando:m===''?null:m==='true',p_colica:c===''?null:Number(c),p_inicio_menstruacao:$w('wbInicio').value||null,p_pedir_ajuste:!!r.pedir_ajuste});wbArea='saude';wbSub='menu';await wbLoad();wbStatus('Sintomas salvos. Você voltou à Saúde Feminina.')}catch(e){wbStatus(e.message,true)}
+ try{await wbRpc('wand_bemestar_salvar',{p_dia:$w('wbDiaSaude').value,p_energia:r.energia??3,p_sono:r.sono??3,p_disposicao:r.disposicao??3,p_dor_muscular:r.dor_muscular??0,p_observacoes:r.observacoes||null,p_menstruando:m===''?null:m==='true',p_colica:c===''?null:Number(c),p_inicio_menstruacao:$w('wbInicio').value||null,p_pedir_ajuste:!!r.pedir_ajuste});wbArea='saude';wbSub='menu';await wbLoad();wbStatus('Sintomas salvos. Você voltou à Saúde Feminina.')}catch(e){wbStatus(e.message,true)}finally{botao.disabled=false;}
 }
 function wbRenderHistorico(cycle){if(cycle){$w('wbHistorico').innerHTML='<div class="subcard"><h3>Meu histórico menstrual</h3>'+ (wbCiclos.length?wbCiclos.map(c=>'<p class="wb-muted">Início: '+wbEsc(c.inicio)+' · Término: '+wbEsc(c.termino||'em aberto')+'</p>').join(''):'<p class="wb-muted">Nenhum período registrado.</p>')+'</div>';return}const list=wbData.registros||[];$w('wbHistorico').innerHTML=`<div class="subcard wb-panel"><h3>Meus registros</h3>${list.length?list.slice(0,30).map(r=>`<div class="subcard"><strong>${wbEsc(r.dia)}</strong><p class="wb-muted">Energia ${r.energia}/5 · Sono ${r.sono}/5 · Disposição ${r.disposicao}/5 · Dor muscular ${r.dor_muscular}/5</p>${cycle&&r.menstruando!=null?`<p class="wb-muted">Menstruação: ${r.menstruando?'sim':'não'}${r.colica!=null?' · Cólicas '+r.colica+'/5':''}</p>`:''}${r.pedir_ajuste?'<p class="wb-note">Interesse registrado em conversar sobre adaptação</p>':''}${r.observacoes?`<p>${wbEsc(r.observacoes)}</p>`:''}</div>`).join(''):'<p class="wb-muted">Nenhum registro ainda.</p>'}</div>`}
 async function wbDelete(all){if(!await wandConfirmarLocal(all?'Excluir permanentemente TODOS os check-ins e preferências?':'Excluir permanentemente os dados menstruais e desativar o acompanhamento do ciclo?'))return;try{for(const c of wbCiclos){await wbRpc('wand_ciclo_excluir',{p_id:c.id})}await wbRpc('wand_bemestar_apagar',{p_apagar_tudo:all,p_apagar_ciclo:!all});await wbLoad();wbStatus('Dados excluídos.')}catch(e){wbStatus(e.message,true)}}

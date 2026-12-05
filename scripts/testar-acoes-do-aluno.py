@@ -8,6 +8,7 @@ origem = 'https://wand-acoes.test'
 mock = """export function createClient(){
  return {auth:{getUser:async()=>({data:{user:{id:'qa'}}})},rpc:async(nome,dados)=>{
   if(nome==='wand_aluno_avaliacoes_pendentes')return {data:[{id:7}]};
+  if(nome==='wand_rascunho_clinico')return {data:null};
   if(nome==='wand_contrato_minhas_propostas')return {data:[{id:5,status:'enviada',modalidade:'Online',mensalidade:200,documento_texto:'Contrato de teste',versao_contrato:'teste'}]};
   window._ultima = {nome,dados};
   return {data:true};

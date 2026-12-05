@@ -116,3 +116,10 @@ Em 27/11/2026, o responsável aprovou a identidade dos temas escuro e claro apre
 - Indique unidade, escala e obrigatoriedade junto ao campo. Use teclado numérico no celular quando adequado, calendário e relógio nativos para datas e horas. Use exemplos como placeholders e mantenha o campo vazio até que a pessoa responda.
 - Preserve protocolos, formatos legados, acessibilidade, rascunhos já gravados e navegação contextual. Autossalvamento precisa respeitar a sessão e a privacidade dos dados. Dados clínicos, fotografias e credenciais exigem tratamentos distintos.
 - Uma funcionalidade só está concluída quando o preenchimento, a correção de erros e o próximo passo estiverem claros nos dois temas e em telas pequenas.
+
+## Rascunhos protegidos
+
+- Formulários extensos ou interrompíveis devem oferecer salvamento protegido, confirmação discreta, recuperação após reabrir e descarte confirmado. Indique quando a gravação ainda está pendente ou indisponível.
+- Para dados clínicos, use armazenamento no servidor, vinculado à identidade autenticada e ao formulário de origem. A página mantém os valores somente em memória até o envio. Evite persistência no navegador ou URLs com conteúdo do rascunho.
+- A gravação do rascunho tem estado e permissão próprios. A confirmação definitiva continua usando a operação oficial e suas regras de validação, histórico e notificações. Uma revisão concorrente deve ser informada, com preservação do rascunho mais recente.
+- Homologue com duas contas de aluno e uma de WandCoach. Valide troca de conta, atualização, descarte, envio definitivo e ausência de leitura por terceiros.

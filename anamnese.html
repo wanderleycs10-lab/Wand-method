@@ -318,6 +318,7 @@ html[data-wand-light] #conteudo :is(#nome_aluno,#status_anamnese,#estado_triagem
   </main>
 
   <script type="module">
+    import { montarRascunho } from "./wand-rascunhos.js";
     import { createClient } from
       "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
@@ -334,6 +335,7 @@ html[data-wand-light] #conteudo :is(#nome_aluno,#status_anamnese,#estado_triagem
 
     let alunoId = null;
     let registroId = null;
+    let rascunhos = {};
     let respostasSalvas = {};
     let statusRegistro = "pendente";
     let salvando = false;
@@ -1371,10 +1373,12 @@ html[data-wand-light] #conteudo :is(#nome_aluno,#status_anamnese,#estado_triagem
         );
 
         try {
+          await rascunhos.triagem_saude?.pausar();
           await salvarRespostas(
             "triagem_saude",
             respostas
           );
+          await rascunhos.triagem_saude?.concluir();
 
           triagemEmEdicao = false;
           atualizarModoTriagem();
@@ -1395,6 +1399,7 @@ html[data-wand-light] #conteudo :is(#nome_aluno,#status_anamnese,#estado_triagem
             erro
           );
 
+          rascunhos.triagem_saude?.retomar();
           mostrarResultado(
             "resultado_triagem",
             erro.message,
@@ -1429,10 +1434,12 @@ html[data-wand-light] #conteudo :is(#nome_aluno,#status_anamnese,#estado_triagem
             "Salvando anamnese..."
           );
 
+          await rascunhos.anamnese_personalizada?.pausar();
           await salvarRespostas(
             "anamnese_personalizada",
             respostas
           );
+          await rascunhos.anamnese_personalizada?.concluir();
           anamneseEmEdicao = false;
           atualizarModoAnamnese();
 
@@ -1456,6 +1463,7 @@ html[data-wand-light] #conteudo :is(#nome_aluno,#status_anamnese,#estado_triagem
             erro
           );
 
+          rascunhos.anamnese_personalizada?.retomar();
           mostrarResultado(
             "resultado_anamnese",
             erro.message,
@@ -1514,6 +1522,15 @@ html[data-wand-light] #conteudo :is(#nome_aluno,#status_anamnese,#estado_triagem
         montarAnamnese();
 
         await carregarRegistro();
+        if (registroId) {
+          for (const [etapa,form] of [['triagem_saude','form_triagem'], ['anamnese_personalizada','form_anamnese']]) {
+            rascunhos[etapa]=await montarRascunho({db:supabase,titular:usuario.id,etapa,referencia:registroId,form:$(form),
+              aoRestaurar:()=>{
+                if(etapa==='triagem_saude'){triagemEmEdicao=true;atualizarModoTriagem();atualizarTriagem();}
+                else{anamneseEmEdicao=true;atualizarModoAnamnese();}
+              }});
+          }
+        }
 
         $("carregamento").classList.add("oculto");
         $("conteudo").style.display = "block";
