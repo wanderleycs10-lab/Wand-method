@@ -47,10 +47,21 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(SimpleHTTPRequestHandler, dir
             assert not page.locator('.wand-navigation-dock').count()
             page.get_by_role('button', name='Alternar para o tema escuro').click()
 
-            page.get_by_label('Frequência desejada').fill('Duas vezes por semana')
-            page.get_by_label('Horários e disponibilidade').fill('Manhã')
-            page.get_by_role('button', name='Enviar preferências').click()
-            expect(page.get_by_role('status')).to_contain_text('Preferências enviadas')
+            page.get_by_label('Frequência desejada').select_option('2')
+            page.get_by_label('Combinação de dias').select_option('1')
+            page.get_by_label('Disponibilidade de horário').select_option('individual')
+            page.get_by_label('Horário de terça').fill('08:30')
+            page.get_by_label('Horário de quinta').fill('17:00')
+            page.get_by_label('Sábado', exact=True).check()
+            expect(page.get_by_role('group',name='Dias e horários de preferência').get_by_role('status')).to_contain_text('diferentes')
+            page.get_by_label('Sábado', exact=True).uncheck()
+            with page.expect_request(lambda req: req.method=='POST' and req.post_data_json.get('operacao')=='preferencias') as envio:
+                page.get_by_role('button', name='Enviar preferências').click()
+            dados=envio.value.post_data_json['dados']
+            assert dados['frequencia']=='2' and dados['dias']=='Terça, Quinta'
+            assert dados['horarios']=='Terça 08:30; Quinta 17:00'
+            assert not dados.get('observacoes') and not dados.get('endereco')
+            expect(page.locator('#status')).to_contain_text('Preferências enviadas')
             assert '#' not in page.url
             page.unroute('https://**/functions/v1/wand-comunicacao-adesao')
             respostas = []
@@ -153,7 +164,8 @@ export function createClient(){
     if(!p.p_documento.includes('350,00'))return {error:{message:'Valor divergiu'}};
     sessionStorage.setItem('qa.contrato','1');return ok('00000000-0000-4000-8000-000000000001');
    }
-   if(fn==='wand_orcamento_para_contrato') return ok({vigencia:'mensal',mensalidade:350,desconto:0,frequencia:2,duracao_minutos:50,condicoes:'Treino online',forma_pagamento:'PIX'});
+   if(fn==='wand_orcamento_para_contrato') return ok({vigencia:'mensal',mensalidade:350,desconto:0,frequencia:2,duracao_minutos:50,
+    condicoes:'Treino online\\n\\nDias de atendimento: Terça, Quinta\\nHorários de atendimento: Terça 08:30; Quinta 17:00\\nVencimento: Dia 10',forma_pagamento:'Cartão'});
    return ok(1);
    })();
   },
@@ -177,23 +189,25 @@ export function createClient(){
             expect(page.locator('[data-wand-back]')).to_have_count(1)
             page.get_by_role('button', name='Registrar negociação externa').click()
             form=page.locator('#preferencias-externas')
-            form.get_by_label('Frequência desejada').fill('2')
-            form.get_by_label('Horários e disponibilidade').fill('Manhã')
+            form.get_by_label('Frequência desejada').select_option('2')
+            form.get_by_label('Disponibilidade de horário').select_option('flexivel')
             form.get_by_role('button', name='Salvar preferências').click()
             page.get_by_role('link', name='Elaborar proposta comercial').click()
             expect(page.get_by_role('heading', name='Nova proposta comercial')).to_be_visible()
             rascunho=page.locator('#rascunho')
             for nome, valor in {'Mensalidade (R$)':'350','Frequência semanal':'2','Duração em minutos':'50',
-                                'Condições':'Treino online','Forma de pagamento':'PIX'}.items():
+                                'Condições adicionais (obrigatório)':'Treino online','Forma de pagamento':'Pix'}.items():
                 campo = rascunho.get_by_label(nome,exact=True)
                 if nome == 'Frequência semanal':
                     expect(rascunho.locator('select[name="frequencia"]')).to_have_value('2')
+                elif nome in ('Duração em minutos','Forma de pagamento'):
+                    campo.select_option(valor)
                 else:
                     campo.fill(valor)
             tema=page.locator('[data-wand-theme-toggle]')
             tema.click()
             assert page.evaluate("document.documentElement.hasAttribute('data-wand-light')")
-            expect(rascunho.get_by_label('Mensalidade (R$)',exact=True)).to_have_value('350')
+            expect(rascunho.get_by_label('Mensalidade (R$)',exact=True)).to_have_value('350,00')
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
             tema.click()
             rascunho.get_by_role('button', name='Revisar e enviar orçamento').click()
@@ -209,13 +223,18 @@ export function createClient(){
         proteger_rede(page, base)
         page.route('https://cdn.jsdelivr.net/**', lambda route: route.fulfill(body=mock, content_type='text/javascript', headers={'Access-Control-Allow-Origin':'*'}))
         page.goto(base + '/contratos-admin.html?view=nova&aluno=7&orcamento=2')
-        expect(page.locator('#valor')).to_have_value('350')
+        expect(page.locator('#valor')).to_have_value('350,00')
         expect(page.locator('#valor')).to_be_disabled()
-        page.locator('#modalidade').select_option('Online')
-        page.locator('#vencimento').select_option('10')
+        expect(page.locator('#modalidade')).to_have_value('Online')
+        expect(page.locator('#vencimento')).to_have_value('10')
+        expect(page.locator('#vencimento')).to_be_disabled()
+        expect(page.locator('#formaContrato')).to_have_value('Cartão')
+        expect(page.locator('#formaContrato')).to_be_disabled()
         page.locator('#gerar').click()
         expect(page.locator('#previa')).to_contain_text('Treino online')
         expect(page.locator('#previa')).to_contain_text('350,00')
+        expect(page.locator('#previa')).to_contain_text('Terça 08:30; Quinta 17:00')
+        expect(page.locator('#previa')).to_contain_text('Forma de pagamento: Cartão')
         expect(page.get_by_role('heading',name='Revisar contrato',exact=True)).to_be_visible()
         expect(page.locator('#secaoNova')).to_be_hidden()
         page.reload()

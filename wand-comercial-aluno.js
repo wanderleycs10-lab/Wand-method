@@ -1,3 +1,4 @@
+import { ajustarModalidade, montarAgenda } from './wand-formulario-comercial.js';
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const projetosComerciais = {
   'wandmethod.com.br': 'https://kvxdnreipuahoaostlle.supabase.co',
@@ -86,22 +87,18 @@ try {
     if (dados.finalidade === 'preferencias') {
       const modalidades = { online: 'Consultoria online', presencial: 'Personal presencial', semipresencial: 'Semipresencial' };
       document.querySelector('#modalidade').textContent = modalidades[dados.modalidade] || 'Atendimento personalizado';
-      const online = /online/i.test(dados.modalidade);
-      const semipresencial = /semi/i.test(dados.modalidade);
-      for (const campo of ['tipo_local', 'bairro', 'endereco', 'encontros']) {
-        const ocultar = online || (semipresencial ? campo !== 'encontros' : campo === 'encontros');
-        form.elements[campo].closest('label').hidden = ocultar;
-        form.elements[campo].disabled = ocultar;
-      }
+      ajustarModalidade(form, dados.modalidade);
     } else {
       document.querySelector('#titulo').textContent = 'Seu orçamento';
       mostrarOrcamento(dados);
     }
+    const agenda = montarAgenda(form.querySelector('[data-agenda]'), form.elements.frequencia);
     form.addEventListener('submit', async event => {
       event.preventDefault();
       const acao = dados.finalidade === 'preferencias' ? 'preferencias' : event.submitter?.value;
       if (!acao) return;
       const valores = Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, v.trim()]).filter(([, v]) => v));
+      if (agenda) Object.assign(valores, agenda.valores());
       if (acao === 'ajuste_solicitado' && !valores.pedido_ajuste) {
         document.querySelector('#campo-ajuste').hidden = false;
         form.elements.pedido_ajuste.focus();

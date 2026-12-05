@@ -1,3 +1,4 @@
+import { ajustarModalidade, escolhasNumericas, lerMoeda, mostrarMoeda, mascaraMonetaria, montarAgenda, frequenciaRegistrada, lerCondicoes, condicoesComAgenda, opcoesPagamento } from './wand-formulario-comercial.js';
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
 const projeto = 'https://kvxdnreipuahoaostlle.supabase.co';
@@ -12,6 +13,16 @@ const rotulosPreferencias = {
   bairro: 'Bairro', endereco: 'Endereço', encontros: 'Encontros presenciais',
   estrutura: 'Estrutura e equipamentos', observacoes: 'Observações',
 };
+const externa = $('preferencias-externas');
+const rascunho = $('rascunho');
+const agendaExterna = montarAgenda(externa.querySelector('[data-agenda]'), externa.elements.frequencia);
+const agendaProposta = montarAgenda(rascunho.querySelector('[data-agenda]'), rascunho.elements.frequencia);
+const duracao = escolhasNumericas(rascunho.elements.duracao_minutos, [30,45,50,60,90], n => n + ' minutos');
+const desconto = escolhasNumericas(rascunho.elements.desconto, [0,5,10,15,20], n => n + '%');
+mascaraMonetaria(rascunho.elements.mensalidade);
+opcoesPagamento(rascunho.elements.forma_pagamento);
+duracao();
+desconto();
 const camposNumericos = ['mensalidade', 'frequencia', 'duracao_minutos', 'desconto'];
 const rotulos = { rascunho: 'Rascunho', enviado: 'Aguardando resposta', aceito: 'Aceito',
   recusado: 'Recusado', ajuste_solicitado: 'Ajuste solicitado' };
@@ -20,8 +31,11 @@ const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL
 const valorFinal = (base, desconto) => Math.round(base * (100 - desconto)) / 100;
 
 function dadosOrcamento(form) {
-  return Object.fromEntries([...new FormData(form)].map(([k, v]) =>
+  const dados = Object.fromEntries([...new FormData(form)].map(([k, v]) =>
     ['p_' + k, camposNumericos.includes(k) ? Number(v) : v.trim()]));
+  dados.p_mensalidade = lerMoeda(form.elements.mensalidade.value);
+  dados.p_condicoes = condicoesComAgenda(dados.p_condicoes, agendaProposta.valores(), $('dia-orcamento').value);
+  return dados;
 }
 
 function atualizarTotal(){
@@ -63,11 +77,15 @@ async function carregar() {
     $('preferencias').append(dt, dd);
   }
   $('convite').hidden = pre.origem !== 'aluno' || preferencias.length > 0;
-  const externa = $('preferencias-externas');
   externa.hidden = pre.origem !== 'negociacao_externa';
   for (const campo of externa.elements) {
-    if (campo.name) campo.value = pre.preferencias[campo.name] || '';
+    if (!campo.name) continue;
+    const valor = pre.preferencias[campo.name] || '';
+    if (campo.name === 'frequencia') campo.value = frequenciaRegistrada(valor);
+    else if (campo.tagName !== 'SELECT' || [...campo.options].some(o => o.value === valor)) campo.value = valor;
   }
+  const legado = Object.fromEntries(['dias','horarios','flexibilidade'].filter(k => pre.preferencias[k]).map(k => [k, pre.preferencias[k]]));
+  agendaExterna.carregar(legado);
   const versoes = conferir(await db.from('wand_orcamentos').select('*').eq('solicitacao_id', id).order('versao', { ascending: false }));
   atual = versoes[0];
   const resultadoEnvios = await db.rpc('wand_coach_envios_comerciais', {p_solicitacao_id:id});
@@ -100,14 +118,21 @@ async function carregar() {
   form.hidden = !emProposta || !preferencias.length || ['enviado', 'aceito'].includes(atual?.status);
   if (atual && !form.hidden) {
     for (const campo of form.elements) {
-      if (campo.name) campo.value = atual[campo.name];
+      if (campo.name && campo.name !== 'forma_pagamento') campo.value = atual[campo.name];
     }
-  } else if (!atual && !form.hidden && !form.elements.frequencia.value) {
-    const frequencia = String(pre.preferencias.frequencia || '').toLowerCase().trim();
-    const numeros = { uma:'1', duas:'2', três:'3', quatro:'4', cinco:'5', seis:'6', sete:'7' };
-    const termo = frequencia.match(/^([1-7]|uma|duas|três|quatro|cinco|seis|sete)(?=\s|$)/)?.[1];
-    if (termo) form.elements.frequencia.value = numeros[termo] || termo;
+    const condicoes = lerCondicoes(atual.condicoes);
+    form.elements.condicoes.value = condicoes.texto;
+    form.elements.mensalidade.value = mostrarMoeda(atual.mensalidade);
+    opcoesPagamento(form.elements.forma_pagamento, atual.forma_pagamento);
+    $('dia-orcamento').value = condicoes.vencimento.match(/\d+/)?.[0] || '';
+    agendaProposta.carregar(condicoes.dias || condicoes.horarios ? {dias:condicoes.dias,horarios:condicoes.horarios} : {});
+  } else if (!atual && !form.hidden) {
+    if (!form.elements.frequencia.value) form.elements.frequencia.value = frequenciaRegistrada(pre.preferencias.frequencia);
+    const {dias, horarios} = pre.preferencias;
+    if (dias || horarios) agendaProposta.carregar({dias, horarios});
   }
+  duracao();
+  desconto();
   atualizarTotal();
   $('enviar').hidden = atual?.status !== 'enviado' || !['pendente','falhou'].includes(estadoEnvio);
   $('enviar').textContent = 'Tentar envio novamente';
@@ -158,12 +183,18 @@ try {
   }));
   $('preferencias-externas').addEventListener('submit', executar(async evento => {
     const preferencias = Object.fromEntries([...new FormData(evento.target)].map(([k, v]) => [k, v.trim()]).filter(([, v]) => v));
+    for (const k of ['tipo_local','bairro']) {
+      if (!preferencias[k] && pre.preferencias[k] && !evento.target.elements[k]?.value) preferencias[k] = pre.preferencias[k];
+    }
+    Object.assign(preferencias, agendaExterna.valores());
     conferir(await db.rpc('wand_salvar_preferencias_externas', { p_solicitacao_id: id, p_preferencias: preferencias }));
     return 'Preferências salvas.';
   }));
   $('rascunho').addEventListener('input', atualizarTotal);
   $('rascunho').addEventListener('submit', executar(async evento => {
     const valores = dadosOrcamento(evento.target);
+    if (!(valores.p_mensalidade > 0 && valores.p_mensalidade <= 1000000))
+      throw Error('Informe a mensalidade em reais, por exemplo, 350,00.');
     const revisar = evento.submitter?.value === 'revisar';
     if (valores.p_vigencia === 'mensal' && valores.p_desconto !== 0)
       throw Error('O contrato mensal não admite desconto de prazo. Use o valor final na mensalidade.');
@@ -189,9 +220,10 @@ try {
     return 'Preparando contrato…';
   }));
   await carregar();
-  if (pre) {
+  {
     const { data: interessado } = await db.rpc('wand_coach_solicitacoes_cadastro').eq('id', id).maybeSingle();
     const modalidades = { online: 'Consultoria online', presencial: 'Personal presencial', semipresencial: 'Semipresencial' };
+    if (interessado) ajustarModalidade(externa, interessado.modalidade);
     if (interessado) $('interessado-comercial').textContent =
       [interessado.nome_completo, modalidades[interessado.modalidade]].filter(Boolean).join(' · ');
     const aviso = window.wandPushRota.ler(location.search);

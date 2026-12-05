@@ -16,22 +16,19 @@
   <form id="preferencias" class="card" hidden>
     <p id="modalidade"></p>
     <p>Informe somente dados sobre horários, local e estrutura para o atendimento.</p>
-    <label>Frequência desejada<input name="frequencia" maxlength="100" required></label>
-    <label>Dias de preferência<input name="dias" maxlength="200"></label>
-    <label>Horários e disponibilidade<input name="horarios" maxlength="240" required></label>
-    <label>Flexibilidade de horários<input name="flexibilidade" maxlength="240"></label>
-    <label>Tipo de local (academia, residência ou outro)<input name="tipo_local" maxlength="180"></label>
-    <label>Local habitual ou estabelecimento<input name="local" maxlength="240"></label>
-    <label>Bairro<input name="bairro" maxlength="140"></label>
-    <label>Endereço, se necessário para atendimento presencial<input name="endereco" maxlength="300"></label>
-    <label>Preferências de encontros presenciais<input name="encontros" maxlength="300"></label>
-    <label>Equipamentos e estrutura disponíveis<textarea name="estrutura" maxlength="500"></textarea></label>
-    <label>Observações sobre o atendimento<textarea name="observacoes" maxlength="500"></textarea></label>
+      <label>Frequência desejada (obrigatório)<select name="frequencia"  required><option value="">Selecione</option><option value="1">1 por semana</option><option value="2">2 por semana</option><option value="3">3 por semana</option><option value="4">4 por semana</option><option value="5">5 por semana</option><option value="6">6 por semana</option><option value="7">7 por semana</option></select></label>
+      <fieldset data-agenda><legend>Dias e horários de preferência</legend></fieldset>
+      <label data-modalidades="presencial semipresencial">Tipo de local (opcional)<select name="tipo_local"><option value="">Selecione</option><option>Academia</option><option>Condomínio</option><option>Residência</option><option>Outro</option></select></label>
+      <label>Local de atendimento ou de treino (opcional)<input name="local" maxlength="240" placeholder="Ex.: Academia do condomínio"></label>
+      <label data-modalidades="presencial semipresencial">Endereço, se necessário para atendimento presencial<input name="endereco" maxlength="300" placeholder="Ex.: Rua, número e bairro"></label>
+      <label data-modalidades="semipresencial">Preferências de encontros presenciais (opcional)<input name="encontros" maxlength="300" placeholder="Ex.: Na primeira semana do mês"></label>
+      <label>Equipamentos e estrutura disponíveis (opcional)<textarea name="estrutura" maxlength="500" placeholder="Ex.: Halteres e banco de musculação"></textarea></label>
+      <label>Observações sobre o atendimento (opcional)<textarea name="observacoes" maxlength="500" placeholder="Ex.: Tenho disponibilidade também no período da tarde"></textarea></label>
     <button class="primary" type="submit">Enviar preferências</button>
   </form>
   <form id="orcamento" class="card" hidden>
     <dl id="condicoes"></dl>
-    <label id="campo-ajuste" hidden>Ajuste desejado, se necessário<textarea name="pedido_ajuste" maxlength="1600"></textarea></label>
+    <label id="campo-ajuste" hidden>Ajuste desejado, se necessário<textarea name="pedido_ajuste" maxlength="1600" placeholder="Ex.: Gostaria de alterar a frequência para três aulas semanais."></textarea></label>
     <div class="wand-comercial-acoes wand-actions">
       <button class="primary" name="decisao" value="aceito">Aceitar orçamento</button>
       <button name="decisao" value="ajuste_solicitado" class="secundario">Solicitar ajuste</button>

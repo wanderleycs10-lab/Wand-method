@@ -360,3 +360,9 @@ A cada checkpoint registrar etapa, última ação, arquivos, commit, testes, res
 - **Checkpoint.** Pacote restrito a oito arquivos do frontend. Preserva a implantação-base `58033c67` como reversão. Alterações de formulário previstas nas etapas 5 e 6 continuam fora do escopo.
 - **Publicação confirmada.** Commit `b564f8c`, implantação Pages `5bfffc63-ce1d-44b5-ac01-75ed256adcac`. Oito arquivos verificados byte a byte nos dois domínios oficiais. Entradas WandCoach, aluno e login, manifesto e Service Worker conferidos pelo manifesto do pacote. Nenhuma migração ou operação em dados reais nesta etapa.
 - **Regressão de navegação.** Em Chromium, cancelar ou falhar na aprovação preserva a origem e mantém a ação disponível. Confirmação abre preferências e preserva o filtro de origem. Testes visuais executados com navegador emulado e integrações simuladas. Próximo checkpoint aguarda orientação para a etapa 5.
+
+## Ciclo incremental — ETAPA 5 DE 6 — formulários de contratação
+
+- **Escopo.** Preferências pelo link do interessado ou aluno, negociação externa pelo WandCoach, orçamento e preparação de contrato passam a compartilhar seletores de frequência, dias, horários, duração e desconto. Controles contextualizados por modalidade. Exemplos são placeholders, sem preenchimento automático.
+- **Compatibilidade.** Registros atuais mantêm os campos e serviços existentes. Dias, horários e vencimento formam parte legível da versão do orçamento. O contrato recupera as condições da versão aceita, os valores e a forma de pagamento, inclusive formas legadas. A cobrança fica a cargo do personal. Sem alterações de banco ou de entrega de e-mail e push.
+- **Checkpoint.** Preparar e validar o pacote incremental com base na implantação `5bfffc63`. Etapa 6 aguarda orientação.

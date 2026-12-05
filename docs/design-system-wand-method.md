@@ -101,3 +101,10 @@ Em 27/11/2026, o responsável aprovou a identidade dos temas escuro e claro apre
 - Aplique quebra a textos, documentos e identificadores extensos. Preserve o espaço inferior do conteúdo junto à ilha e mantenha os modais dentro da altura útil, com rolagem interna.
 - Mostre progresso e falha junto ao controle que disparou a operação. Use a confirmação global depois do retorno efetivo e mantenha a próxima ação visível. Atualizar a página deve preservar a rota da etapa e os rascunhos já gravados.
 - Confira as áreas de toque e a ausência de sobreposição e rolagem horizontal em 320, 390 e 1280 px, no claro e no escuro, incluindo conteúdo longo e botões lado a lado.
+
+## Seletores de contratação
+
+- Use frequência de 1 a 7 e `montarAgenda` de `wand-formulario-comercial.js` para dias e horários. Os atalhos de dias são editáveis. Disponibilidade pode ser fixa, por dia, flexível ou a combinar. Use o seletor nativo de hora sem preencher a hora atual.
+- A diferença entre frequência e dias permite registrar alternativas, com aviso junto aos controles. Preferências de atendimento precisam de confirmação antes de virar compromisso.
+- Use o seletor de duração e desconto com opção personalizada, valores em BRL e Pix ou dinheiro em novas propostas. As formas já registradas permanecem visíveis na continuidade e no histórico.
+- Exemplos pertencem ao placeholder e devem ficar fora do payload. Identifique os campos obrigatórios e adapte o formulário à modalidade. Reutilize as condições aprovadas no contrato, incluindo o vencimento que constava no orçamento.
