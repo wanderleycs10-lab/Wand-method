@@ -290,6 +290,12 @@ let nomes={};function calc(){if($('modalidade').value==='Pacote de aulas'){const
 
 
 async function carregar(){const {data,error}=await db.rpc('wand_contrato_admin_propostas');if(error){msg('Integração pendente: execute a migração SQL no Supabase. '+error.message,true);return}const lista=$('lista');lista.replaceChildren();const filtro=$('filtroContratoAluno').value;const propostaAlvo=new URLSearchParams(location.search).get('proposta');const propostas=(data||[]).filter(p=>{if(propostaAlvo&&p.id!==propostaAlvo)return false;if(filtro&&String(p.aluno_id)!==filtro)return false;const enviado=typeof p.email_enviado_em==='string'&&p.email_enviado_em.trim().length>0;return telaAtual==='aluno'?!enviado&&p.status==='enviada':telaAtual==='lista'?enviado:false;});for(const p of propostas){const d=document.createElement('div');d.className='card wand-wrap-text';const t=document.createElement('p');t.textContent=(nomes[p.aluno_id]||'Aluno #'+p.aluno_id)+' — '+p.modalidade+' — '+p.plano+' — '+money(p.mensalidade)+' / mês | '+(p.status==='aceita'?'Aceito':p.status==='recusada'?'Recusado':p.email_enviado_em?'Enviado — aguardando aceite':'Aguardando envio');d.append(t);const status=document.createElement('p');status.textContent='Pagamento: '+(p.pagamento_confirmado?'confirmado':'pendente')+' | Status: '+(p.ativado?'Ativa':'Pendente de ativação');d.append(status);const acoes=document.createElement('div');acoes.className='wand-actions';
+if(telaAtual==='lista'&&p.status==='aceita'&&p.ativado){
+ const agenda=document.createElement('a');agenda.className='button secondary';agenda.textContent='Revisar horários na WAND AGENDA';
+ agenda.href='wand-agenda.html?tela=editar&contrato='+encodeURIComponent(p.id);
+ acoes.append(agenda);
+}
+
 if(telaAtual==='aluno'&&p.status==='enviada'){
  const revisar=document.createElement('a');
  revisar.className='botao-link primary';

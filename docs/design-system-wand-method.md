@@ -64,6 +64,7 @@ O nível 0 é o painel do perfil. O nível 1 é a central principal da funcional
 | `solicitar-cadastro.html` | Pública | Inventariada |
 | `treino-presencial.html` | Nível 2 | Integrada ao tema e à ilha |
 | `wand-adaptacoes-montagem-v1-teste.html` | Arquivo histórico ou protótipo | Inventariada |
+| `wand-agenda.html` | Nível 1 / Nível 2 | Central dourada, calendário e edição em telas próprias, com a ilha oficial |
 | `wand-force.html` | Atalho para treino presencial | Inventariada |
 | `wandcoach-adaptacoes-teste.html` | Arquivo histórico ou protótipo | Inventariada |
 | `wandcoach-adaptacoes-v2-teste.html` | Arquivo histórico ou protótipo | Inventariada |
@@ -129,3 +130,5 @@ Em 27/11/2026, o responsável aprovou a identidade dos temas escuro e claro apre
 - Use `prepararCamposSenha` para criação, recuperação e alteração. Mantenha os dois indicadores independentes, com texto e cor para comprimento mínimo e confirmação coincidente.
 - Reserve pelo menos 48 px de altura para campos e controles de visibilidade. Identifique o campo controlado e preserve preenchimento automático apropriado para senha atual e nova.
 - Confirme em tela cheia pelo componente global somente após sucesso do Auth. Use Concluir para voltar à área da conta após alteração ou ao login após criação e recuperação.
+
+A WAND AGENDA usa a central de nível 1 e abre calendário, edição, locais, disponibilidade e configurações em telas de nível 2. Preserve o período no retorno contextual. Diferencie horários livres e bloqueados por texto, além da identificação por cor.

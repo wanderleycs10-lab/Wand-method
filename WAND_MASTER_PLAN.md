@@ -410,3 +410,7 @@ A cada checkpoint registrar etapa, última ação, arquivos, commit, testes, res
 - Preservadas as chamadas de autenticação existentes. Pacote de frontend com sete arquivos, baseado em `22a496b7`. Nenhuma migração, alteração de permissão ou uso de contas reais para testes.
 - **Validação e publicação.** 96 testes Node.js 22 passaram. Chromium confirmou os indicadores separados, os campos de 48 px, a visibilidade, a ausência de sucesso após erro do Auth simulado e o retorno contextual. As páginas de criação e recuperação foram testadas em 320, 390 e 1280 px, nos dois temas. O fluxo do aluno retornou ao gerenciamento da conta e a regressão do WandCoach preservou a verificação da senha atual.
 - **Produção.** Commit `358348a`, implantação `7cf057b3-2286-45d9-8f78-31055306a2ec`. Os sete arquivos conferiram byte a byte nos dois domínios oficiais. Reversão disponível em `22a496b7`.
+
+### WAND AGENDA v2.0
+
+Iniciada a etapa 1 da [WAND AGENDA](WAND_AGENDA_PLAN.md). O documento próprio concentra as seis etapas e os checkpoints de desenvolvimento, homologação e publicação.

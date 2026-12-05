@@ -132,6 +132,7 @@
   });
 
   const icons = {
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M7 14h2m3 0h2m3 0h1m-11 3h2m3 0h2"/>',
     home: '<path d="m3 11 9-8 9 8v9h-6v-6H9v6H3z"/>',
     users: '<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M17 5a3 3 0 0 1 0 6m1 3a5 5 0 0 1 3 4v2"/>',
     training: '<path d="M2 10v4m3-7h3v10H5zm3 5h8m0-5h3v10h-3zm6 3v4"/>',
