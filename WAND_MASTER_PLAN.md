@@ -390,3 +390,16 @@ A cada checkpoint registrar etapa, última ação, arquivos, commit, testes, res
 - **Evidências.** 96 testes Node.js 22. Em Chromium com servidor simulado, recuperação, troca de conta, cancelamento e descarte do rascunho, avaliação, aceite de contrato e retorno ao filtro. No Supabase de homologação, três identidades fictícias conferiram o isolamento do rascunho e a remoção ao enviar a avaliação. Check-in, registro de sintomas, consentimento, revogação e isolamento também passaram em transações revertidas. Nenhuma conta real foi usada.
 - **Limite operacional.** O aviso de rascunho salvo confirma a persistência. Um aplicativo encerrado pelo sistema antes de confirmar a gravação pode perder as últimas teclas. As coberturas de interface simulada e SQL autenticado são distintas.
 - **Correção confirmada em Saúde Feminina.** Ativar o ciclo quando o acompanhamento de bem-estar está desativado agora prossegue para a confirmação. A configuração anterior tentava reatribuir uma variável constante. No Chromium, cancelar não gerou gravação e confirmar enviou a opção escolhida. O mesmo ensaio confirmou datas inválidas, cliques repetidos e retorno para a área correta.
+- **Publicação confirmada.** Commit `c159cb2`, implantação `22a496b7-f67c-483c-b08f-bf426e65394e`. Cinco arquivos conferidos byte a byte em ambos os domínios. Supabase de produção com RLS ativa, tabela sem acesso direto, RPC restrita ao usuário autenticado e dois gatilhos ativos. Reversão de interface pela implantação `fc02a174`, mantendo os rascunhos existentes.
+- **Cobertura e limites.** O inventário das áreas e os resultados de cada bloco estão registrados acima. As pendências do último checkpoint foram cobertas por testes de interface simulada e ensaios SQL com identidades fictícias. Não houve uma rodada integral de interface autenticada contra a homologação, nem novo teste físico de push para interessados. Não iniciar novos trabalhos sem orientação.
+
+### Implantações do ciclo
+
+| Etapa | Entrega | Cloudflare Pages |
+| --- | --- | --- |
+| 1 | Hash e envio de contrato | `7372ca1e` |
+| 2 | Geração e entrega de push | `f9171bc1` |
+| 3 | Consentimento para contas e interessados | `365854ba`, `58033c67` |
+| 4 | Navegação, controles e confirmações | `5bfffc63` |
+| 5 | Formulários da contratação | `04e12c76` |
+| 6 | Usabilidade, rascunhos e bem-estar | `a5a4091f`, `76be4d38`, `fc02a174`, `22a496b7` |
