@@ -403,3 +403,8 @@ A cada checkpoint registrar etapa, última ação, arquivos, commit, testes, res
 | 4 | Navegação, controles e confirmações | `5bfffc63` |
 | 5 | Formulários da contratação | `04e12c76` |
 | 6 | Usabilidade, rascunhos e bem-estar | `a5a4091f`, `76be4d38`, `fc02a174`, `22a496b7` |
+
+## Correção pontual — interface de senha
+
+- Compartilhado o padrão de campos, visibilidade e indicadores individuais de oito caracteres e coincidência entre WandCoach, aluno, criação e redefinição. Confirmação oficial em tela cheia após sucesso do Supabase Auth. Concluir retorna à conta no fluxo autenticado e ao login nos fluxos de convite e recuperação.
+- Preservadas as chamadas de autenticação existentes. Pacote de frontend com sete arquivos, baseado em `22a496b7`. Nenhuma migração, alteração de permissão ou uso de contas reais para testes.

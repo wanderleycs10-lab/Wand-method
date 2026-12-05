@@ -38,10 +38,10 @@ function montarFormulario({ usuario = 'coach-qa', erroAcesso, erroGravacao } = {
     },
     wcSetRoute: partes => { assert.equal(partes.join('/'), 'conta/item/0'); },
     wcOpen: () => {},
-    wcIcon: () => '',
+    prepararCamposSenha: () => {},
     wcContent: { append() {} },
     wcMenu: chave => { chamadas.push(['retornar', chave]); },
-    window: { wandMostrarConclusao: async texto => { chamadas.push(['confirmar', texto]); } },
+    window: { wandMostrarConclusao: async (texto, opcoes) => { chamadas.push(['confirmar', texto, opcoes.fullscreen, opcoes.botao]); } },
     criar(tag, classe, texto) {
       const elemento = {
         tag, className: classe, textContent: texto, isConnected: true, value: '',
@@ -101,7 +101,7 @@ test('protege a sessão principal e confirma somente após gravação bem-sucedi
   await tela.enviar('senha-atual', 'senha-nova-qa', 'senha-nova-qa');
   assert.deepEqual(tela.chamadas, [
     ['verificar', 'coach@wand.test', 'senha-atual'], ['atualizar', 'senha-nova-qa'],
-    ['encerrar', 'local'], ['confirmar', 'Sua senha foi atualizada.'], ['retornar', 'conta']
+    ['encerrar', 'local'], ['confirmar', 'Sua senha foi alterada com sucesso.', true, 'Concluir'], ['retornar', 'conta']
   ]);
   assert.ok(tela.elementos.filter(e => e.tag === 'input').every(e => e.value === ''));
 });

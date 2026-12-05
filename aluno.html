@@ -409,6 +409,7 @@ WAND METHOD © 2026
 
 <script src="./wand-push-rota.js"></script>
 <script type="module">
+import { prepararCamposSenha } from "./wand-senha.js";
 
 import {loadLegacy, renderLegacy, renderLegacyRewards, renderLegacyMissions, renderLegacyHistory} from './wand-legacy.js?v=legacy-rotas-1';
 import {createClient} from
@@ -769,10 +770,11 @@ function abrirGerenciamentoFicha(acao){
  }else{
   const senha=fichaCampo(form,"Nova senha (mínimo 8 caracteres)","senha","","password");senha.minLength=8;senha.required=true;
   const confirmar=fichaCampo(form,"Confirmar nova senha","confirmar","","password");confirmar.required=true;
+  prepararCamposSenha(form,senha,confirmar);
  }
  const salvar=document.createElement("button");salvar.type="submit";salvar.className="ficha-save";salvar.textContent=acao==="editar"?"Salvar alterações":"Atualizar senha";form.append(salvar);
  form.addEventListener("submit",async e=>{
-  e.preventDefault();salvar.disabled=true;fichaMensagem(area,"Salvando...");
+  e.preventDefault();if(salvar.disabled)return;salvar.disabled=true;fichaMensagem(area,"Salvando...");
   try{
    if(acao==="editar"){
     const nome=form.elements.nome_completo.value.trim(),nascimento=form.elements.data_nascimento.value,sexo=form.elements.sexo.value,whatsapp=form.elements.whatsapp.value.trim();
@@ -783,7 +785,11 @@ function abrirGerenciamentoFicha(acao){
    }else{
     const senha=form.elements.senha.value,conf=form.elements.confirmar.value;
     if(senha.length<8||senha!==conf)throw Error("A senha precisa ter pelo menos 8 caracteres e coincidir com a confirmação.");
-    const {error}=await supabase.auth.updateUser({password:senha});if(error)throw error;form.reset();fichaMensagem(area,"Senha atualizada com sucesso.");
+    const {error}=await supabase.auth.updateUser({password:senha});if(error)throw error;form.reset();fichaMensagem(area,"");
+    if(form.isConnected){
+     await window.wandMostrarConclusao("Sua senha foi alterada com sucesso.",{fullscreen:true,botao:"Concluir"});
+     if(form.isConnected){abrirGerenciamentoFicha("senha");document.querySelector('[data-ficha-acao="senha"]')?.focus();}
+    }
    }
   }catch(err){fichaMensagem(area,err.message||"Não foi possível salvar.",true);}finally{salvar.disabled=false;}
  });

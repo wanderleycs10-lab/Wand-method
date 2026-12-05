@@ -53,7 +53,7 @@
     }
   };
 
-  window.wandMostrarConclusao = (mensagem, { fullscreen = false } = {}) => new Promise(resolve => {
+  window.wandMostrarConclusao = (mensagem, { fullscreen = false, botao = 'OK' } = {}) => new Promise(resolve => {
     const dialog = document.createElement('dialog');
     dialog.className = 'wand-completion';
     dialog.classList.toggle('wand-completion-fullscreen', fullscreen);
@@ -69,7 +69,7 @@
     const confirm = document.createElement('button');
     confirm.type = 'button';
     confirm.className = 'primary';
-    confirm.textContent = 'OK';
+    confirm.textContent = botao;
     dialog.append(check, title, detail, confirm);
     dialog.addEventListener('cancel', event => event.preventDefault());
     dialog.addEventListener('close', () => {

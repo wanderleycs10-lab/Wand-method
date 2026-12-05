@@ -123,3 +123,9 @@ Em 27/11/2026, o responsável aprovou a identidade dos temas escuro e claro apre
 - Para dados clínicos, use armazenamento no servidor, vinculado à identidade autenticada e ao formulário de origem. A página mantém os valores somente em memória até o envio. Evite persistência no navegador ou URLs com conteúdo do rascunho.
 - A gravação do rascunho tem estado e permissão próprios. A confirmação definitiva continua usando a operação oficial e suas regras de validação, histórico e notificações. Uma revisão concorrente deve ser informada, com preservação do rascunho mais recente.
 - Homologue com duas contas de aluno e uma de WandCoach. Valide troca de conta, atualização, descarte, envio definitivo e ausência de leitura por terceiros.
+
+## Campos de senha
+
+- Use `prepararCamposSenha` para criação, recuperação e alteração. Mantenha os dois indicadores independentes, com texto e cor para comprimento mínimo e confirmação coincidente.
+- Reserve pelo menos 48 px de altura para campos e controles de visibilidade. Identifique o campo controlado e preserve preenchimento automático apropriado para senha atual e nova.
+- Confirme em tela cheia pelo componente global somente após sucesso do Auth. Use Concluir para voltar à área da conta após alteração ou ao login após criação e recuperação.

@@ -42,9 +42,6 @@
 @media(max-width:750px){#wcHome .wc-notificacao-resumo{display:none}}
 .wand-dock button>svg{display:block;width:26px;height:26px;flex-shrink:0;color:#e9e9e9}
 #painel:has(#wcHome[hidden]) #sair{display:none!important}.wc-conta-avatar{display:block;width:88px;height:88px;margin:14px 0;border-radius:50%;object-fit:cover}
-.wc-conta-senha{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
-.wc-conta-toggle{width:44px;min-height:44px;display:grid;place-items:center;padding:6px}
-.wc-conta-toggle .wc-icon{width:20px;height:20px;color:var(--wand-gold)}
 </style><style id="wandcoach-navigation-style">
 #wcHome,#wcInner{font-family:Arial,sans-serif}.wc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.wc-tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:13px;text-align:left;background:#222;color:white;border:1px solid #414141;border-radius:17px;padding:22px;min-height:154px;width:100%;font-weight:400}.wc-tile:hover,.wc-tile:focus-visible{background:#292929;border-color:#d4af37}.wc-icon{color:#d4af37;width:28px;height:28px;display:inline-flex}.wc-icon svg{width:100%;height:100%;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}.wc-name{font-size:19px;font-weight:600;line-height:1.3}.wc-desc{font-size:14px;color:#aaa}.wc-back{background:transparent!important;color:#d4af37!important;border:1px solid #a88b32!important;margin:12px 0}.wc-list{display:grid;gap:10px}.wc-row{width:100%;display:flex;align-items:center;gap:14px;text-align:left;background:#222;color:white;border:1px solid #444;border-radius:12px;padding:16px;min-height:76px;font-weight:400}.wc-row:hover{border-color:#d4af37;background:#292929}.wc-row .wc-label{flex:1}.wc-row strong{display:block;font-size:16px}.wc-row small{display:block;color:#aaa;font-size:13px;margin-top:5px}.wc-count{color:#e3be5e;background:#393228;padding:4px 10px;border-radius:8px;font-weight:bold}.wc-subtitle{color:#aaa}.wc-search{margin:12px 0;width:100%;background:#111;color:#fff;border:1px solid #66551f;border-radius:9px;padding:12px}.wc-legacy{display:none}.wc-legacy.wc-open{display:block}.wc-person{display:block;padding:14px;margin:10px 0;border:1px solid #4b422e;border-radius:10px;color:#d4af37;text-decoration:none}.wc-person small{display:block;color:#aaa}.wc-panel-title{color:#d4af37}@media(max-width:400px){.wc-tile{padding:14px;min-height:132px}.wc-name{font-size:16px}.wc-desc{font-size:12px}}
 
@@ -246,6 +243,7 @@ header .wc-brand-wordmark span{font-weight:300;color:#f0e9db}
 <script src="./wand-push-permissoes.js"></script>
 <script src="./wand-push-rota.js"></script>
 <script type="module">
+import { prepararCamposSenha } from "./wand-senha.js";
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import {LEGACY_LEVELS, legacyLevelCard, legacyProgress, loadLegacy, renderLegacy, renderLegacyRewards, renderLegacyMissions, renderLegacyHistory} from './wand-legacy.js?v=legacy-avisos-1';
 const supabaseUrl='https://kvxdnreipuahoaostlle.supabase.co';
@@ -1167,32 +1165,17 @@ function wcAlterarSenha() {
   input.type='password';
   input.autocomplete=autocomplete;
   input.required=true;
-  const mostrar=criar('button','secondary wc-conta-toggle');
-  mostrar.type='button';
-  mostrar.setAttribute('aria-controls',id);
-  const atualizarControle=()=>{
-   const visivel=input.type==='text';
-   mostrar.innerHTML=wcIcon(visivel?'eyeOff':'eye');
-   mostrar.setAttribute('aria-label',(visivel?'Ocultar ':'Mostrar ')+titulo.toLowerCase());
-  };
-  mostrar.onclick=()=>{input.type=input.type==='password'?'text':'password';atualizarControle();};
-  atualizarControle();
-  const linha=criar('div','wc-conta-senha');
-  linha.append(input,mostrar);
-  form.append(label,linha);
-  input.ocultarSenha=()=>{input.type='password';atualizarControle();};
+  form.append(label,input);
   return input;
  });
  const [atual,nova,confirmacao]=inputs;
  nova.minLength=8;
- const dica=criar('p','muted','Use pelo menos 8 caracteres.');
- dica.id='wc-senha-requisitos';
- nova.setAttribute('aria-describedby',dica.id);
+ prepararCamposSenha(form,nova,confirmacao,atual);
  const feedback=criar('p','muted');
  feedback.setAttribute('role','status');
  const salvar=criar('button','primary','Salvar nova senha');
  salvar.type='submit';
- form.append(dica,feedback,salvar);
+ form.append(feedback,salvar);
  wcContent.append(form);
 
  form.addEventListener('submit',async event=>{
@@ -1209,7 +1192,6 @@ function wcAlterarSenha() {
   const senhaAtual=atual.value;
   const senhaNova=nova.value;
   form.reset();
-  inputs.forEach(input=>input.ocultarSenha());
   salvar.disabled=true;
   inputs.forEach(input=>{input.disabled=true;});
   informarSenha('Atualizando sua senha…',false);
@@ -1250,7 +1232,7 @@ function wcAlterarSenha() {
   }
   if(alterada&&form.isConnected){
    salvar.disabled=true;
-   await window.wandMostrarConclusao('Sua senha foi atualizada.',{fullscreen:true});
+   await window.wandMostrarConclusao('Sua senha foi alterada com sucesso.',{fullscreen:true,botao:'Concluir'});
    if(form.isConnected)wcMenu('conta');
   }
  });

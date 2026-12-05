@@ -1174,3 +1174,28 @@ body[data-wand-level] .wc-notificacoes-filtros :is(a, button) {
   white-space: normal;
   overflow-wrap: anywhere;
 }
+
+.wand-senha-form .wand-senha-campo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 48px;
+  gap: .5rem;
+  align-items: stretch;
+  margin-block: .35rem .8rem;
+}
+body .wand-senha-form .wand-senha-campo input,
+body .wand-senha-form .wand-senha-campo button {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  min-block-size: 48px;
+  margin: 0;
+  border-radius: 12px;
+  font-size: 1rem;
+}
+body .wand-senha-form .wand-senha-campo input { inline-size: 100%; padding: .65rem .8rem; }
+body .wand-senha-form button.wand-senha-visibilidade { display: grid; place-items: center; inline-size: 48px; padding: 0; }
+.wand-senha-visibilidade svg { inline-size: 22px; block-size: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.wand-senha-requisitos { display: grid; gap: .35rem; margin-block: .35rem .8rem; padding-inline-start: 1.3rem; }
+.wand-senha-requisitos [data-estado="atendido"] { color: #8ce1a0; }
+.wand-senha-requisitos [data-estado="erro"] { color: #ffb3ad; }
+html[data-wand-light] .wand-senha-requisitos [data-estado="atendido"] { color: #236536; }
+html[data-wand-light] .wand-senha-requisitos [data-estado="erro"] { color: #8d2525; }
